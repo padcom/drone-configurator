@@ -2,8 +2,8 @@
 // vehicle; and the pure decoders (the firmware version, the git hash, the sensors, the kind of vehicle).
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { SysStatus } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { SysStatus } from "padcom/pikoc-mavlink"
 import {
   ConnectRequest,
   ConnectRequestTransport,

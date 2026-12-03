@@ -1,6 +1,6 @@
 // The flight logs on this computer: the checked copies that `logs.download` keeps in `<data directory>/logs/<vehicle>/` as
 // `NNNNNNNN-CCCCCCCC.BIN` (the vehicle's number of the log and the CRC-32 the vehicle gave for it). `logs.local.list` lists them
-// without reading them; `logs.local.read` reads one through, once and in order, with the DataFlash reader (padcom/pico-mavlink),
+// without reading them; `logs.local.read` reads one through, once and in order, with the DataFlash reader (padcom/pikoc-mavlink),
 // and says what is in it.
 //
 // A log can be of any size: it is read a megabyte at a time and the reader holds a chunk and a message, never the log; what is
@@ -10,8 +10,8 @@
 //
 // What a read found is kept (in memory) for as long as the file is the one that was read: the same size and the same time of the
 // last change. A file that changed is read again before anything is said of it.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { Crc32, DfMessage } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { Crc32, DfMessage } from "padcom/pikoc-mavlink"
 import { File, open, readDir, stat } from "std/fs"
 import { join } from "std/path"
 import { delay } from "std/timers"

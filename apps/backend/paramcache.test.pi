@@ -2,8 +2,8 @@
 // params.pi), on its own and against the simulated vehicle.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
-import { FileTransferProtocol, MavParamType, ParamRequestList, ParamRequestRead, Received, TypedParamValue } from "padcom/pico-mavlink"
+import { Cbor } from "pikoc-desktop/communicator"
+import { FileTransferProtocol, MavParamType, ParamRequestList, ParamRequestRead, Received, TypedParamValue } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

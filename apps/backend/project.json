@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "entry": "main.pi",
   "dependencies": {
-    "pico-desktop/communicator": "0.0.0",
-    "padcom/pico-mavlink": "0.1.6",
-    "padcom/serialport": "0.1.0"
+    "pikoc-desktop/communicator": "0.0.0",
+    "padcom/pikoc-mavlink": "0.2.0",
+    "padcom/serialport": "0.2.0"
   }
 }

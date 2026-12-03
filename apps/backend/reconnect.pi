@@ -15,7 +15,7 @@
 // is taken for another (a false `VEHICLE_CHANGED`, which is the safe side: its parameters are downloaded again). The
 // first autopilot to send a heartbeat on the new link is the one considered.
 import { delay } from "std/timers"
-import { AutopilotVersionRead, MavAutopilot, MavLinkRouter, MavType, SimulatedAutopilot, Vehicle } from "padcom/pico-mavlink"
+import { AutopilotVersionRead, MavAutopilot, MavLinkRouter, MavType, SimulatedAutopilot, Vehicle } from "padcom/pikoc-mavlink"
 import { Connection, ConnectionState, ConnectRequest, ConnectRequestTransport } from "./generated/app"
 import { GuardedStream } from "./guarded"
 import { paramCache } from "./paramcache"

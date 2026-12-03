@@ -1,5 +1,5 @@
 // The serial service: which serial ports the machine has.
-import { Cbor, Communicator, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, RequestContext } from "pikoc-desktop/communicator"
 import { PortInfo, listPorts } from "padcom/serialport"
 import { identify, likelyPort } from "./autodetect"
 import { SerialPort, SerialPorts, encodeSerialPorts } from "./generated/app"

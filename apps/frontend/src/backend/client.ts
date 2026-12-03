@@ -1,7 +1,7 @@
 // The only module that talks to the Communicator. Components and composables call the backend through a
 // BackendClient: one error type, subscriptions that end with the effect scope that made them, and no
 // Communicator types in sight (docs/frontend-state.md).
-import { Communicator, CommunicatorError, type ConnectionState, type Transport } from '@pico-desktop/communicator'
+import { Communicator, CommunicatorError, type ConnectionState, type Transport } from '@pikoc-desktop/communicator'
 import { getCurrentScope, onScopeDispose } from 'vue'
 import { type Services, validate } from '@/generated/app'
 
@@ -36,9 +36,9 @@ export type PayloadOf<K extends EventName> = Services[K] extends { payload: infe
 export type BackendState = ConnectionState
 
 /** The transport a client talks over (the host's bridge, or the mock backend). */
-export type { Transport } from '@pico-desktop/communicator'
+export type { Transport } from '@pikoc-desktop/communicator'
 
-export { bridgeTransport, type NativeBridge } from '@pico-desktop/communicator'
+export { bridgeTransport, type NativeBridge } from '@pikoc-desktop/communicator'
 
 /** Every way a call to the backend fails, as one error: a stable code, and a message for people. */
 export class BackendError extends Error {

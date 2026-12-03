@@ -1,6 +1,6 @@
 // The logs of the mock vehicle on their own: what the backend will do, as far as the contract draft says.
 import { afterEach, expect, it, vi } from 'vitest'
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import { MOCK_LOGS, MockLogs } from './mock-logs'
 
 afterEach(() => {

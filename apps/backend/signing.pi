@@ -1,6 +1,6 @@
 // MAVLink 2 message signing (#33): `signing.provision` makes a key (random, or the SHA-256 of a passphrase), keeps it for the vehicle
 // (signingkeys.pi: a file of the backend's own that only the user can read) and sends it to the vehicle with SETUP_SIGNING, confirmed
-// by a signed command the vehicle answers signed (pico-mavlink's SigningSetup); `signing.disable` turns the vehicle's signing off and
+// by a signed command the vehicle answers signed (pikoc-mavlink's SigningSetup); `signing.disable` turns the vehicle's signing off and
 // forgets the key; `signing.status` says whether the link is signed, with the key's fingerprint, never the key.
 //
 // When a vehicle connects (or the link comes back), the link signs by itself when a key is held that the vehicle's heartbeats are
@@ -10,7 +10,7 @@
 // unsigned: over USB ArduPilot still takes unsigned commands, over a radio it ignores them, and the page says why.
 //
 // Safety: the keys go nowhere but the key file and the vehicle. What this module says (errors, events, `toString`) names a key by its
-// fingerprint only; a passphrase is never repeated. The SETUP_SIGNING frame is never recorded (pico-mavlink's TlogTap leaves it out).
+// fingerprint only; a passphrase is never repeated. The SETUP_SIGNING frame is never recorded (pikoc-mavlink's TlogTap leaves it out).
 // A key is written to the file BEFORE it is sent (a key the vehicle holds and this computer does not would lock it out), and a key is
 // only forgotten when the vehicle is known not to hold it: a provisioning that was not confirmed is settled by the vehicle's next
 // heartbeat (signed with the new key: it took it; unsigned or with the old key: it did not), and with no heartbeat both keys are kept
@@ -19,7 +19,7 @@
 // The link's policy takes unsigned RADIO_STATUS (a telemetry radio cannot sign) and drops every other unsigned or wrongly signed
 // packet, and replays. It does not check the age of the first packet of a stream (the spec's minute): a vehicle with no GPS time
 // restores an old timestamp after a reboot, and would be refused for good.
-import { Cbor, Communicator, CommunicatorError, RequestContext, Sink } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext, Sink } from "pikoc-desktop/communicator"
 import {
   Heartbeat,
   MavLinkConnection,
@@ -32,7 +32,7 @@ import {
   SigningPolicy,
   SigningSetup,
   UnsignedPolicy,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { SigningProvision, SigningStatus, SigningStatusState, decodeSigningProvision, encodeSigningStatus } from "./generated/app"
 import { KeptKey, KeysError, addKey, fingerprintOf, forget, forgetVehicle, heldKeyFor, heldKeys, keepOnly, keptKeys, keysReady, loadKeys } from "./signingkeys"
 import { SessionPart, armedState, connectedLink, link, rebootExpected } from "./session"

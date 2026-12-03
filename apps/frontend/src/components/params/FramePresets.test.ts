@@ -11,7 +11,7 @@ import { askForFocus } from '@/composables/useFocusIntent'
 // The presets are the mock backend's (mock/mock-presets.ts), made up: ArduPilot's own are GPL and never part of the repository.
 
 afterEach(() => {
-  delete window.picoDesktop
+  delete window.pikocDesktop
   document.body.innerHTML = ''
 })
 

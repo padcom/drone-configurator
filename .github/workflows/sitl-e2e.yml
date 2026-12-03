@@ -52,7 +52,7 @@ jobs:
       - uses: ./drone-configurator/.github/actions/setup
         with:
           target: ${{ matrix.target }}
-          pico: 'true'
+          pikoc: 'true'
       - uses: ./drone-configurator/.github/actions/window
         with:
           target: ${{ matrix.target }}
@@ -90,7 +90,7 @@ jobs:
       - name: End-to-end tests in the real window (SITL)
         working-directory: drone-configurator
         env:
-          PICO_DESKTOP_HOST: ${{ github.workspace }}/pico-desktop/build/cef/runtime/cef-host/pico-desktop-host
+          PIKOC_DESKTOP_HOST: ${{ github.workspace }}/pikoc-desktop/build/cef/runtime/cef-host/pikoc-desktop-host
           SITL_DIR: ${{ runner.temp }}/sitl
           SHARD: ${{ matrix.shard }}
           SELECTED: ${{ inputs.specs }}

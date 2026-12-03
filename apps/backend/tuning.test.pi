@@ -4,8 +4,8 @@
 // a link that is lost; and a Setup write (`guarded`) is still refused while armed, with or without `tuning`.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { MavParamType, ParamSet, Received, SimParam, SimulatedAutopilot, TypedParamValue } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { MavParamType, ParamSet, Received, SimParam, SimulatedAutopilot, TypedParamValue } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

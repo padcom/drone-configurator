@@ -10,7 +10,7 @@
 // AC_AttitudeControl.cpp, AC_AttitudeControl_Multi.cpp, AC_PosControl.cpp, ArduCopter/Parameters.cpp) and of the arducopter that CI's
 // SITL runs (the group names are in its binary): both have the same names. A firmware that names a parameter differently has no such
 // parameter in this table, and the page then shows no slider for it. Nothing here is a wildcard.
-import { CommunicatorError } from "pico-desktop/communicator"
+import { CommunicatorError } from "pikoc-desktop/communicator"
 
 /// One parameter of the list: its name, the least ArduPilot's own `@Range` gives it (a value below it is refused while the vehicle is ARMED), the
 /// most (a value above it is refused always), and whether a change takes effect while the vehicle is armed (`armedOk`): a parameter that the

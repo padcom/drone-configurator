@@ -3,7 +3,7 @@
 // only what is asked, and the browser asks again for what is missing). The DNS messages here are written by hand, apart from
 // the module's own encoder, so that the two check each other.
 import { describe, it, expect } from "std/test"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { UdpSocket, bind } from "std/net"
 import {
   DnsRecord,

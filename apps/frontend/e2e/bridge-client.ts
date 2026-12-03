@@ -1,8 +1,8 @@
-// A second client of the backend, over the page's own bridge (`window.picoDesktop`), for the tests of what the app has no
+// A second client of the backend, over the page's own bridge (`window.pikocDesktop`), for the tests of what the app has no
 // buttons for yet: it sends requests as envelopes the page's client never uses the ids of, and reads the answers (and the
 // telemetry the app itself subscribed to) from a log that the page keeps of what the host sends it. The page's own handler still
 // gets everything first: nothing is taken from the app.
-import { type Envelope, decodeEnvelope, encodeEnvelope } from '@pico-desktop/protocol'
+import { type Envelope, decodeEnvelope, encodeEnvelope } from '@pikoc-desktop/protocol'
 import type { E2eApp } from './launch'
 
 /** The ids this client uses: far above any the page's client reaches in a test. */
@@ -90,7 +90,7 @@ export class BridgeClient {
   async install(): Promise<void> {
     await this.app.evaluate(`(() => {
       if (window.__bridgeLog) return
-      const bridge = window.picoDesktop
+      const bridge = window.pikocDesktop
       const previous = bridge.onmessage
       const log = []
       let count = 0
@@ -202,7 +202,7 @@ export class BridgeClient {
     const { id } = this
     const from = await this.last()
     const bytes = encodeEnvelope({ k: 'request', id, n: name, p: payload } as Omit<Envelope, 'v'>)
-    await this.app.evaluate(`window.picoDesktop.send(new Uint8Array(${JSON.stringify(Array.from(bytes))}).buffer)`)
+    await this.app.evaluate(`window.pikocDesktop.send(new Uint8Array(${JSON.stringify(Array.from(bytes))}).buffer)`)
 
     return this.waitForAnswer(id, from, timeoutMs)
   }

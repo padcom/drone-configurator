@@ -7,7 +7,7 @@ import { home } from './launch'
 import { crc32 } from './mavlink-wire'
 
 /** The app's data folder in this test's run, and the recordings folder in it (the default one). */
-export const DATA = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator')
+export const DATA = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator')
 
 export const RECORDINGS = join(DATA, 'recordings')
 

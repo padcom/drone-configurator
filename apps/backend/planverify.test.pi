@@ -1,7 +1,7 @@
 // What the vehicle keeps of an item (planverify.pi). The rows are what ArduCopter SITL (4.7.2) really gave back for each command that was sent
 // with all four parameters set (1, 2, 3, 4) and the place 52.2, 21.2 at 25 m: the real vehicle is the authority, the table is its AP_Mission.
 import { describe, it, expect } from "std/test"
-import { MissionEntry } from "padcom/pico-mavlink"
+import { MissionEntry } from "padcom/pikoc-mavlink"
 import { differs, firstMismatch, hasRule, unchecked } from "./planverify"
 
 /// The item as it is sent: parameters 1 to 4, the place and altitude, in `frame`.

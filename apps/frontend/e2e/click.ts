@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
-import type { E2eApp } from 'pico-desktop'
+import type { E2eApp } from 'pikoc-desktop'
 import { ARMED_LINE, UNKNOWN_LINE } from '../src/i18n/questionLines'
 
 const ATTEMPTS = 3

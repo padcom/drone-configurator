@@ -2,8 +2,8 @@
 // received (each sender numbers its packets 0 to 255 and around again, so a gap is that many packets that never arrived), the rates
 // received and sent, and the latency as the round trip of a TIMESYNC (https://mavlink.io/en/services/timesync.html: a request has
 // `tc1` 0 and our time in `ts1`, the answer mirrors `ts1` back), which ArduPilot answers. Streamed as `link.stats` once a second.
-import { Cbor, Communicator, Sink } from "pico-desktop/communicator"
-import { ByteStream, MavLinkConnection, Received, TimeSync } from "padcom/pico-mavlink"
+import { Cbor, Communicator, Sink } from "pikoc-desktop/communicator"
+import { ByteStream, MavLinkConnection, Received, TimeSync } from "padcom/pikoc-mavlink"
 import { ConnectionState, LinkStats, encodeLinkStats } from "./generated/app"
 import { APP_COMPID, GCS_SYSID } from "./heartbeat"
 import { SessionPart, link } from "./session"

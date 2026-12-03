@@ -1,4 +1,4 @@
-// Readers for the files the app exports, written for the e2e checks. They are NOT the exporter's code (the backend is Pico,
+// Readers for the files the app exports, written for the e2e checks. They are NOT the exporter's code (the backend is Pikoc,
 // these are TypeScript): a CSV of numbers is split on its commas, a GPX is read by its `<trkpt>` tags, a KML by its
 // `<coordinates>` list.
 import { readFileSync, readdirSync } from 'node:fs'

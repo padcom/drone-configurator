@@ -3,7 +3,7 @@
 // sent ONCE, and the vehicle's own words (a STATUSTEXT "PreArm: ...") for a refusal. The answer, the pre-arm texts and what was
 // sent are set and read by a test (`MockArmingControl`). What the vehicle IS afterwards is what the telemetry says: an arm that
 // was accepted makes the vehicle armed (its next sample says so), and so does one nothing answered (it may have been done).
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { ArmingResult, ChangeAltitudeAsk, RepositionAsk, SetModeAsk, SetSpeedAsk, TakeoffAsk } from '@/generated/app'
 import { COPTER_MODES } from './fixtures'
 

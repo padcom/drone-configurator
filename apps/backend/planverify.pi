@@ -15,7 +15,7 @@
 //    value, else 1), as a flag (`FLAG`: 1 for above 0, else 0), or not at all (`NONE`: 0), and a loiter's turns and radius in their own ways.
 //  - `current` and `seq` are not compared; for a fence and rally points `autocontinue` is not either (the vehicle keeps none); the home item
 //    (item 0 of a mission) is the vehicle's own and is not compared at all.
-import { MissionEntry } from "padcom/pico-mavlink"
+import { MissionEntry } from "padcom/pikoc-mavlink"
 
 /// How a parameter is kept.
 const NONE: int = 0

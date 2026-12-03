@@ -11,8 +11,8 @@
 // Honesty: a value that is not a number (NaN, infinity) is an empty cell, never 0; an array field (a batch of samples) is no cell;
 // a position is a fix only with a 3D fix, inside the globe and not (0, 0); there is no time in GPX or KML because the log has no
 // absolute clock that does not rest on a guess of leap seconds.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { DfMessage } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { DfMessage } from "padcom/pikoc-mavlink"
 import { LogReader } from "./logreader"
 import { exists, remove, rename, stat, writeText } from "std/fs"
 import {

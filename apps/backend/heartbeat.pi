@@ -1,8 +1,8 @@
-// Our heartbeat, as a ground station. pico-mavlink's HeartbeatSender sends without waiting for the result, so a send that
+// Our heartbeat, as a ground station. pikoc-mavlink's HeartbeatSender sends without waiting for the result, so a send that
 // fails (a router whose links are all down, which is what the session is between two tries to bring a link back) is an
 // error nobody catches, and ends the process. This one waits for it and goes on: a heartbeat that did not leave is
 // simply the next one.
-import { MavLinkConnection, Heartbeat, MavAutopilot, MavState, MavType } from "padcom/pico-mavlink"
+import { MavLinkConnection, Heartbeat, MavAutopilot, MavState, MavType } from "padcom/pikoc-mavlink"
 
 /// The system id the app speaks with: ArduPilot's `MAV_GCS_SYSID` (255 by default). The vehicle takes overrides from it, and it is the
 /// only id whose traffic the vehicle's GCS failsafe (`FS_GCS_ENABLE`, `FS_GCS_TIMEOUT`) counts as "the ground station is there": its

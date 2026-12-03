@@ -9,8 +9,8 @@
 // samples), is given to the FFT when whole, and is gone; what is kept is the sum of the amplitudes of each bin, the spectrogram rows
 // (at most 240, neighbours merged as they come), and a few counters: whatever the size of the log. A batch that is not whole, or
 // whose size, multiplier or rate cannot be, is skipped and counted: nothing is made up for it.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { DfMessage } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { DfMessage } from "padcom/pikoc-mavlink"
 import {
   BatchSensor,
   BatchSource,

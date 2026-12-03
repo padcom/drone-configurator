@@ -18,7 +18,7 @@ import { describeSitl } from './sitl-suite'
 /** How long a connection or a change of signing may take. */
 const WAIT_MS = 45_000
 /** The app's data folder in this file's run. */
-const DATA = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator')
+const DATA = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator')
 
 // What the run has started (undefined until it has).
 let sitl: Sitl | undefined

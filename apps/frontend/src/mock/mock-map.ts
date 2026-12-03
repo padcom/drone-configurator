@@ -3,7 +3,7 @@
 // says what it makes of them (an address that cannot be used, the host of one that can). Its one tile is a grey square, the same
 // for every place (what the map shows when the interface runs on the mock); it answers `DISABLED` and `OFFLINE_MISS` as the real
 // backend does for the same settings (the mock keeps no tiles, so offline mode has none to serve).
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { MapSource, MapSources, Settings } from '@/generated/app'
 import { MAP_CACHE_SIZES_MB, MAP_SOURCES, flagOf, pickOf } from '@/lib/map/mapPrefs'
 
@@ -92,7 +92,7 @@ export class MockMap {
       cacheMb: Number(pickOf(entry(settings, 'map.cacheMb'), MAP_CACHE_SIZES_MB, '500')),
       cacheBytes: this.tiles * TILE_BYTES,
       counted: true,
-      cacheDir: '/home/user/.cache/pico-desktop/apps/dev.pico-desktop.drone-configurator/backend/tiles',
+      cacheDir: '/home/user/.cache/pikoc-desktop/apps/dev.pikoc-desktop.drone-configurator/backend/tiles',
     }
     if (source === 'custom' && problem !== null) {
       answer.customError = problem

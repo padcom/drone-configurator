@@ -9,8 +9,8 @@
 //
 // Thinning: the time of the log is cut in equal parts and each part keeps its first fix, the last, and the one farthest from the first,
 // so that a turn or an out-and-back is never cut off by the thinning.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { DfMessage } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { DfMessage } from "padcom/pikoc-mavlink"
 import {
   LocalLogTrack,
   LocalLogTrackSource,

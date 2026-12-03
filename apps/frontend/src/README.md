@@ -15,7 +15,7 @@ Files are grouped by what they are, as in a regular Vue application.
 | `lib/params/`, `lib/fly/`, `lib/app/`, `lib/ui/` | plain logic, with no Vue state: the numbers, the text and the decisions behind the components |
 | `state/` | the `State` type and the once-a-frame ref (`frame.ts`) |
 | `backend/` | the client of the backend (the only place that sees the Communicator) |
-| `generated/` | written by `pico-desktop generate` from the contract: do not edit, do not move |
+| `generated/` | written by `pikoc-desktop generate` from the contract: do not edit, do not move |
 | `i18n/` | the messages (`locales/en.json`), `i18n.ts` and `useFormat.ts` |
 | `assets/styles/` | all the stylesheets, and the tests that read them |
 | `mock/` | the simulated vehicle (`mock-backend.ts`, `fixtures.ts`), used by `pnpm ui` and the tests |

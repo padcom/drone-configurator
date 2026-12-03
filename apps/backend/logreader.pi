@@ -1,7 +1,7 @@
-// What the log library needs of whatever reads a log's bytes into messages: a DataFlash log is read by padcom/pico-mavlink's
+// What the log library needs of whatever reads a log's bytes into messages: a DataFlash log is read by padcom/pikoc-mavlink's
 // `DfDecoder` (here `DataflashReader`), a `.tlog` by `TlogDecoder` (tlogdecoder.pi), which gives the same `DfMessage`s. The readers of
 // the library (series, review, messages, export) work on `DfMessage`s and do not know which kind of log they have.
-import { DfDecoder, DfMessage, DfTables } from "padcom/pico-mavlink"
+import { DfDecoder, DfMessage, DfTables } from "padcom/pikoc-mavlink"
 import { TlogReport } from "./generated/app"
 
 /// A reader of a log: fed chunks of its file, it gives the messages in them.

@@ -3,7 +3,7 @@
 // refused; one that never reads fills its own queue and drops, while the app's own link to the vehicle goes on at full speed.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { exists, mkdir, remove } from "std/fs"
 import { join } from "std/path"
 import { env, pid } from "std/process"
@@ -18,7 +18,7 @@ import {
   TcpStream,
   UdpStream,
   showParam,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

@@ -1,9 +1,9 @@
-// A stand-in for the Pico backend, in TypeScript over an in-memory link: the UI then runs in any
+// A stand-in for the Pikoc backend, in TypeScript over an in-memory link: the UI then runs in any
 // browser (`pnpm ui`) and in Vitest. It speaks the same protocol as the host and implements
 // packages/contracts/app.cddl with the simulated vehicle of fixtures.ts: only the "simulator"
 // transport connects; UDP and TCP fail as they would with nothing listening, and the network advertises two vehicles.
-import { type Transport, memoryTransportPair } from '@pico-desktop/communicator'
-import { type Envelope, decodeEnvelope, encodeEnvelope } from '@pico-desktop/protocol'
+import { type Transport, memoryTransportPair } from '@pikoc-desktop/communicator'
+import { type Envelope, decodeEnvelope, encodeEnvelope } from '@pikoc-desktop/protocol'
 import type {
   CalibrationStart, Connection, MetadataAsk, MetadataFile, ConnectRequest, SigningProvision, MessagesParams, Param, ParamListRequest, ParamWrite, RebootResult, SavedParams, SeriesAsk, LogsLocalSpectrumAsk, Settings, SettingsPatch,
   ChangeAltitudeAsk, RecordingFailure, RepositionAsk, SerialBridgeStart, SettingsState, SetModeAsk, SetSpeedAsk, TakeoffAsk, VehicleMessage,

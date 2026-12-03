@@ -4,7 +4,7 @@
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
 import { Conn, NetError, connect, listen } from "std/net"
-import { ByteStream, MemoryStream, ParamSet, Received, SimulatedAutopilot, TcpStream, defaultSimParams } from "padcom/pico-mavlink"
+import { ByteStream, MemoryStream, ParamSet, Received, SimulatedAutopilot, TcpStream, defaultSimParams } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,
@@ -167,7 +167,7 @@ async function disconnectEndsTheTries(): Promise<void> throws Error {
 }
 
 /// The vehicle's end of a TCP connection. Once the other end has closed it, the vehicle says nothing more (writing to
-/// such a connection is a panic in pico-mavlink's TcpStream, and the backend closes the connections of tries on purpose).
+/// such a connection is a panic in pikoc-mavlink's TcpStream, and the backend closes the connections of tries on purpose).
 class VehicleEnd implements ByteStream {
   readonly tcp: TcpStream
   gone: bool = false
@@ -242,7 +242,7 @@ async function serveVehicles(): Promise<void> throws Error {
 }
 
 /// Stops the harbour's vehicles. Before the backend closes its end: a vehicle that writes to a socket the other end
-/// has closed panics (pico-mavlink's TcpStream), and a test must not leave one running.
+/// has closed panics (pikoc-mavlink's TcpStream), and a test must not leave one running.
 function stopVehicles(): void {
   for (const sim of harbour.vehicles) {
     sim.stop()

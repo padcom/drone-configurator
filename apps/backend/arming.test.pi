@@ -1,10 +1,10 @@
 // The arming service (`vehicle.arm`, `disarm`, `emergencyStop`, `setMode`, `prearm`), over an in-memory link against the simulated
-// vehicle, which answers the commands (pico-mavlink's `SimControl`). A refusal sends nothing; each command is sent once; nothing but
+// vehicle, which answers the commands (pikoc-mavlink's `SimControl`). A refusal sends nothing; each command is sent once; nothing but
 // the emergency stop ever carries ArduPilot's force value, and nothing carries the skip-the-checks one.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { CommandLong, MavCmd, Received, SimulatedAutopilot } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { CommandLong, MavCmd, Received, SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import { resetForTests, waits } from "./arming"
 import {

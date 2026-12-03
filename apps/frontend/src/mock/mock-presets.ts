@@ -1,7 +1,7 @@
 // The mock backend's frame presets (#41): `presets.list` and `presets.fetch` as the backend answers them, over presets MADE UP
 // here (ArduPilot's own are GPL and are never part of the application). The simulator reports no released version, so the list
 // is master's, as the real backend says for it. A test can make the list unavailable or GitHub refuse for the number of requests.
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { PresetAsk, PresetsList } from '@/generated/app'
 
 /** How the mock's presets answer. */

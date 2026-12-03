@@ -7,8 +7,8 @@ import { describe, it, expect } from "std/test"
 import { mkdir, remove, writeBytes } from "std/fs"
 import { join } from "std/path"
 import { pid } from "std/process"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { DfEncoder, crc32Of } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { DfEncoder, crc32Of } from "padcom/pikoc-mavlink"
 import {
   LogsLocalRead,
   LogsLocalSeries,

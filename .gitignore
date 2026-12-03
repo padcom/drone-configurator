@@ -1,5 +1,5 @@
 node_modules/
 dist/
 dist-csp-test/
-.pico-desktop/
+.pikoc-desktop/
 project.lock

@@ -1,5 +1,5 @@
 // The files service: saving and opening a parameter snapshot or parameter file where the user chooses.
-import { Cbor, Communicator, CommunicatorError, Host, OpenFile, RequestContext, SaveFile } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, Host, OpenFile, RequestContext, SaveFile } from "pikoc-desktop/communicator"
 import { File, FileInfo, exists, open, readText, stat, writeText } from "std/fs"
 import { env } from "std/process"
 import { FileContents, FileOpened, FileSaved, decodeFileRead, decodeFileSave, encodeFileContents, encodeFileOpened, encodeFileSaved } from "./generated/app"

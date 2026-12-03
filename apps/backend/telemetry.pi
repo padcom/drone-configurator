@@ -1,6 +1,6 @@
 // The telemetry service: what the vehicle reports (heartbeat, battery, attitude), streamed to the
 // dashboard once a second.
-import { Cbor, Communicator, CommunicatorError, Sink } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, Sink } from "pikoc-desktop/communicator"
 import {
   Attitude,
   CopterMode,
@@ -17,7 +17,7 @@ import {
   SubMode,
   SysStatus,
   TelemetryRates,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { ConnectionState, HomeGroup, PositionGroup, PrearmGroup, Telemetry, decodeTelemetryParams, encodeTelemetry } from "./generated/app"
 import { Groups, Wish, wishes } from "./groups"
 import { SessionPart, link } from "./session"

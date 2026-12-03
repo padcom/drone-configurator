@@ -3,7 +3,7 @@
 // (`NOT_CONNECTED`, `ARMED`, `STATE_UNKNOWN`, `BUSY`, `INVALID_VALUE`); a bridge that runs says the port it would listen on,
 // and a test makes a program connect, bytes flow and the bridge end by itself (`control`). Every end gives the port back at
 // once (`released`).
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { SerialBridgeStart, SerialBridgeState } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>

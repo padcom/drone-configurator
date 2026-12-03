@@ -1,5 +1,5 @@
 // The plan service (`plan.read`, `plan.write`, `plan.clear`, `plan.setCurrent`, `plan.cancel`, `plan.progress`): the vehicle's MISSION, GEOFENCE and
-// RALLY POINTS, over pico-mavlink's `MissionClient`. The plan being edited is the page's; what is ON THE VEHICLE is only what a read of the
+// RALLY POINTS, over pikoc-mavlink's `MissionClient`. The plan being edited is the page's; what is ON THE VEHICLE is only what a read of the
 // vehicle says. Every rule is here as well as in the page (the page's view may be late).
 //  - A READ is always allowed while connected (an ArduPilot; no operation that would meet it under way).
 //  - A WRITE and a CLEAR are refused, before anything is sent, for a vehicle that is armed or whose state is not known (`ARMED`, `STATE_UNKNOWN`:
@@ -17,8 +17,8 @@
 //  - Items that no vehicle should be given are `INVALID_VALUE` before the count goes out (the client's own checks: a NaN where ArduPilot takes
 //    none, a place off the globe, `current` above 1) and an empty write is refused too (a count of 0 truncates with no guard: that is a clear).
 //  - `plan.setCurrent` is allowed in flight (the one thing of the plan that is): sent ONCE, `no-answer` is not known.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { MavAutopilot, MavLinkConnection, MavLinkError, MavMissionType, MavResult, MissionClient, MissionEntry, MissionError } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { MavAutopilot, MavLinkConnection, MavLinkError, MavMissionType, MavResult, MissionClient, MissionEntry, MissionError } from "padcom/pikoc-mavlink"
 import {
   ArmingResult,
   ArmingResultResult,

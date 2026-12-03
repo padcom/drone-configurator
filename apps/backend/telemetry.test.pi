@@ -1,8 +1,8 @@
 // The telemetry service, over an in-memory link against the simulated vehicle.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
-import { Attitude, MavSysStatusSensor, SysStatus } from "padcom/pico-mavlink"
+import { Cbor } from "pikoc-desktop/communicator"
+import { Attitude, MavSysStatusSensor, SysStatus } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

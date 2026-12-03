@@ -1,5 +1,5 @@
-// End to end, in the real window: the Pico Desktop host, the Pico backend, pico-mavlink and the
-// simulated vehicle, driven over DevTools. `pnpm e2e` (pico-desktop test --e2e) builds the app
+// End to end, in the real window: the Pikoc Desktop host, the Pikoc backend, pikoc-mavlink and the
+// simulated vehicle, driven over DevTools. `pnpm e2e` (pikoc-desktop test --e2e) builds the app
 // and runs this.
 import { type E2eApp, launchApp } from './launch'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -26,7 +26,7 @@ afterAll(async () => {
 })
 
 describe('the configurator against the simulated vehicle', () => {
-  it('connects to the simulator through the Pico backend', async () => {
+  it('connects to the simulator through the Pikoc backend', async () => {
     // Right after the window opens a click can land before the page is laid out and do nothing (click.ts).
     await clickConnect(app)
     const connection = await app.waitForText('#connection', 'connected · system')

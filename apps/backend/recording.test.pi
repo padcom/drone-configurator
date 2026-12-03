@@ -8,8 +8,8 @@ import { tmpDir } from "std/os"
 import { join } from "std/path"
 import { pid } from "std/process"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
-import { TlogReader, TlogRecord, crc32Of } from "padcom/pico-mavlink"
+import { Cbor } from "pikoc-desktop/communicator"
+import { TlogReader, TlogRecord, crc32Of } from "padcom/pikoc-mavlink"
 import {
   ConnectRequest,
   ConnectRequestTransport,

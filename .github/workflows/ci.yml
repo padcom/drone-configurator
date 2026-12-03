@@ -24,7 +24,7 @@ concurrency:
 # everything); main, the weekly run and a manual one run everything. The shards are split by measured times (.github/shard.mjs,
 # test-times.json). `ci-gate` is the one check that says the whole of it passed.
 #
-# Common to the jobs on Linux (x64 and arm64): the `setup` action (siblings, pnpm, Node, the framework, the contract, Pico), a
+# Common to the jobs on Linux (x64 and arm64): the `setup` action (siblings, pnpm, Node, the framework, the contract, Pikoc), a
 # `Step times` step (each job's time per step in its summary), and its logs kept as an artifact. The macOS and Windows jobs run the
 # frontend only, and not on pull requests (they gate 1.0.0, not a PR: main and the weekly run have them).
 jobs:
@@ -46,7 +46,7 @@ jobs:
         id: select
         run: bash .github/ci-select.sh
 
-  # Format and lint of the backend (`pico lint` builds it), ESLint, vue-tsc, tsc on e2e, and all the frontend unit tests.
+  # Format and lint of the backend (`pikoc lint` builds it), ESLint, vue-tsc, tsc on e2e, and all the frontend unit tests.
   lint:
     name: lint and unit (${{ matrix.target }})
     permissions:
@@ -71,10 +71,10 @@ jobs:
       - uses: ./drone-configurator/.github/actions/setup
         with:
           target: ${{ matrix.target }}
-          pico: 'true'
+          pikoc: 'true'
       - name: Lint
         working-directory: drone-configurator
-        run: pico --version && pnpm lint
+        run: pikoc --version && pnpm lint
       - name: Frontend unit tests
         working-directory: drone-configurator
         run: |
@@ -87,7 +87,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash drone-configurator/.github/step-times.sh
 
-  # The backend's tests (`pico test`): each file in a process of its own. The files the change needs are split in three shards by
+  # The backend's tests (`pikoc test`): each file in a process of its own. The files the change needs are split in three shards by
   # their measured times (.github/shard.mjs), each with a runner of its own, so the shards end together.
   backend:
     name: backend ${{ matrix.shard }}/3 (${{ matrix.target }})
@@ -102,9 +102,9 @@ jobs:
         target: [linux-x64, linux-arm64]
         shard: [1, 2, 3]
         include:
-          # test-jobs: how many files of the shard run at once (`pico test -j`). Before Pico 0.10.0 the build of a test file took 4
+          # test-jobs: how many files of the shard run at once (`pikoc test -j`). Before Pikoc 0.10.0 the build of a test file took 4
           # to 8 GB and two at once ran out of the runner's 16 GB (runs 43456254640, 43540418787), so it was one; 0.10.0 lowers a
-          # build in about 640 MB (pico-lang#134), so two run at once again. The probe below still prints the memory as it goes.
+          # build in about 640 MB (pikoc#134), so two run at once again. The probe below still prints the memory as it goes.
           - { target: linux-x64, runner: ubuntu-24.04, test-jobs: 2 }
           - { target: linux-arm64, runner: ubuntu-24.04-arm, test-jobs: 2 }
     runs-on: ${{ matrix.runner }}
@@ -119,7 +119,7 @@ jobs:
       - uses: ./drone-configurator/.github/actions/setup
         with:
           target: ${{ matrix.target }}
-          pico: 'true'
+          pikoc: 'true'
       # The probe prints a line of memory use every 10 s into the log, so that whatever is there when the step dies (a runner that
       # runs out of memory has been cancelled with no output before: run 42735673539) shows how it went.
       - name: Backend tests
@@ -155,7 +155,7 @@ jobs:
           probe &
           probe_pid=$!
           trap 'kill "$probe_pid" 2>/dev/null || true' EXIT
-          (cd apps/backend && pico test "${files[@]}" -j "$JOBS") 2>&1 | tee "$RUNNER_TEMP/backend.log"
+          (cd apps/backend && pikoc test "${files[@]}" -j "$JOBS") 2>&1 | tee "$RUNNER_TEMP/backend.log"
           echo "probe after the tests:"
           free -m
           bash "$GITHUB_WORKSPACE/drone-configurator/.github/tests-ran.sh" "$RUNNER_TEMP/backend.log" 'tests: [1-9][0-9]* passed'
@@ -184,7 +184,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The window e2e (`pnpm e2e` = `pico-desktop test --e2e`) with the fake vehicles: the specs that don't start a SITL (told by
+  # The window e2e (`pnpm e2e` = `pikoc-desktop test --e2e`) with the fake vehicles: the specs that don't start a SITL (told by
   # what a spec uses), those the change needs, in two shards by their measured times.
   e2e:
     name: e2e ${{ matrix.shard }}/2 (${{ matrix.target }})
@@ -213,14 +213,14 @@ jobs:
       - uses: ./drone-configurator/.github/actions/setup
         with:
           target: ${{ matrix.target }}
-          pico: 'true'
+          pikoc: 'true'
       - uses: ./drone-configurator/.github/actions/window
         with:
           target: ${{ matrix.target }}
       - name: End-to-end tests in the real window (fake vehicles)
         working-directory: drone-configurator
         env:
-          PICO_DESKTOP_HOST: ${{ github.workspace }}/pico-desktop/build/cef/runtime/cef-host/pico-desktop-host
+          PIKOC_DESKTOP_HOST: ${{ github.workspace }}/pikoc-desktop/build/cef/runtime/cef-host/pikoc-desktop-host
           SHARD: ${{ matrix.shard }}
           SELECTED: ${{ needs.select.outputs.e2e }}
         run: |
@@ -260,7 +260,7 @@ jobs:
     with:
       specs: ${{ needs.select.outputs.e2e }}
 
-  # The backend doesn't link on these yet: padcom/serialport is Linux only, and `pico-desktop test --e2e` assumes Linux. The
+  # The backend doesn't link on these yet: padcom/serialport is Linux only, and `pikoc-desktop test --e2e` assumes Linux. The
   # "Not run here" step says so on every run.
   frontend-only:
     name: ${{ matrix.target }} (frontend only)

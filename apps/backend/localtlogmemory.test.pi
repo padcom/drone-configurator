@@ -7,8 +7,8 @@ import { mkdir, readText, remove, stat, writeBytes, writeText } from "std/fs"
 import { join } from "std/path"
 import { gc } from "std/gc"
 import { env, pid } from "std/process"
-import { Cbor } from "pico-desktop/communicator"
-import { Attitude, Heartbeat, TlogWriter } from "padcom/pico-mavlink"
+import { Cbor } from "pikoc-desktop/communicator"
+import { Attitude, Heartbeat, TlogWriter } from "padcom/pikoc-mavlink"
 import {
   LogsLocalRead,
   LogsLocalSeriesAsk,

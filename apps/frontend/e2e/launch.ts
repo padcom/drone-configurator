@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { type E2eApp, type LaunchOptions, launchApp as launch } from 'pico-desktop'
+import { type E2eApp, type LaunchOptions, launchApp as launch } from 'pikoc-desktop'
 
 /** The folder of this file's run. */
 export const home = mkdtempSync(join(tmpdir(), 'drone-configurator-e2e-'))
@@ -24,7 +24,7 @@ process.env.XDG_CACHE_HOME = join(home, 'cache')
 process.once('exit', () => rmSync(home, { recursive: true, force: true }))
 
 /** The settings document of the app in this folder. */
-const SETTINGS = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator', 'settings.json')
+const SETTINGS = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator', 'settings.json')
 
 /** One entry of the settings' `ui` list. */
 interface Entry {
@@ -73,7 +73,7 @@ function keepQuiet(): void {
 }
 
 /**
- * Starts the app that `pico-desktop test --e2e` built, and connects to its page (with the defaults above).
+ * Starts the app that `pikoc-desktop test --e2e` built, and connects to its page (with the defaults above).
  *
  * @param options more host arguments, and how long the window may take
  * @returns the app

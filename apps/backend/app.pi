@@ -1,8 +1,8 @@
-// The backend: the vehicle link (padcom/pico-mavlink) behind the contract's methods and
-// subscriptions, one module per service over the one session (session.pi). Pico has no async
+// The backend: the vehicle link (padcom/pikoc-mavlink) behind the contract's methods and
+// subscriptions, one module per service over the one session (session.pi). Pikoc has no async
 // closures yet, so handlers are named async functions.
-import { Communicator, Transport } from "pico-desktop/communicator"
-import { SimulatedAutopilot } from "padcom/pico-mavlink"
+import { Communicator, Transport } from "pikoc-desktop/communicator"
+import { SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { register as registerArming } from "./arming"
 import { register as registerCalibration } from "./calibration"
 import { register as registerConnection } from "./connection"

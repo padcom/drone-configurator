@@ -24,7 +24,7 @@ import '@/assets/styles/chart.css'
 import '@/assets/styles/logs.css'
 import '@/assets/styles/setup.css'
 import '@/assets/styles/style.css'
-import { bridgeTransport } from '@pico-desktop/communicator'
+import { bridgeTransport } from '@pikoc-desktop/communicator'
 import { createApp } from 'vue'
 import { i18n, startInRememberedLanguage, storageOf } from '@/i18n/i18n'
 import { mockBackend } from '@/mock/mock-backend'
@@ -36,8 +36,8 @@ import { createConfigurator } from '@/composables/useConfigurator'
 startInRememberedLanguage(storageOf(window))
 document.title = i18n.global.t('app.title')
 
-// In Pico Desktop the native bridge; in a plain browser (`pnpm ui`) the mock backend.
-const bridge = window.picoDesktop
+// In Pikoc Desktop the native bridge; in a plain browser (`pnpm ui`) the mock backend.
+const bridge = window.pikocDesktop
 createConfigurator(bridge ? bridgeTransport(bridge) : mockBackend())
 
 createApp(Shell).use(i18n).use(createAppRouter()).mount('#app')

@@ -2,7 +2,7 @@
 // AUTOPILOT_VERSION, and the sensors of SYS_STATUS) and `vehicle.modes` (the flight modes of its kind, named by ArduPilot's dialect
 // tables). Both read what the vehicle says when asked; nothing is remembered, nothing is a guess: a field the vehicle did not give is
 // absent. `vehicle.modes` answers for the kind of vehicle the heartbeat says (copter, plane, rover, sub).
-import { Cbor, Communicator, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, RequestContext } from "pikoc-desktop/communicator"
 import {
   AutopilotVersion,
   AutopilotVersionRead,
@@ -13,7 +13,7 @@ import {
   RoverMode,
   SubMode,
   SysStatus,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import {
   SensorState,
   VehicleDetails,

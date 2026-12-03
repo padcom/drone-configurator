@@ -10,7 +10,7 @@ import { type E2eApp, home, launchApp } from './launch'
 import { crc32 } from './mavlink-wire'
 import { TcpVehicle } from './tcp-vehicle'
 
-const LIBRARY = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator', 'logs')
+const LIBRARY = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator', 'logs')
 const ROWS = 'table.logs-table tbody tr'
 const STATES = `${ROWS} .logs-state-text`
 const OUTCOME = '#logs-outcome'

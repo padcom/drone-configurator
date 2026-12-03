@@ -1,5 +1,5 @@
 // The motor test service (`motors.test`, `motors.hold`): spins ONE motor of a vehicle that stands on the ground, for as long as the page says
-// a button is held. READ pico-mavlink's motortest.pi for the danger before changing anything here: the vehicle arms its motors, turns its
+// a button is held. READ pikoc-mavlink's motortest.pi for the danger before changing anything here: the vehicle arms its motors, turns its
 // throttle, GCS and EKF failsafes OFF, and takes a test of up to 600 s; nothing but the timeout (or a stop) ends it.
 //
 // What stops the motor, by every way a test can end (a test of its own for each, in motors.test.pi):
@@ -12,10 +12,10 @@
 //    the link;
 //  - the vehicle refuses a start, or does not answer one: `REFUSED`, `UNACKNOWLEDGED` (a stop is sent anyway);
 //  - and when none of that can reach the vehicle (the backend killed, the cable pulled): the test the vehicle holds is never longer
-//    than 1.5 s (pico-mavlink's `MotorTest.hold`: every test is the same short one sent again every 800 ms), so the motor stops by itself.
+//    than 1.5 s (pikoc-mavlink's `MotorTest.hold`: every test is the same short one sent again every 800 ms), so the motor stops by itself.
 // One motor at a time (`BUSY`), never above 20 % (`INVALID_VALUE`), and never for a vehicle that is armed or whose state is not known: ArduPilot
 // itself takes a motor test while armed and landed, so the refusal is made here (and by the page).
-import { Cbor, Communicator, CommunicatorError, RequestContext, Sink } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext, Sink } from "pikoc-desktop/communicator"
 import {
   HOLD_REPEAT_MS,
   HoldResult,
@@ -25,7 +25,7 @@ import {
   MavLinkConnection,
   MotorTest,
   Target,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { MotorTestState, MotorTestStateState, decodeMotorTestParams, encodeMotorTestState } from "./generated/app"
 import { SessionPart, armedState, connectedLink, link, rebootExpected } from "./session"
 

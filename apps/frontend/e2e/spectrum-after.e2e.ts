@@ -11,7 +11,7 @@ import { copyName } from './dataflash'
 import { showScreen } from './click'
 import { type E2eApp, home, launchApp } from './launch'
 
-const FOLDER = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator', 'logs', 'uid-e2e')
+const FOLDER = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator', 'logs', 'uid-e2e')
 
 let app: E2eApp
 

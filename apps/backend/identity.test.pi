@@ -5,7 +5,7 @@
 // another vehicle, as it always was.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { AutopilotVersion, CommandLong, MavAutopilot, MavCmd, MavParamType, MavType, Received, TypedParamValue, Vehicle } from "padcom/pico-mavlink"
+import { AutopilotVersion, CommandLong, MavAutopilot, MavCmd, MavParamType, MavType, Received, TypedParamValue, Vehicle } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   Connection,

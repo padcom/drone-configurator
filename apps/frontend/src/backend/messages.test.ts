@@ -1,4 +1,4 @@
-// The `vehicle.messages` subscription of the mock backend: the same contract as the Pico backend's (replay first, then
+// The `vehicle.messages` subscription of the mock backend: the same contract as the Pikoc backend's (replay first, then
 // live, ids that go up), checked with the contract's own validator.
 import { expect, it, vi } from 'vitest'
 import { SCRIPTED_MESSAGES } from '@/mock/fixtures'

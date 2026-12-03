@@ -10,11 +10,11 @@
 // Politeness to the server (the policy of OpenStreetMap's tile servers, which is also what any server deserves): a User-Agent that
 // names the project and its repository, at most 2 requests at a time, at least 150 ms between the start of two, an answer is kept for
 // at least 7 days (and at most 30; a stale tile is asked for again with its etag), 429 and server errors and silence make the
-// backend ask nothing of the server for 30 s, then 60 s, up to 5 minutes, and say so once. The pico `fetch` has no timeout and no
-// abort (pico-lang #136) and reads a whole body before it answers (so a body that is too big is dropped only after it was read), so
+// backend ask nothing of the server for 30 s, then 60 s, up to 5 minutes, and say so once. The pikoc `fetch` has no timeout and no
+// abort (pikoc #136) and reads a whole body before it answers (so a body that is too big is dropped only after it was read), so
 // each request has its own timer and its own way to stop waiting, and a request that is given up keeps its place until the server
 // ends it (and is cached then).
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
 import { join } from "std/path"
 import {

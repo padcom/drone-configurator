@@ -30,7 +30,7 @@ export const SITL_USE = /\b(?:describeSitl|withSitl|startSitl)\b/u
 
 /** Changes that always run everything: shared infrastructure, the contract, the kit, the backend's shared modules. */
 export const FULL = [
-  '.github/**', 'pnpm-lock.yaml', '**/package.json', 'pnpm-workspace.yaml', 'pico-desktop.config.ts', 'project.json',
+  '.github/**', 'pnpm-lock.yaml', '**/package.json', 'pnpm-workspace.yaml', 'pikoc-desktop.config.ts', 'project.json',
   'packages/contracts/**', 'apps/backend/project.json', 'apps/backend/generated/**',
   `apps/backend/{${SHARED_BACKEND.join(',')}}.pi`,
   'apps/frontend/{vite,vitest}.config.ts', '**/tsconfig*.json', '**/eslint.config.*', 'apps/frontend/index.html',

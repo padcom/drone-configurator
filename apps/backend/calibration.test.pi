@@ -1,10 +1,10 @@
-// The calibration service (`calibration.*`), over an in-memory link against the simulated vehicle of pico-mavlink: its accelerometer and
+// The calibration service (`calibration.*`), over an in-memory link against the simulated vehicle of pikoc-mavlink: its accelerometer and
 // compass calibrations (SimulatedAutopilot.calibration and .compass). Each exit path of a calibration has a test of its own, and so has each
 // refusal.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { CommandLong, MavCmd, Received, SimulatedAutopilot, StatusText } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { CommandLong, MavCmd, Received, SimulatedAutopilot, StatusText } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import { waits } from "./calibration"
 import {

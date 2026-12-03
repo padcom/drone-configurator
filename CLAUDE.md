@@ -1,7 +1,7 @@
 # Drone Configurator
 
 A control center for ArduPilot vehicles: configuration, flight planning and mission execution. Vue 3 frontend in
-`apps/frontend`, Pico backend in `apps/backend`, contract in `packages/contracts`. Work is tracked in GitHub issues.
+`apps/frontend`, Pikoc backend in `apps/backend`, contract in `packages/contracts`. Work is tracked in GitHub issues.
 
 ## Commands
 

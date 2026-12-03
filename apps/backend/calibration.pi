@@ -1,6 +1,6 @@
 // The calibration service: the accelerometer (`accel`, the six positions; `level`, the board's level) and the compass (`compass`) of the
 // connected vehicle, one at a time, with their state told to the page (`calibration.progress`, `calibration.result`). The protocols are in
-// padcom/pico-mavlink (accelcal.pi, compasscal.pi, ready.pi): this module is the session around them.
+// padcom/pikoc-mavlink (accelcal.pi, compasscal.pi, ready.pi): this module is the session around them.
 //
 // Safety, whatever the page believes (the backend refuses before it sends anything):
 //  - no vehicle: `NOT_CONNECTED`; an armed one: `ARMED`; one whose armed state is not known (no heartbeat for 3 s): `STATE_UNKNOWN` (ArduPilot
@@ -12,13 +12,13 @@
 //    `unsure`); the accelerometer protocol has no cancel, so the vehicle stays in its calibration until it ends or it reboots, and the next start
 //    goes on from where it is (the result says so).
 //  - nothing a compass found is kept unless the user accepts (`calibration.accept`); `autosave` is off unless asked.
-//  - the radio calibration (`radio`) sets the vehicle's RC calibration flag (pico-mavlink's `rcCalibration`, which clears it however the
+//  - the radio calibration (`radio`) sets the vehicle's RC calibration flag (pikoc-mavlink's `rcCalibration`, which clears it however the
 //    work ends: finish, cancel, the page left, the link lost, the session ended, the vehicle arming; a clear that cannot be confirmed says
 //    `unsure`), takes the RC_CHANNELS in while the user moves the sticks, and ends when the user says so (`calibration.finish`). A set that
 //    the vehicle refuses means the work never runs. It captures; the PAGE writes RCn_MIN/MAX/TRIM, through the parameter queue.
 //  - an accelerometer calibration is a success only when the VEHICLE says so (its own success code), never by the end of the positions; a
 //    failure is a failure, with the vehicle's own words (its STATUSTEXT during the calibration are in the state).
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
 import {
   AccelCalKind,
@@ -42,7 +42,7 @@ import {
   StatusText,
   Target,
   waitUntilUp,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import {
   CalibrationAccel,
   CalibrationCompass,

@@ -12,7 +12,7 @@ import { type E2eApp, home, launchApp } from './launch'
 import { crc32 } from './mavlink-wire'
 
 const DAY_S = 86400
-const DATA = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator')
+const DATA = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator')
 const LIBRARY = join(DATA, 'logs')
 const VEHICLE = join(LIBRARY, 'uid-test')
 

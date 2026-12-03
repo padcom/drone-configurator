@@ -4,7 +4,7 @@
 // `signing.disable` are refused as the backend refuses them (no vehicle, armed or not known to be disarmed, a passphrase that
 // is empty or too long), and a test can reset the vehicle's signing (over USB), give it a key of another station, or make it
 // ignore SETUP_SIGNING.
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { SigningProvision, SigningStatus } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>

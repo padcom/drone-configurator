@@ -3,7 +3,7 @@
 // resampling, and nothing is made up for a message that does not come.
 //
 // What it asks of the vehicle, and what it gives back: while a subscription lives, ATTITUDE and ATTITUDE_TARGET are borrowed from the rate
-// manager at `rateHz` (pico-mavlink's `TelemetryRates.borrow`), and when it ends, by whichever way (the page unsubscribes, the link is lost,
+// manager at `rateHz` (pikoc-mavlink's `TelemetryRates.borrow`), and when it ends, by whichever way (the page unsubscribes, the link is lost,
 // the session ends), each goes back to what was held for it before (ATTITUDE at the telemetry's own 4 Hz; ATTITUDE_TARGET to the vehicle's
 // own rate), so the vehicle's message rates are what they were when the screen is left.
 //
@@ -11,8 +11,8 @@
 // at most `maxPending` points of each line wait for it (the oldest are dropped, and COUNTED: the page shows the count), and a page that does
 // not take the batches (the communicator's own limit on what is unsent) loses batches, not memory. One stream at a time. Points that
 // are not numbers are dropped and counted with the rest.
-import { Cbor, Communicator, CommunicatorError, Sink } from "pico-desktop/communicator"
-import { Attitude, AttitudeTarget, MavLinkConnection, RateLease, Received, TelemetryRates } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, Sink } from "pikoc-desktop/communicator"
+import { Attitude, AttitudeTarget, MavLinkConnection, RateLease, Received, TelemetryRates } from "padcom/pikoc-mavlink"
 import {
   TuningAsked,
   TuningBatch,

@@ -1,4 +1,4 @@
-// "Load parameter metadata…" in the palette runs the flow of the Load metadata button: in Pico Desktop the same call that
+// "Load parameter metadata…" in the palette runs the flow of the Load metadata button: in Pikoc Desktop the same call that
 // opens the host's dialog, in a browser a file input pressed.
 import { afterEach, expect, it, vi } from 'vitest'
 import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
@@ -33,7 +33,7 @@ afterEach(() => {
   useCommandPalette().hide()
   mounted?.unmount()
   mounted = undefined
-  delete window.picoDesktop
+  delete window.pikocDesktop
   document.body.innerHTML = ''
   vi.restoreAllMocks()
 })
@@ -53,7 +53,7 @@ async function runFromThePalette(wrapper: VueWrapper): Promise<void> {
 }
 
 it('asks the host to open the file, as the button does, from any screen and with no vehicle', async () => {
-  window.picoDesktop = {} as typeof window.picoDesktop
+  window.pikocDesktop = {} as typeof window.pikocDesktop
   const wrapper = await shellAt('/flight')
   const open = vi.spyOn(useConfigurator().metadata, 'openFile').mockResolvedValue()
   await runFromThePalette(wrapper)
@@ -63,7 +63,7 @@ it('asks the host to open the file, as the button does, from any screen and with
 })
 
 it('calls the very function that the button calls, in the host', async () => {
-  window.picoDesktop = {} as typeof window.picoDesktop
+  window.pikocDesktop = {} as typeof window.pikocDesktop
   const wrapper = await shellAt('/parameters')
   const open = vi.spyOn(useConfigurator().metadata, 'openFile').mockResolvedValue()
   await wrapper.get('#metadata-button').trigger('click')

@@ -1,5 +1,5 @@
 // End to end, in the real window with the real backend, no vehicle: "Open log file…" imports a ground station's
-// recording. The file is the `mav.tlog` that MAVProxy wrote from the CI-firmware SITL (pico-mavlink's
+// recording. The file is the `mav.tlog` that MAVProxy wrote from the CI-firmware SITL (pikoc-mavlink's
 // src/fixtures/mavproxy.tlog, a sibling of this repository, the one the dependency is taken from); the backend's test chooser
 // (DRONE_CONFIGURATOR_TEST_FILES) gives it as `import.tlog` instead of a native dialog nobody can click. The page opens it in
 // Flights with the mark that it was not checked against a vehicle, the reader's report, the modes, the charts and the review;
@@ -15,7 +15,7 @@ import { type E2eApp, home, launchApp } from './launch'
 import { chord, openPalette } from './palette-keys'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const FIXTURE = resolve(HERE, '../../../../pico-mavlink/src/fixtures/mavproxy.tlog')
+const FIXTURE = resolve(HERE, '../../../../pikoc-mavlink/src/fixtures/mavproxy.tlog')
 const CHOSEN = join(tmpdir(), `drone-configurator-tlog-e2e-${process.pid}`)
 
 let app: E2eApp

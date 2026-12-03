@@ -20,8 +20,8 @@ async function rulesFiredBy(filePath: string, source: string): Promise<string[]>
   return [...new Set((result?.messages ?? []).map(message => message.ruleId ?? ''))]
 }
 
-const VALUE = 'import { Communicator } from \'@pico-desktop/communicator\'\n\nexport const made = Communicator\n'
-const TYPE = 'import type { Transport } from \'@pico-desktop/communicator\'\n\nexport type Link = Transport\n'
+const VALUE = 'import { Communicator } from \'@pikoc-desktop/communicator\'\n\nexport const made = Communicator\n'
+const TYPE = 'import type { Transport } from \'@pikoc-desktop/communicator\'\n\nexport type Link = Transport\n'
 
 describe('the backend boundary', () => {
   it('refuses the Communicator in a component\'s module', async () => {

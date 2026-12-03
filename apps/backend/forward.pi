@@ -4,7 +4,7 @@
 // Which programs is the settings' `ui` entry `forward.endpoints` (see the contract's `forward.status`): a JSON array of endpoints,
 // each UDP or TCP, a host and a port, and on or off. None by default, so nothing is forwarded until the user adds one.
 //
-// Each endpoint that is on becomes one more link of the session's router (pico-mavlink's `MavLinkRouter`, made with `forward`), so
+// Each endpoint that is on becomes one more link of the session's router (pikoc-mavlink's `MavLinkRouter`, made with `forward`), so
 // MAVLink's routing rules decide what goes where: what the vehicle sends goes to every endpoint, what an endpoint sends goes to
 // the vehicle (and a broadcast to the other endpoints), and never back to the link it came from. The app's own connection reads
 // everything the router delivers, as before.
@@ -19,10 +19,10 @@
 // while it is connected, and are closed when it ends. A router cannot remove a link, so an endpoint that is turned off is closed
 // (its link is down for good) and turning it on again adds a new one. The session keeps the ids of these links
 // (`link.forwardLinks`) so that the watch on the vehicle's link (reconnect.pi) does not take an endpoint for the vehicle.
-import { Cbor, Communicator, Sink } from "pico-desktop/communicator"
+import { Cbor, Communicator, Sink } from "pikoc-desktop/communicator"
 import { Conn, UdpSocket, bind, connect } from "std/net"
 import { delay } from "std/timers"
-import { ByteStream, MavLinkConnection, MavLinkRouter } from "padcom/pico-mavlink"
+import { ByteStream, MavLinkConnection, MavLinkRouter } from "padcom/pikoc-mavlink"
 import { ForwardEndpoint, ForwardKind, ForwardState, ForwardStatus, encodeForwardStatus } from "./generated/app"
 import { SessionPart, link } from "./session"
 import { onSettingsChanged, uiValue } from "./settings"

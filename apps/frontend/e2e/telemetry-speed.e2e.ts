@@ -5,7 +5,7 @@
 // busy under 5% of the time. Both are judged against apps/frontend/budgets.json, a sample a second. And the checks catch what
 // they say: a second telemetry stream at 20 a second, and a busy wait put into the page on purpose, make them fail.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { encodeEnvelope } from '@pico-desktop/protocol'
+import { encodeEnvelope } from '@pikoc-desktop/protocol'
 import { expectWithinBudget, judge } from './budgets'
 import { chooseConnection, clickConnect, showScreen } from './click'
 import { type E2eApp, launchApp } from './launch'
@@ -54,7 +54,7 @@ async function connectedApp(vehicle: TcpVehicle): Promise<E2eApp> {
  */
 const COUNT_TELEMETRY = `(() => {
   if (window.__telemetryEvents !== undefined) return
-  const bridge = window.picoDesktop
+  const bridge = window.pikocDesktop
   const previous = bridge.onmessage
   window.__telemetryEvents = 0
   bridge.onmessage = (message, live) => {
@@ -143,7 +143,7 @@ const SLOW_SECONDS = `(() => {
  */
 async function sendFromPage(app: E2eApp, envelope: Parameters<typeof encodeEnvelope>[0]): Promise<void> {
   const bytes = Array.from(encodeEnvelope(envelope))
-  await app.evaluate(`window.picoDesktop.send(new Uint8Array(${JSON.stringify(bytes)}).buffer)`)
+  await app.evaluate(`window.pikocDesktop.send(new Uint8Array(${JSON.stringify(bytes)}).buffer)`)
 }
 
 let vehicle: TcpVehicle | undefined

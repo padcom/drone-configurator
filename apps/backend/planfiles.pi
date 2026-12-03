@@ -11,7 +11,7 @@
 //    `MAX_RALLY` rally points (`TOO_MANY`);
 //  - every number is checked: a command is 0 to 65535, a frame 0 to 255, a latitude and longitude of a place are on the globe, the altitude and
 //    the parameters are numbers, and a NaN is taken only where ArduPilot takes it (param4, the yaw, of a waypoint, loiter unlimited, land,
-//    takeoff and VTOL takeoff; params 2 to 4 of an arc; 3 and 4 of VTOL land: `nanAllowed`, the rule of pico-mavlink's mission client); anything
+//    takeoff and VTOL takeoff; params 2 to 4 of an arc; 3 and 4 of VTOL land: `nanAllowed`, the rule of pikoc-mavlink's mission client); anything
 //    else is `BAD_ITEM` with the item's place (`.plan`: its index; `.waypoints`: the line).
 //  - the `.plan`'s COMPLEX ITEMS (a survey, a corridor scan, a structure scan: QGC expands them when it flies) are NOT expanded here: a file that
 //    has any is refused (`COMPLEX_ITEMS`, with how many), unless the caller says to skip them; they are then counted in `skipped`, never silently
@@ -109,7 +109,7 @@ export function isKnownCommand(command: int): bool {
 
 /// The parameters of `command` that ArduPilot lets be NaN, as bits (bit 0 is param1 ... bit 3 is param4): param4 (the yaw, "no change") of
 /// NAV_WAYPOINT (16), NAV_LOITER_UNLIM (17), NAV_LAND (21), NAV_TAKEOFF (22) and NAV_VTOL_TAKEOFF (84); params 2 to 4 of NAV_ARC_WAYPOINT
-/// (36); params 3 and 4 of NAV_VTOL_LAND (85). The same rule as pico-mavlink's mission client (AP_Mission::sanity_check_params).
+/// (36); params 3 and 4 of NAV_VTOL_LAND (85). The same rule as pikoc-mavlink's mission client (AP_Mission::sanity_check_params).
 export function nanAllowed(command: int): int {
   if (command == 16 || command == 17 || command == 21 || command == 22 || command == 84) {
     return 8
@@ -229,6 +229,12 @@ function withoutBom(text: string): string {
     return text.slice(1)
   }
   return text
+}
+
+/// A line without the white space around it, but whole if it holds a byte order mark: `trim()` takes U+FEFF for white space (as
+/// JavaScript's does), and a mark anywhere but at the start of the file must make its line wrong, not vanish.
+function trimmed(line: string): string {
+  if (line.includes("\u{FEFF}")) line else line.trim()
 }
 
 /// MAV_CMD_DO_JUMP: param1 is the item to go on from (its seq in a mission; in a `.plan` its `doJumpId`).
@@ -669,7 +675,7 @@ export function parseWaypoints(fileText: string): Plan throws PlanFileError {
     throw new PlanFileError("TOO_BIG", `the file is longer than ${MAX_FILE_BYTES} bytes`)
   }
   const lines = text.split("\n")
-  if (lines.length == 0 || lines[0].trim() != WAYPOINTS_HEADER) {
+  if (lines.length == 0 || trimmed(lines[0]) != WAYPOINTS_HEADER) {
     throw new PlanFileError("NOT_WAYPOINTS", `the first line is not "${WAYPOINTS_HEADER}"`, 1)
   }
   if (lines.length > MAX_ITEMS + 100) {
@@ -678,7 +684,7 @@ export function parseWaypoints(fileText: string): Plan throws PlanFileError {
   const plan = new Plan()
   let seq = 0
   for (let n = 1; n < lines.length; n++) {
-    const line = lines[n].trim()
+    const line = trimmed(lines[n])
     if (line == "") {
       continue
     }

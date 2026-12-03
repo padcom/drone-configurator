@@ -28,7 +28,7 @@ const asked: { path: string, agent: string }[] = []
  * ever asked of a real server). The source stays the built-in one until the test chooses the fake server, tiles still off.
  */
 function turnTilesOff(): void {
-  const folder = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator')
+  const folder = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator')
   mkdirSync(folder, { recursive: true })
   const document = { version: 1, ui: [{ key: 'map.enabled', value: 'false' }] }
   writeFileSync(join(folder, 'settings.json'), `${JSON.stringify(document)}\n`)

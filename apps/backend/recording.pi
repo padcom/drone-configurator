@@ -1,5 +1,5 @@
 // Recording every connection (#30). From the moment a link is opened until the session ends, every whole, checked MAVLink frame,
-// both ways, goes to a `.tlog` in the recordings folder: pico-mavlink's `TlogTap` sits between the connection and the router (so a
+// both ways, goes to a `.tlog` in the recordings folder: pikoc-mavlink's `TlogTap` sits between the connection and the router (so a
 // link that drops and comes back stays in the same recording) and its `TlogRecorder` writes in batches, at most a second or
 // 16 KiB behind. The recording is named for when it started, in local time (`YYYY-MM-DD_HH-MM-SS.tlog`); when it ends it is
 // renamed with the CRC-32 of its bytes (`YYYY-MM-DD_HH-MM-SS-CCCCCCCC.tlog`), which is what makes it verified in the library
@@ -11,8 +11,8 @@
 // more than the limit, the oldest are removed, never the one being made, and the state says how many. A recording that cannot be
 // written (a full disk, another write error, a folder that cannot be made, or the one being made reaching the limit by itself)
 // stops, and the state says why; the link carries on, since nothing here throws into the connection.
-import { Cbor, Communicator, RequestContext } from "pico-desktop/communicator"
-import { ByteStream, Crc32, MavLinkConnection, TLOG_FLUSH_MS, TlogRecorder, TlogSink, TlogTap } from "padcom/pico-mavlink"
+import { Cbor, Communicator, RequestContext } from "pikoc-desktop/communicator"
+import { ByteStream, Crc32, MavLinkConnection, TLOG_FLUSH_MS, TlogRecorder, TlogSink, TlogTap } from "padcom/pikoc-mavlink"
 import { File, mkdir, open, readDir, remove, rename, stat } from "std/fs"
 import { join } from "std/path"
 import { env } from "std/process"

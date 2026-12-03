@@ -15,7 +15,7 @@ import { defineConfig } from 'vitest/config'
 //   build, so there is no message compiler (and no `new Function`) in the bundle; the i18n feature flags are set
 //   for the same reason as Vue's.
 // `pnpm dev` loads Vite's own origin, which has no host CSP, so Vite's injected styles and HMR
-// work there; the production policy isn't weakened for it (pico-desktop's docs/tutorial.md).
+// work there; the production policy isn't weakened for it (pikoc-desktop's docs/tutorial.md).
 export default defineConfig({
   // Relative asset URLs: the host serves the built frontend from its own origin.
   base: './',

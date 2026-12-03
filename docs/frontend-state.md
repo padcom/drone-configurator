@@ -6,7 +6,7 @@ One page: backend calls, subscriptions and when they end, errors, and the frame 
 ## The backend client
 
 `createBackendClient(transport)` is the only place that uses the Communicator. Components and composables get a
-`BackendClient` and nothing else: ESLint refuses an import of `@pico-desktop/communicator` outside `src/backend/`
+`BackendClient` and nothing else: ESLint refuses an import of `@pikoc-desktop/communicator` outside `src/backend/`
 (type imports are fine; `main.ts` picks the transport, the host's bridge or the mock backend).
 
 - `client.call('params.write', { id, value })` calls a method and returns its response. The names and the types come

@@ -3,8 +3,8 @@
 // asked for, oldest first, then each new one; every message has an id that goes up by one, so the dashboard can drop a
 // repeat. Messages of every component of the connected system are kept (the autopilot's, and a companion's or a gimbal's).
 // A message sent before the vehicle's first heartbeat is not seen: the reader starts when the autopilot is identified.
-import { Cbor, Communicator, CommunicatorError, Sink } from "pico-desktop/communicator"
-import { MavLinkConnection, StatusMessage, StatusTextReader } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, Sink } from "pikoc-desktop/communicator"
+import { MavLinkConnection, StatusMessage, StatusTextReader } from "padcom/pikoc-mavlink"
 import { VehicleMessage, decodeMessagesParams, encodeVehicleMessage } from "./generated/app"
 import { SessionPart, link } from "./session"
 

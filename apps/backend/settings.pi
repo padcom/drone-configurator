@@ -1,6 +1,6 @@
 // The settings service: what the user chose (language, theme, the interface's own layouts) survives a restart.
 //
-// The document is one JSON file, `settings.json`, in the app's data directory (pico-desktop's `appDirs`), laid out for a
+// The document is one JSON file, `settings.json`, in the app's data directory (pikoc-desktop's `appDirs`), laid out for a
 // person to read and to edit: the contract's `settings`, with the theme as its name. It is written to a temporary file and
 // renamed over the old one, so a write that is cut short leaves the old settings whole. A file that cannot be read, that
 // is not a settings document, or that a newer version wrote, is renamed aside (`settings.json.corrupt-<ms>`,
@@ -18,7 +18,7 @@
 // word; a new version is what makes the older one set the file aside instead.
 //
 // A `settings.cbor` from the one release that wrote that format is not read: it is left in the directory as it is.
-import { AppDirError, Cbor, Communicator, CommunicatorError, RequestContext, appDirs } from "pico-desktop/communicator"
+import { AppDirError, Cbor, Communicator, CommunicatorError, RequestContext, appDirs } from "pikoc-desktop/communicator"
 import { exists, mkdir, readDir, readText, remove, rename, writeText } from "std/fs"
 import { join } from "std/path"
 import { pid } from "std/process"
@@ -33,8 +33,8 @@ import {
   encodeSettingsState,
 } from "./generated/app"
 
-/// The app's ID, as in pico-desktop.config.ts: it names the app's directory.
-const APP_ID: string = "dev.pico-desktop.drone-configurator"
+/// The app's ID, as in pikoc-desktop.config.ts: it names the app's directory.
+const APP_ID: string = "dev.pikoc-desktop.drone-configurator"
 
 /// The version of the document that this code writes.
 export const VERSION: int = 1
@@ -243,7 +243,7 @@ function settingsFrom(f: DocFile): Settings throws SettingsFileError {
 
 /// The text of the file for a settings document, laid out for a person to read and edit: a member to a line, an entry to
 /// a line. (Written here and not by `JSON.stringify(doc, 2)`: its indenting takes seconds for a document of a few hundred
-/// kilobytes, which the limits allow (pico-lang#133); only the strings go through `JSON.stringify`, which is quick.)
+/// kilobytes, which the limits allow (pikoc#133); only the strings go through `JSON.stringify`, which is quick.)
 export function textOf(s: Settings): string {
   const parts: string[] = ["{\n  \"version\": ", `${s.version}`]
   const language = s.language

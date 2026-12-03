@@ -2,11 +2,11 @@
 // (a serial port), and a UDP port nobody sends to.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { Reader, Writer } from "std/process"
 import * as f from "c:fcntl.h"
 import * as termios from "c:termios.h"
-import { ByteStream, SimulatedAutopilot } from "padcom/pico-mavlink"
+import { ByteStream, SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { setHeartbeatWait, simulatorForTests } from "./app"
 import {
   ConnectRequest,

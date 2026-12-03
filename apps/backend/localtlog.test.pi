@@ -5,11 +5,11 @@ import { describe, it, expect } from "std/test"
 import { exists, mkdir, readBytes, readText, remove, writeBytes } from "std/fs"
 import { join } from "std/path"
 import { env, pid } from "std/process"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { DfField, DfFormat, DfMessage } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { DfField, DfFormat, DfMessage } from "padcom/pikoc-mavlink"
 import { Counter } from "./localmessages"
 import { DataflashReader } from "./logreader"
-import { Attitude, BatteryStatus, VfrHud, GlobalPositionInt, GpsRawInt, Heartbeat, MavType, StatusText, SysStatus, TlogWriter, Vibration } from "padcom/pico-mavlink"
+import { Attitude, BatteryStatus, VfrHud, GlobalPositionInt, GpsRawInt, Heartbeat, MavType, StatusText, SysStatus, TlogWriter, Vibration } from "padcom/pikoc-mavlink"
 import {
   LocalLogSource,
   LogsImported,
@@ -293,18 +293,18 @@ async function hasNoRawImuBatchesForTheSpectrum(): Promise<void> throws Error {
   }
 }
 
-/// The recording MAVProxy wrote from the CI-firmware SITL (pico-mavlink's src/fixtures/mavproxy.tlog, a sibling of this repository, the
+/// The recording MAVProxy wrote from the CI-firmware SITL (pikoc-mavlink's src/fixtures/mavproxy.tlog, a sibling of this repository, the
 /// same one the dependency is taken from): a real file of another program's, imported and looked at like any log.
-/// The fixture's path from where the tests run: pico-mavlink is a sibling of this repository, and the tests run from the repository's
-/// root (a developer) or from apps/backend (CI: `cd apps/backend && pico test .`). It must be found: nothing is skipped.
+/// The fixture's path from where the tests run: pikoc-mavlink is a sibling of this repository, and the tests run from the repository's
+/// root (a developer) or from apps/backend (CI: `cd apps/backend && pikoc test .`). It must be found: nothing is skipped.
 async function fixturePath(): Promise<string> throws Error {
-  const name = "pico-mavlink/src/fixtures/mavproxy.tlog"
+  const name = "pikoc-mavlink/src/fixtures/mavproxy.tlog"
   for (const base of ["..", "../../.."]) {
     if (await exists(`${base}/${name}`)) {
       return `${base}/${name}`
     }
   }
-  panic(`the recording MAVProxy wrote is not at ../${name} or ../../../${name}: pico-mavlink must be a sibling of this repository`)
+  panic(`the recording MAVProxy wrote is not at ../${name} or ../../../${name}: pikoc-mavlink must be a sibling of this repository`)
 }
 
 async function readsTheRecordingAnotherProgramWrote(): Promise<void> throws Error {

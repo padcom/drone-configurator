@@ -1,11 +1,11 @@
-// The motor test service (`motors.test`, `motors.hold`), over an in-memory link against the simulated vehicle of pico-mavlink (its
+// The motor test service (`motors.test`, `motors.hold`), over an in-memory link against the simulated vehicle of pikoc-mavlink (its
 // motors: SimMotors, which keeps the commands it was sent and what its motor does). The test is a danger: a motor that spins with no one
 // to stop it. So each way a test can end has a test of its own, and each says the motor STOPPED; and each refusal has one that says
 // NOTHING WAS SENT to the vehicle.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { SimulatedAutopilot } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import { waits } from "./motors"
 import {

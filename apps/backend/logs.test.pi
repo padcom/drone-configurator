@@ -5,8 +5,8 @@ import { delay } from "std/timers"
 import { exists, readBytes, readDir, remove, writeBytes, mkdir } from "std/fs"
 import { join } from "std/path"
 import { pid } from "std/process"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { LogInfo, crc32Of } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { LogInfo, crc32Of } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,
