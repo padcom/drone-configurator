@@ -1,6 +1,6 @@
 // "Load parameter metadata…": opens a parameter metadata file (ArduPilot's apm.pdef.json, or the application's own format) from
-// anywhere. It is the flow of the Load metadata button of the Parameters screen (a native dialog in Pikoc Desktop, a file input in
-// a browser, a toast with what was found), so it is what the button runs too. It needs no vehicle: the descriptions are kept
+// anywhere. It is the flow of the Load metadata button of the Parameters screen (a native dialog in Pikoc Desktop, a file input
+// in a browser, a toast with what was found), so it is what the button runs too. It needs no vehicle: the descriptions are kept
 // and used for the parameters of any vehicle that is connected, now or later.
 import type { Command, CommandContext, CommandOutcome } from './command'
 

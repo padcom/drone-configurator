@@ -152,8 +152,8 @@ export interface ParameterFacts {
 /** The files the application opens, as the commands that ask for one see them. */
 export interface FileFacts {
   /**
-   * Opens a parameter metadata file and loads it: the same flow as the Load metadata button (the host's dialog in Pikoc Desktop, a
-   * file input in a browser; the result is told in a toast).
+   * Opens a parameter metadata file and loads it: the same flow as the Load metadata button (the host's dialog in Pikoc Desktop,
+   * a file input in a browser; the result is told in a toast).
    */
   loadMetadata(): void
   /** Saves the parameters as a snapshot file (the host's dialog in Pikoc Desktop, a download in a browser). */
