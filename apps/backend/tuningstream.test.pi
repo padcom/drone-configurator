@@ -1,4 +1,4 @@
-// The Tune screen's live stream (`tuning.stream`), over an in-memory link against the simulated vehicle of pico-mavlink with its roll-rate
+// The Tune screen's live stream (`tuning.stream`), over an in-memory link against the simulated vehicle of pikoc-mavlink with its roll-rate
 // script (the desired rate steps, the actual rate follows with an overshoot): the two lines come as the vehicle sends them, in degrees a
 // second; the vehicle is asked for them while the stream lives and the rates it had are PUT BACK when it ends, by every way it can end; it
 // is bounded (the dropped points are counted); and it never holds up the telemetry.
@@ -7,8 +7,8 @@
 // alive: the run then seems to hang and its failure is never printed. Each test ends what it began, in a `finally` where it can fail.)
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Communicator, Envelope, Sink, Transport } from "pico-desktop/communicator"
-import { Attitude, AttitudeTarget, SimulatedAutopilot } from "padcom/pico-mavlink"
+import { Cbor, Communicator, Envelope, Sink, Transport } from "pikoc-desktop/communicator"
+import { Attitude, AttitudeTarget, SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

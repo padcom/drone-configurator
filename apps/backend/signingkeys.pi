@@ -15,7 +15,7 @@ import { join } from "std/path"
 import { pid } from "std/process"
 import { digest } from "std/crypto"
 import { hex } from "std/encoding"
-import { SigningKey } from "padcom/pico-mavlink"
+import { SigningKey } from "padcom/pikoc-mavlink"
 import { dataDirectory } from "./settings"
 
 /// The file, in the data directory.

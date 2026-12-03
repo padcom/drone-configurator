@@ -1,4 +1,4 @@
-import { CommunicatorError } from '@pico-desktop/communicator'
+import { CommunicatorError } from '@pikoc-desktop/communicator'
 import { setTimeout as pause } from 'node:timers/promises'
 import { expect, it, vi } from 'vitest'
 import { effectScope } from 'vue'

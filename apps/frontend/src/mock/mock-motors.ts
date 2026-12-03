@@ -3,7 +3,7 @@
 // armed or not known, a test that already runs, and a motor or throttle outside the limits. What a test of the page reads: how
 // many tests began, what runs, how many "still held" came, and whether the test was ended (the page let go, or the "backend" did,
 // see `end`).
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { MotorTestParams, MotorTestState } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>

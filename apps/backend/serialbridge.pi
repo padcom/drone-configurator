@@ -1,5 +1,5 @@
 // The serial bridge (#198): a serial port of the vehicle (its GPS, a telemetry radio, SERIALn) reached by a program on this computer
-// through a local TCP port, over MAVLink's SERIAL_CONTROL (pico-mavlink's `SerialControlStream`, built to the MAVLink specification and
+// through a local TCP port, over MAVLink's SERIAL_CONTROL (pikoc-mavlink's `SerialControlStream`, built to the MAVLink specification and
 // ArduPilot's documentation of GCS pass-through).
 //
 // What it promises (packages/contracts/app.cddl, `serial.bridge.*`):
@@ -12,10 +12,10 @@
 //  - one program at a time: a second one reads one line that says why, and is closed (`refused` counts them);
 //  - the local port listens on 127.0.0.1 unless asked otherwise.
 // What the device says while no program is connected has nobody to go to: it is dropped and counted (`dropped`).
-import { Cbor, Communicator, CommunicatorError, RequestContext, Sink } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext, Sink } from "pikoc-desktop/communicator"
 import { Conn, Listener, listen } from "std/net"
 import { delay } from "std/timers"
-import { MavLinkConnection, SerialControlDev, SerialControlStream } from "padcom/pico-mavlink"
+import { MavLinkConnection, SerialControlDev, SerialControlStream } from "padcom/pikoc-mavlink"
 import {
   ConnectionState,
   SerialBridgeDevice,

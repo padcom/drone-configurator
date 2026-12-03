@@ -15,7 +15,7 @@ import {
   VfrHud,
   Vibration,
   Wind,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { ServoPort, Telemetry } from "./generated/app"
 import { Groups, Wish, wishes } from "./groups"
 

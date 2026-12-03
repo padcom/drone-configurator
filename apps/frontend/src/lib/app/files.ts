@@ -1,23 +1,23 @@
-// Saving and opening files. In Pico Desktop they go through the backend's native dialogs; in a plain browser (`pnpm ui`)
+// Saving and opening files. In Pikoc Desktop they go through the backend's native dialogs; in a plain browser (`pnpm ui`)
 // a save is a download and an open is a file input.
-import type { NativeBridge } from '@pico-desktop/communicator'
+import type { NativeBridge } from '@pikoc-desktop/communicator'
 import type { VehicleInfo } from '@/generated/app'
 import type { SnapshotsModel } from '@/composables/useSnapshots'
 
 declare global {
   interface Window {
-    /** The host's native bridge: only there in Pico Desktop. */
-    picoDesktop?: NativeBridge
+    /** The host's native bridge: only there in Pikoc Desktop. */
+    pikocDesktop?: NativeBridge
   }
 }
 
 /**
- * Whether the page runs inside Pico Desktop, which has native file dialogs.
+ * Whether the page runs inside Pikoc Desktop, which has native file dialogs.
  *
  * @returns true in the host, false in a plain browser
  */
 export function hasHost(): boolean {
-  return window.picoDesktop !== undefined
+  return window.pikocDesktop !== undefined
 }
 
 /** What a file input takes for a parameter snapshot or file: a snapshot, and ArduPilot's plain-text parameter files. */
@@ -43,7 +43,7 @@ export function download(text: string, name: string): void {
 }
 
 /**
- * Saves `text` as a file: through the host's save dialog in Pico Desktop, as a download in a browser.
+ * Saves `text` as a file: through the host's save dialog in Pikoc Desktop, as a download in a browser.
  *
  * @param snapshots the snapshots, which ask the backend for the host's dialog
  * @param text the file's content
@@ -86,7 +86,7 @@ export function chosenText(input: HTMLInputElement): Promise<string | null> {
 }
 
 /**
- * Opens a file the way the interface does everywhere: with the host's dialog in Pico Desktop (the backend reads the file and the
+ * Opens a file the way the interface does everywhere: with the host's dialog in Pikoc Desktop (the backend reads the file and the
  * model takes it from there), with a file input in a browser. The button of a screen has an input of its own to press; a
  * command that runs from anywhere (the palette) has none, so a browser gets one made for the moment.
  *

@@ -7,7 +7,7 @@
 //  - never while a connected vehicle is armed or not known to be disarmed, and never while a download runs;
 //  - by age first (older than the retention), then the oldest ones while the copies are over the cap.
 // A copy that cannot be read or removed is kept, with the rest going on. Nothing is removed on the vehicle.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { exists, readDir, remove, stat } from "std/fs"
 import { join } from "std/path"
 import {

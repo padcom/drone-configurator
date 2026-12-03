@@ -2,9 +2,9 @@
 // the backend listens on (the vehicle connects in, and connects again after it went), against the simulated vehicle.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { TcpStream, UdpStream, bind, connect, listen } from "std/net"
-import { ByteStream, SimulatedAutopilot } from "padcom/pico-mavlink"
+import { ByteStream, SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { setHeartbeatWait, setServerWait } from "./app"
 import {
   ConnectRequest,
@@ -86,7 +86,7 @@ class Vehicle {
     this.sim.start(100)
   }
 
-  /// Stops it for good. pico-mavlink's simulator handles a message that was already read when it is stopped, and one that asks for
+  /// Stops it for good. pikoc-mavlink's simulator handles a message that was already read when it is stopped, and one that asks for
   /// a message interval then starts a timer nobody stops (the process would never end): so, once its reader has handled what it
   /// had, it is stopped again, which clears those timers.
   public async stop(): Promise<void> throws Error {

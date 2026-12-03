@@ -20,7 +20,7 @@ async function pressInPanel(wrapper: VueWrapper, selector: string): Promise<void
 }
 
 afterEach(() => {
-  delete window.picoDesktop
+  delete window.pikocDesktop
   vi.unstubAllGlobals()
 })
 
@@ -68,10 +68,10 @@ it('labels its three controls with translated text', async () => {
   expect(words('#metadata-button')).toBe('Load metadata')
 })
 
-it('saves only once there are parameters, through the host in Pico Desktop', async () => {
+it('saves only once there are parameters, through the host in Pikoc Desktop', async () => {
   const { wrapper, handle, saveFile } = await toolbarWithSpies()
   expect(wrapper.get('#save').attributes('aria-disabled')).toBe('true')
-  window.picoDesktop = {} as never
+  window.pikocDesktop = {} as never
   await pressInPanel(wrapper, '#save')
   expect(saveFile).not.toHaveBeenCalled()
   feed(handle, { params: PARAMS })
@@ -95,9 +95,9 @@ it('downloads the snapshot in a browser', async () => {
   expect(saveFile).not.toHaveBeenCalled()
 })
 
-it('opens the host\'s dialog for a click on Load in Pico Desktop, and leaves the file input alone', async () => {
+it('opens the host\'s dialog for a click on Load in Pikoc Desktop, and leaves the file input alone', async () => {
   const { wrapper, openSnapshotFile, openMetadataFile } = await toolbarWithSpies()
-  window.picoDesktop = {} as never
+  window.pikocDesktop = {} as never
 
   const inputClick = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
   await pressInPanel(wrapper, '#load-button')

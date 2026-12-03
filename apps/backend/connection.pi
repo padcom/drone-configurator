@@ -1,5 +1,5 @@
 // The connection service: connecting to a vehicle and watching the link.
-import { Cbor, Communicator, RequestContext, Sink } from "pico-desktop/communicator"
+import { Cbor, Communicator, RequestContext, Sink } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
 import {
   AutopilotVersionRead,
@@ -13,7 +13,7 @@ import {
   Vehicle,
   VehicleDiscovery,
   defaultRegistry,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { Connection, ConnectionState, ConnectRequestTransport, decodeConnectRequest, encodeConnection } from "./generated/app"
 import { GuardedStream } from "./guarded"
 import { APP_COMPID, Beats, GCS_SYSID } from "./heartbeat"

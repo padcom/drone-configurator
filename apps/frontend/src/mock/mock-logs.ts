@@ -3,7 +3,7 @@
 // copy (else `NOT_DOWNLOADED`, and nothing is erased). Like the backend, it refuses to download or erase while the vehicle is
 // armed (or not known to be disarmed) and while a download runs. A vehicle that `source`s 'mavlink' has no file transfer: its
 // logs come over the log protocol, a copy has no checksum (`noChecksum`, never "downloaded"), and nothing can be erased.
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { LogsProgress, VehicleLog } from '@/generated/app'
 
 type Reply = (p: Envelope['p']) => void

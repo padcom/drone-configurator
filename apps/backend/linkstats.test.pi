@@ -2,8 +2,8 @@
 // over the window, and, against the simulated vehicle over an in-memory link, the `link.stats` stream with its TIMESYNC round trip.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
-import { Received, TimeSync } from "padcom/pico-mavlink"
+import { Cbor } from "pikoc-desktop/communicator"
+import { Received, TimeSync } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import { ConnectRequest, ConnectRequestTransport, LinkStats, decodeLinkStats, encodeConnectRequest } from "./generated/app"
 import { LinkMeter, gapOf } from "./linkstats"

@@ -2,8 +2,8 @@
 // Flights view asks for made from the ones that carry the same thing, in the units those have. Values the vehicle marks "unknown"
 // are NaN; the first record is time 0; a ground station's heartbeat is no vehicle's mode.
 import { describe, it, expect } from "std/test"
-import { Attitude, BatteryStatus, VfrHud, GlobalPositionInt, GpsRawInt, Heartbeat, MavAutopilot, MavType, StatusText, SysStatus, TlogWriter, Vibration } from "padcom/pico-mavlink"
-import { DfMessage } from "padcom/pico-mavlink"
+import { Attitude, BatteryStatus, VfrHud, GlobalPositionInt, GpsRawInt, Heartbeat, MavAutopilot, MavType, StatusText, SysStatus, TlogWriter, Vibration } from "padcom/pikoc-mavlink"
+import { DfMessage } from "padcom/pikoc-mavlink"
 import { TlogDecoder } from "./tlogdecoder"
 
 const T0: int = 1794500000000000

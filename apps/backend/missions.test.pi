@@ -1,10 +1,10 @@
 // The plan service (missions.pi): `plan.read`, `plan.write`, `plan.clear`, `plan.setCurrent`, `plan.cancel` and `plan.progress` over an in-memory link
-// against the simulated vehicle, which does the mission protocol as ArduCopter does (pico-mavlink's simmission.pi). What is refused sends the
+// against the simulated vehicle, which does the mission protocol as ArduCopter does (pikoc-mavlink's simmission.pi). What is refused sends the
 // vehicle nothing, a write is read back and compared, a failed write is said to leave a mixture, and nothing that moves the vehicle is sent twice.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { MavMissionType, MissionRequestList, Received } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { MavMissionType, MissionRequestList, Received } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import { resetForTests } from "./arming"
 import {

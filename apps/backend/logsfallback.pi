@@ -4,8 +4,8 @@
 // is kept as `NNNNNNNN-CCCCCCCC.unchecked.BIN` (the CCCCCCCC is the CRC-32 of the bytes THIS computer got, only a name), a name that
 // the list of copies, housekeeping and the erase do not recognize: such a copy is never removed by the app, never counts for an erase,
 // and the interface says "Not checked (no checksum)". This file knows nothing of the folders: logs.pi owns them and calls here.
-import { CommunicatorError } from "pico-desktop/communicator"
-import { LogInfo, LogProtocolClient, LogProtocolError, LogSink, MavLinkConnection, Target } from "padcom/pico-mavlink"
+import { CommunicatorError } from "pikoc-desktop/communicator"
+import { LogInfo, LogProtocolClient, LogProtocolError, LogSink, MavLinkConnection, Target } from "padcom/pikoc-mavlink"
 
 /// What a copy that came over the log protocol is called after its number and CRC-32 (hex, 8 digits): the tail of its name.
 export const UNCHECKED_TAIL: string = ".unchecked.BIN"

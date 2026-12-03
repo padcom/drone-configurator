@@ -8,12 +8,12 @@
 // heartbeat is older than 3 s (`STATE_UNKNOWN`: unknown counts as armed), and a parameter write or download under way, or a
 // reboot already asked for (`BUSY`: a write cut by a reboot would be reported as not confirmed for no reason).
 //
-// The command is sent here and not with pico-mavlink's `CommandCall`: that one asks again when no final ack comes, and an
+// The command is sent here and not with pikoc-mavlink's `CommandCall`: that one asks again when no final ack comes, and an
 // IN_PROGRESS ack counts as no final ack, so with no retries it ends as a timeout although the vehicle is at it, and with
 // retries it would send the command twice. Here IN_PROGRESS is waited past (up to `waits.finalMs`) and the command is sent once.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
-import { CommandAck, CommandLong, MavCmd, MavLinkConnection, MavLinkError, MavResult, Received } from "padcom/pico-mavlink"
+import { CommandAck, CommandLong, MavCmd, MavLinkConnection, MavLinkError, MavResult, Received } from "padcom/pikoc-mavlink"
 import { RebootResult, RebootResultResult, encodeRebootResult } from "./generated/app"
 import { armedState, connectedLink, link, rebootExpected } from "./session"
 

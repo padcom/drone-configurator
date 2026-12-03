@@ -9,7 +9,7 @@ import { join } from "std/path"
 import { pid } from "std/process"
 import { delay } from "std/timers"
 import { serve, HttpServer } from "std/http"
-import { Cbor, Envelope } from "pico-desktop/communicator"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
 import {
   MapCleared,
   MapSources,
@@ -300,7 +300,7 @@ async function saysWhatTheServerGotWrong(): Promise<void> throws Error {
   await done(r)
 }
 
-/// A body just over the cap (600 KiB for 512 KiB): the pico `fetch` reads a whole body before it answers, so it is dropped after it was
+/// A body just over the cap (600 KiB for 512 KiB): the pikoc `fetch` reads a whole body before it answers, so it is dropped after it was
 /// read. What a body far over the cap costs is not asserted here (it depends on the runner): it is measured by hand, in the README.
 async function dropsABodyOverTheCapAndKeepsNothingOfIt(): Promise<void> throws Error {
   const r = await rig()

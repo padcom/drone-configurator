@@ -1,4 +1,4 @@
-// `vehicle.arm`, `disarm`, `setMode` and `prearm` of the mock backend: the same contract as the Pico backend's (a refusal sends
+// `vehicle.arm`, `disarm`, `setMode` and `prearm` of the mock backend: the same contract as the Pikoc backend's (a refusal sends
 // nothing, each command goes once, the vehicle's own words come back with the answer, and what the vehicle IS afterwards is what
 // its telemetry says), checked with the contract's own validator.
 import { expect, it, vi } from 'vitest'

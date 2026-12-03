@@ -19,7 +19,7 @@ const review: Review = {
 }
 
 afterEach(() => {
-  delete window.picoDesktop
+  delete window.pikocDesktop
 })
 
 /**
@@ -165,10 +165,10 @@ it('offers the backup once there is one, and closes', async () => {
   expect(closeImport).toHaveBeenCalledTimes(1)
 })
 
-it('saves the backup through the host in Pico Desktop', async () => {
+it('saves the backup through the host in Pikoc Desktop', async () => {
   const { wrapper, handle } = await panelWithSpies()
   const saveFile = vi.spyOn(handle.snapshots, 'saveFile').mockResolvedValue(null)
-  window.picoDesktop = {} as never
+  window.pikocDesktop = {} as never
   feed(handle, { backup: '{"backup":true}' })
   await wrapper.vm.$nextTick()
 

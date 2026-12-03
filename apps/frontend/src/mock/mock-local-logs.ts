@@ -3,7 +3,7 @@
 // are made up for the mock (a smooth flight of two minutes with one vibration peak and a gap in the altitude), the rules are the
 // backend's: a log is reviewed only when it is verified, a series is asked of a log that was read, a part of the time with no
 // sample is left out, and a field the log lacks is not found.
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type {
   LocalLog, LocalLogSummary, LogsImported, LogsLocalSeries, LogsLocalSpectrumAsk, ModeChange, ReviewFinding, SeriesAsk,
   SeriesPoint, SeriesResult, TlogReport,

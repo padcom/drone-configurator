@@ -17,7 +17,7 @@
 //
 // GitHub is `DRONE_CONFIGURATOR_PRESETS_URL` when it is set (the end-to-end tests point it at a server of their own): its `api/`
 // stands for `https://api.github.com/repos/ArduPilot/ardupilot/` and its `raw/` for raw.githubusercontent.com's ArduPilot/ardupilot.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { join } from "std/path"
 import { env } from "std/process"
 import {

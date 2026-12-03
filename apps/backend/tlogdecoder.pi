@@ -13,7 +13,7 @@
 //
 // The units are the dialect's where it has them; where the MAVLink dialect has none (VIBRATION) the table `OWN_UNITS` says (the
 // values ArduPilot documents), and the derived messages are in the units their DataFlash fields have (deg, m, V, A, m/s/s).
-import { DfField, DfFormat, DfMessage, DfTables, MavLinkPacketField, MessageInfo, Registry, TlogReader, TlogRecord, defaultRegistry } from "padcom/pico-mavlink"
+import { DfField, DfFormat, DfMessage, DfTables, MavLinkPacketField, MessageInfo, Registry, TlogReader, TlogRecord, defaultRegistry } from "padcom/pikoc-mavlink"
 import { TlogReport } from "./generated/app"
 import { LogReader } from "./logreader"
 
@@ -90,7 +90,12 @@ function floatAt(b: Uint8Array, at: int, n: int): f64 {
       SCRATCH.set(i, byteAt(b, at + i))
     }
   }
-  if (n == 4) v.getFloat32(0, true) as f64 else v.getFloat64(0, true)
+  try {
+    return if (n == 4) v.getFloat32(0, true) as f64 else v.getFloat64(0, true)
+  } catch (e: RangeError) {
+    // (`v` holds n bytes: the view over the payload is made only when they are there, else the scratch is used)
+    panic(`tlog float: ${e.message}`)
+  }
 }
 
 /// The element type of a field ("uint16_t[]" is "uint16_t").

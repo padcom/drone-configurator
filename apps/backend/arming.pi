@@ -1,6 +1,6 @@
 // The arming service: `vehicle.arm`, `vehicle.disarm`, `vehicle.emergencyStop`, `vehicle.setMode`, `vehicle.prearm` (RUN_PREARM_CHECKS)
 // `vehicle.takeoff` (NAV_TAKEOFF) and the guided commands `vehicle.reposition`, `vehicle.changeAltitude`, `vehicle.setSpeed` and
-// `vehicle.setHomeHere` (the rules of those are guided.pi's), over pico-mavlink's `VehicleControl`.
+// `vehicle.setHomeHere` (the rules of those are guided.pi's), over pikoc-mavlink's `VehicleControl`.
 //  - Each command is sent ONCE. A command that nothing acknowledged may have been carried out (an arm whose ack was lost may have
 //    armed the vehicle): it is reported `no-answer`, never sent again, and the state is whatever the next heartbeat says.
 //  - NO forced arm: the arm is sent with ArduPilot's pre-arm checks on (param2 0). The emergency stop is a disarm with ArduPilot's
@@ -38,9 +38,9 @@
 //    parameter write, calibration, motor test, log operation or reboot can start in the time the vehicle may be arming.
 //  - The vehicle's own words (STATUSTEXT, "PreArm: ...") heard from just before the command until a moment after its answer come back
 //    with it: they are why an arm was refused.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
-import { ControlResult, MavAutopilot, MavLinkError, MavResult, ParamRead, TypedParamValue, VehicleControl } from "padcom/pico-mavlink"
+import { ControlResult, MavAutopilot, MavLinkError, MavResult, ParamRead, TypedParamValue, VehicleControl } from "padcom/pikoc-mavlink"
 import {
   ArmingResult,
   ArmingResultResult,

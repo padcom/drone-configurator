@@ -11,7 +11,7 @@ import { join } from "std/path"
 import { pid } from "std/process"
 import { delay } from "std/timers"
 import { serve, HttpServer } from "std/http"
-import { Cbor, Envelope } from "pico-desktop/communicator"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
 import {
   ConnectRequest,
   ConnectRequestTransport,

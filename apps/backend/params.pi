@@ -1,7 +1,7 @@
 // The params service: downloading the vehicle's parameters, writing one with a read-back, and
 // telling the dashboard about a parameter the vehicle announces on its own. After a link came back to the same vehicle,
 // a download can resume: it reuses what the session heard (paramcache.pi) and asks only for what it lacks (#28).
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
 import {
   FtpError,
@@ -20,7 +20,7 @@ import {
   TypedParamValue,
   ParamValue,
   decodeParam,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import {
   Param,
   ParamKind,

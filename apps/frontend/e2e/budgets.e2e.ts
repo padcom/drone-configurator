@@ -16,8 +16,8 @@ import { TcpVehicle } from './tcp-vehicle'
 const COLD_STARTS = 5
 const SWITCH_ROUNDS = 3
 const TELEMETRY_SECONDS = 20
-/** The app that `pico-desktop test --e2e` built for this run. */
-const BUILT = new URL('../../../.pico-desktop/e2e/app/', import.meta.url)
+/** The app that `pikoc-desktop test --e2e` built for this run. */
+const BUILT = new URL('../../../.pikoc-desktop/e2e/app/', import.meta.url)
 
 /**
  * Waits.

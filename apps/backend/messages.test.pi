@@ -2,8 +2,8 @@
 // reaches the subscriber joined, with ids that go up, and the reader's timer does not outlive the session.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Transport, memoryPair } from "pico-desktop/communicator"
-import { MemoryStream, SimulatedAutopilot, StatusMessage, defaultSimParams, splitStatusText } from "padcom/pico-mavlink"
+import { Cbor, Transport, memoryPair } from "pikoc-desktop/communicator"
+import { MemoryStream, SimulatedAutopilot, StatusMessage, defaultSimParams, splitStatusText } from "padcom/pikoc-mavlink"
 import { createBackend, simulatorForTests } from "./app"
 import { recordForTests } from "./recording"
 import {

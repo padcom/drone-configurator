@@ -1,4 +1,4 @@
-// `vehicle.reboot` of the mock backend: the same contract as the Pico backend's (refusals send nothing, the command goes once,
+// `vehicle.reboot` of the mock backend: the same contract as the Pikoc backend's (refusals send nothing, the command goes once,
 // a vehicle that accepts goes `reconnecting` with the code REBOOTING and comes back resumed), checked with the contract's
 // own validator.
 import { expect, it, vi } from 'vitest'

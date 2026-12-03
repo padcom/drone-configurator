@@ -1,4 +1,4 @@
-// The serial bridge (`serial.bridge.*`), over an in-memory link against the simulated vehicle of pico-mavlink, whose serial ports are
+// The serial bridge (`serial.bridge.*`), over an in-memory link against the simulated vehicle of pikoc-mavlink, whose serial ports are
 // loopback plugs (SimSerial: what is written comes back, and `feed` makes a device say something by itself): bytes go both ways
 // between a program on a local TCP port and the device; the port is locked while the bridge runs and GIVEN BACK by every way it can
 // end (each has a test that says so); a second program is turned away with a reason; and each refusal sends NOTHING to the vehicle.
@@ -7,8 +7,8 @@
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
 import { Conn, connect, listen } from "std/net"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { ByteStream, MavLinkConnection, MemoryStream, SerialControlDev, SerialControlStream, SimulatedAutopilot } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { ByteStream, MavLinkConnection, MemoryStream, SerialControlDev, SerialControlStream, SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   Connection,

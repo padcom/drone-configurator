@@ -48,7 +48,7 @@ const backendBoundary = [
     rules: {
       'no-restricted-imports': ['error', {
         paths: [{
-          name: '@pico-desktop/communicator',
+          name: '@pikoc-desktop/communicator',
           allowTypeImports: true,
           message: 'Call the backend through the client in src/backend/client.ts, not the Communicator (docs/frontend-state.md).',
         }],

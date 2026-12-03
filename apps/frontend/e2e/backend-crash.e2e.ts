@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { askToWriteQueued, chooseConnection, clickConnect, confirmWrite, queueValue, showScreen } from './click'
 import { TcpVehicle } from './tcp-vehicle'
 
-const backend = fileURLToPath(new URL('../../../.pico-desktop/e2e/backend', import.meta.url))
+const backend = fileURLToPath(new URL('../../../.pikoc-desktop/e2e/backend', import.meta.url))
 const row = 'tr[data-id="RTL_ALT"]'
 
 let vehicle: TcpVehicle

@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 import { announcedPort } from './announced-port'
 
 const source = fileURLToPath(new URL('../../backend/e2e/tcp-vehicle.pi', import.meta.url))
-const binary = fileURLToPath(new URL('../../../.pico-desktop/e2e/tcp-vehicle', import.meta.url))
+const binary = fileURLToPath(new URL('../../../.pikoc-desktop/e2e/tcp-vehicle', import.meta.url))
 
 /**
  * What the child is told by its environment: the flags that give it logs, or the parameters of a Copter that was set up.
@@ -121,7 +121,7 @@ export class TcpVehicle {
    * @returns the running vehicle, with its port known
    */
   static async #launch(env: NodeJS.ProcessEnv): Promise<TcpVehicle> {
-    await promisify(execFile)('pico', ['build', source, '-o', binary])
+    await promisify(execFile)('pikoc', ['build', source, '-o', binary])
     const vehicle = new TcpVehicle(spawn(binary, [], { stdio: ['pipe', 'pipe', 'inherit'], env }))
     await vehicle.#listen()
 

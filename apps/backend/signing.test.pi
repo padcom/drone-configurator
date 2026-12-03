@@ -1,4 +1,4 @@
-// MAVLink signing (#33) over an in-memory link against the simulated vehicle, which signs and checks as ArduPilot does (pico-mavlink's
+// MAVLink signing (#33) over an in-memory link against the simulated vehicle, which signs and checks as ArduPilot does (pikoc-mavlink's
 // SimSigning; a "simulator" link is not USB, so a vehicle that signs ignores unsigned commands). A key is provisioned and confirmed,
 // kept in its own file that only the owner can read, and the link signs; the next connection signs by itself; a vehicle whose signing
 // was reset, or that signs with another key, is said to be so; signing is turned off and the key forgotten. Nothing is changed while
@@ -11,8 +11,8 @@ import { Command, pid } from "std/process"
 import { tmpDir } from "std/os"
 import { delay } from "std/timers"
 import { base64, hex } from "std/encoding"
-import { Cbor, Envelope, encodeEnvelope } from "pico-desktop/communicator"
-import { SETUP_SIGNING_ID, SigningKey, SimulatedAutopilot, TlogReader } from "padcom/pico-mavlink"
+import { Cbor, Envelope, encodeEnvelope } from "pikoc-desktop/communicator"
+import { SETUP_SIGNING_ID, SigningKey, SimulatedAutopilot, TlogReader } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

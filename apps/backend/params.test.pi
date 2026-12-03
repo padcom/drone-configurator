@@ -1,8 +1,8 @@
 // The params service, over an in-memory link against the simulated vehicle.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor } from "pico-desktop/communicator"
-import { MavParamType, SimParam, TypedParamValue } from "padcom/pico-mavlink"
+import { Cbor } from "pikoc-desktop/communicator"
+import { MavParamType, SimParam, TypedParamValue } from "padcom/pikoc-mavlink"
 import { setSimulatorFtpForTests, setSimulatorVersionForTests, simulatorForTests } from "./app"
 import { progressCounts } from "./params"
 import {

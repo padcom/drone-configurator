@@ -1,7 +1,7 @@
 // The parameters of each vehicle kept on disk across sessions (paramstore.pi, #38): on their own, and through `params.cached`
 // against the simulated vehicle.
 import { describe, it, expect } from "std/test"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { exists, mkdir, remove, writeText } from "std/fs"
 import { tmpDir } from "std/os"
 import { join } from "std/path"

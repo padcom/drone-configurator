@@ -16,8 +16,8 @@
 //                     depends on the battery, which the log does not say here (the pack voltage: the cells are not known).
 // The whole log is looked at. With ArduPilot's defaults a log begins at the arm, so that is the flight; a log that holds time on
 // the ground (LOG_DISARMED) has it in these numbers too. The limits are guidelines, this app's, written in the findings, not facts.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { DfMessage, DfTables } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { DfMessage, DfTables } from "padcom/pikoc-mavlink"
 import {
   LogsReview,
   ReviewFinding,

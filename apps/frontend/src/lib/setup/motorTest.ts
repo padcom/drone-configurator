@@ -1,4 +1,4 @@
-// The motor test of the Motors page: what the page holds a test to (the caps are the backend's too, and pico-mavlink's, and the
+// The motor test of the Motors page: what the page holds a test to (the caps are the backend's too, and pikoc-mavlink's, and the
 // vehicle is never asked for more), why a test may not start, and the buttons of a frame (labelled by the TEST ORDER, A, B, C
 // ..., and put where the motor is on the frame, never named by an output). Nothing here talks to the vehicle.
 import type { Telemetry } from '@/generated/app'

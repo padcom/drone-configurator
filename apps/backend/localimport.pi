@@ -1,14 +1,14 @@
 // Importing a ground station's recording (`.tlog`) into the library: `logs.import`. The user chooses the file (the host's open dialog,
 // or the test folder); the backend STREAMS it, a megabyte at a time, into `<data>/logs/imported/` while it works out the CRC-32 of the
-// content and lets the reader (padcom/pico-mavlink's TlogReader) count what is in it. The page never gets the bytes and the memory
+// content and lets the reader (padcom/pikoc-mavlink's TlogReader) count what is in it. The page never gets the bytes and the memory
 // held is a chunk and a record, whatever the size of the file.
 //
 // The copy is `NNNNNNNN-CCCCCCCC.tlog` (an eight-digit import counter, the CRC-32 of the content in hex) with a sidecar
 // `NNNNNNNN-CCCCCCCC.tlog.json` (the file's name without its folder, the time of the import, what the reader found). It is written
 // as `.part` and renamed when it is whole, so a stopped or failed import leaves nothing; the same content (the CRC-32 and the size)
 // is not copied twice. The file the user chose is only read.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { Crc32, TlogReader } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { Crc32, TlogReader } from "padcom/pikoc-mavlink"
 import { File, exists, mkdir, open, readDir, remove, rename, stat, writeText } from "std/fs"
 import { join } from "std/path"
 import { LogsImportAsk, LogsImported, LogsLocalProgress, decodeLogsImportAsk, encodeLogsImported, encodeLogsLocalProgress } from "./generated/app"

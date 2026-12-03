@@ -21,7 +21,7 @@ async function pressInPanel(wrapper: VueWrapper, selector: string): Promise<void
 }
 
 afterEach(() => {
-  delete window.picoDesktop
+  delete window.pikocDesktop
 })
 
 /**
@@ -117,7 +117,7 @@ it('offers the comparison on the toolbar once there are parameters, the defaults
   feed(handle, { params: PARAMS, connection: { state: 'connected', vehicle: { ...VEHICLE } } })
   await flushPromises()
   expect(wrapper.get('#compare-file .command-button-label').text()).toBe('Compare with file')
-  window.picoDesktop = {} as never
+  window.pikocDesktop = {} as never
   await pressInPanel(wrapper, '#compare-file')
   await pressInPanel(wrapper, '#compare-defaults')
 

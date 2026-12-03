@@ -114,7 +114,7 @@ it('says which folder the tiles are kept in, in full, so that it can be found an
 
   expect(wrapper.get('#map-cache-folder').text()).toBe(
     'The tiles are kept in this folder (you can delete it): '
-    + '/home/user/.cache/pico-desktop/apps/dev.pico-desktop.drone-configurator/backend/tiles',
+    + '/home/user/.cache/pikoc-desktop/apps/dev.pikoc-desktop.drone-configurator/backend/tiles',
   )
 })
 

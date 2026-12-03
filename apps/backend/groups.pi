@@ -20,7 +20,7 @@ import {
   Wind,
   rcReadingOf,
   servoReadingOf,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import {
   AttitudeGroup,
   BatteryGroup,
@@ -164,7 +164,7 @@ function vibrationOf(m: Vibration): VibrationGroup {
 }
 
 /// The pulse a channel shows: a pulse of 800 to 2200 µs is a reading; 0 is "no pulse" (the receiver does not give the channel); anything
-/// else is a glitch (the same rule as the calibration's extremes, padcom/pico-mavlink's RcExtremes) and is not a reading: the channel
+/// else is a glitch (the same rule as the calibration's extremes, padcom/pikoc-mavlink's RcExtremes) and is not a reading: the channel
 /// keeps the last valid pulse it had (`before`), so a spike moves no bar, not even for a frame. A channel with no valid pulse yet is 0.
 function shownPulse(p: int, before: RcGroup?, index: int): int {
   if (p >= MIN_PULSE && p <= MAX_PULSE) {

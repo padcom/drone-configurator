@@ -4,7 +4,7 @@
 // apps/frontend/e2e/shard.test.ts.
 //
 // Usage: node .github/shard.mjs --kind backend|e2e|sitl|weekly --shard N --of M [--only "a b c"] [--root DIR]
-//   prints the files of shard N (1-based), one per line: backend tests as `pico test` takes them (`params.test.pi`), specs as
+//   prints the files of shard N (1-based), one per line: backend tests as `pikoc test` takes them (`params.test.pi`), specs as
 //   `pnpm e2e` takes them (`e2e/shell.e2e.ts`). `--only` keeps those of the files that are named (the PR's selection; `all`, or
 //   no `--only`, keeps every one). A shard may be empty.
 import { readFileSync, readdirSync } from 'node:fs'

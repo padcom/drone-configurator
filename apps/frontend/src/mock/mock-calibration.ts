@@ -3,7 +3,7 @@
 // one asked for, a compass result kept only when it is accepted, and a calibration that ends says why in `result`. The
 // accelerometer asks for its six positions; the compass has two compasses that advance by a quarter at a time and then wait
 // for the decision.
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { CalibrationCompass, CalibrationKind, CalibrationResult, CalibrationStart, CalibrationState } from '@/generated/app'
 
 type Reply = (p: Envelope['p']) => void

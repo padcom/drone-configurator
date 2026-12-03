@@ -13,7 +13,7 @@ import { showScreen } from './click'
 import { TRACK, copyName, flightLog, trackLog } from './dataflash'
 import { type E2eApp, home, launchApp } from './launch'
 
-const APP = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator')
+const APP = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator')
 const FOLDER = join(APP, 'logs', 'uid-e2e')
 
 let app: E2eApp

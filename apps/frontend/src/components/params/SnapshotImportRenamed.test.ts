@@ -24,7 +24,7 @@ const review: Review = {
 }
 
 afterEach(() => {
-  delete window.picoDesktop
+  delete window.pikocDesktop
 })
 
 it('names a renamed parameter by its old and new name, shows both values when converted, ticks like any other', async () => {

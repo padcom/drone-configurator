@@ -28,7 +28,7 @@
 // parameter operation runs or another download (`BUSY`); a download that runs is STOPPED when the vehicle arms (at its next
 // heartbeat: up to a second after the arm, which the vehicle's own link and card absorb). The listing of a
 // directory that cannot be trusted (a name that is not UTF-8) is an error with the reason (`LOGS_UNAVAILABLE`), never a partial list.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import {
   Crc32,
   FileSink,
@@ -42,7 +42,7 @@ import {
   Received,
   Target,
   downloadFile,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { ProtocolOutcome, UNCHECKED_TAIL, eraseByProtocol, fetchByProtocol, listByProtocol, protocolClient } from "./logsfallback"
 import { File, exists, mkdir, open, readDir, remove, rename, stat } from "std/fs"
 import { join } from "std/path"

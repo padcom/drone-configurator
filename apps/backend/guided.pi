@@ -20,7 +20,7 @@
 //    FENCE_RADIUS from home, is `OUT_OF_LIMITS`; a fence that cannot be read is `FENCE_UNKNOWN` (nothing is assumed good).
 //  - SET HOME HERE moves where RTL goes: it takes the vehicle's place, so it needs a fresh position, and a vehicle that stands still (at most
 //    1 m/s over the ground and 0.5 m/s up or down: `NOT_HOVERING`; home's altitude is moved with it, so not in the middle of a climb).
-import { CommunicatorError } from "pico-desktop/communicator"
+import { CommunicatorError } from "pikoc-desktop/communicator"
 import { Flight } from "./telemetry"
 import { GuidedLimits } from "./generated/app"
 

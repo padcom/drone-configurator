@@ -265,7 +265,7 @@ async function importAfter(steps: ImportSteps): Promise<void> {
 }
 
 /**
- * The files the commands open and save, with the flows of the toolbar's buttons: the host's dialog in Pico Desktop, a file input
+ * The files the commands open and save, with the flows of the toolbar's buttons: the host's dialog in Pikoc Desktop, a file input
  * (made for the moment) in a browser, and the toast of what was found.
  *
  * @returns the facts

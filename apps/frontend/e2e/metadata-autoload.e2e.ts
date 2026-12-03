@@ -10,7 +10,7 @@ import { afterEach, beforeAll, afterAll, expect, it } from 'vitest'
 import { clickConnect, showScreen } from './click'
 import { type E2eApp, home, launchApp } from './launch'
 
-const DATA = join(home, 'data', 'pico-desktop', 'apps', 'dev.pico-desktop.drone-configurator')
+const DATA = join(home, 'data', 'pikoc-desktop', 'apps', 'dev.pikoc-desktop.drone-configurator')
 const SETTINGS = join(DATA, 'settings.json')
 const DESCRIPTION = 'The minimum alt above home the vehicle will climb to before returning.'
 const PDEF = JSON.stringify({

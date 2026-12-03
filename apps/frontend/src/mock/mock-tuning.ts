@@ -3,7 +3,7 @@
 // with no vehicle (`NOT_CONNECTED`), a rate outside 1 to 50 (`INVALID_VALUE`) and when one runs already (`BUSY`). The mock sends
 // NOTHING by itself: a test pushes the batches it wants the page to get (`push`), so that no curve is made up here either, and
 // reads how many streams began and whether one runs (the page must leave when the screen is left).
-import type { Envelope } from '@pico-desktop/protocol'
+import type { Envelope } from '@pikoc-desktop/protocol'
 import type { TuningBatch, TuningParams } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>

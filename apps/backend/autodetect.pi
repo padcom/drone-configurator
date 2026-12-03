@@ -10,7 +10,7 @@
 // Built from ArduPilot's own sources and documentation (the USB ids in its board definitions, the rates of its SERIALn_BAUD
 // parameters); nothing is taken from Mission Planner.
 import { TimeoutError, withTimeout } from "std/timers"
-import { ByteStream, MavLinkPacketSplitter } from "padcom/pico-mavlink"
+import { ByteStream, MavLinkPacketSplitter } from "padcom/pikoc-mavlink"
 import { PortInfo } from "padcom/serialport"
 
 /// What the device behind a port is known to be: an autopilot, or a USB-serial chip (a telemetry radio or an adapter).

@@ -40,7 +40,7 @@ import {
   defaultSimParams,
   signingTimestamp,
   simulatedLog,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 
 let muted = false
 

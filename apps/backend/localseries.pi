@@ -6,8 +6,8 @@
 //
 // Memory is a few arrays of `buckets` numbers for each of the (at most 16) series, whatever the size of the log. The log has to
 // have been read (`logs.local.read`) and be the same file: the times to cut are the ones that read found.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { DfField, DfMessage, DfTables } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { DfField, DfMessage, DfTables } from "padcom/pikoc-mavlink"
 import {
   LogsLocalSeries,
   SeriesAsk,

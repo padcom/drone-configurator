@@ -16,7 +16,7 @@ under the last table and are not counted.
 | Capability | Issue | Status | What remains |
 |---|---|---|---|
 | CI on every platform: lint, unit, window e2e, SITL e2e | #2 | Partial | macOS and Windows run the frontend only (#4) |
-| Backend tests and e2e on macOS and Windows | #4 | Not done | blocked upstream (pico-serialport, pico-desktop) |
+| Backend tests and e2e on macOS and Windows | #4 | Not done | blocked upstream (pikoc-serialport, pikoc-desktop) |
 | SITL built and cached for each vehicle type | #10 | Done | all seven vehicles built and cached by ref and target; `sitl-vehicles.e2e.ts`; weekly `sitl-next-stable.yml` |
 | Virtualized data table in the kit | #15 | Done | kit `DataTable` (windowed, sort, resize, filter, keys, a table of fields, a selected row); the Plan table is one; `tableScroll` budget at the plan's 1,000 items |
 | Dialogs, safety confirmation, toasts, menus | #16 | Partial | no context menu |
@@ -33,7 +33,7 @@ under the last table and are not counted.
 | Capability | Issue | Status | What remains |
 |---|---|---|---|
 | Link quality indicators | #29 | Not done | |
-| Automatic telemetry recording | #30 | Not done | needs the pico-mavlink writer |
+| Automatic telemetry recording | #30 | Not done | needs the pikoc-mavlink writer |
 | Redundant links to one vehicle | #31 | Not done | |
 | Several vehicles at once | #32 | Not done | an architecture change (one session today) |
 | MAVLink signing setup | #33 | Not done | |
@@ -44,7 +44,7 @@ under the last table and are not counted.
 | Position as NMEA; as Cursor on Target | #199, #200 | Not done | |
 | Local HTTP telemetry service | #258 | Not done | |
 | SSH terminal for companion computers | #257 | Not done | |
-| MAVLink console | #120 | Not done | needs pico-mavlink #13 |
+| MAVLink console | #120 | Not done | needs pikoc-mavlink #13 |
 | Real serial and radio links, radio configuration and statistics | #190, #191, #264, #265 | Needs hardware | |
 
 ## Parameters

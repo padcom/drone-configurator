@@ -86,7 +86,7 @@ export class SaveSnapshot implements Command {
   }
 
   /**
-   * Saves the file: the host's dialog in Pico Desktop, a download in a browser.
+   * Saves the file: the host's dialog in Pikoc Desktop, a download in a browser.
    *
    * @param ctx the context
    * @returns the focus stays where it is
@@ -131,7 +131,7 @@ export class SaveParamFile implements Command {
   }
 
   /**
-   * Saves the file: the host's dialog in Pico Desktop, a download in a browser.
+   * Saves the file: the host's dialog in Pikoc Desktop, a download in a browser.
    *
    * @param ctx the context
    * @returns the focus stays where it is

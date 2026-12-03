@@ -3,8 +3,8 @@
 // once; the position a change of altitude keeps is the backend's own.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { CommunicatorError, Cbor, Envelope } from "pico-desktop/communicator"
-import { CommandInt, CommandLong, MavCmd, MavParamType, Received, SimulatedAutopilot, TypedParamValue } from "padcom/pico-mavlink"
+import { CommunicatorError, Cbor, Envelope } from "pikoc-desktop/communicator"
+import { CommandInt, CommandLong, MavCmd, MavParamType, Received, SimulatedAutopilot, TypedParamValue } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import { resetForTests, waits } from "./arming"
 import {

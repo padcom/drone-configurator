@@ -1,7 +1,7 @@
 // The serial service: the machine's serial ports. Which ones there are depends on the machine, so
 // the test checks the shape of the answer, not its content.
 import { describe, it, expect } from "std/test"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { decodeSerialPorts } from "./generated/app"
 import { start } from "./testing"
 

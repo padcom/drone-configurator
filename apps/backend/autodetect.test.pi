@@ -1,7 +1,7 @@
 // Finding the autopilot's port by its USB identity, and its baud rate by trying the common ones (#27). The ports are
 // in-memory pipes: one rate brings the simulated vehicle, the others silence or noise, and a port can go away.
 import { describe, it, expect } from "std/test"
-import { ByteStream, MemoryStream, SimulatedAutopilot } from "padcom/pico-mavlink"
+import { ByteStream, MemoryStream, SimulatedAutopilot } from "padcom/pikoc-mavlink"
 import { PortInfo, SerialError } from "padcom/serialport"
 import { DetectError, choosePort, detectBaud, identify, likelyPort, rankOf } from "./autodetect"
 import { described } from "./serial"

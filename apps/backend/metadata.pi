@@ -18,8 +18,8 @@
 // The server is `DRONE_CONFIGURATOR_METADATA_URL` when it is set (the end-to-end tests point it at a server of their own).
 //
 // The frame presets (#41, presets.pi) are downloaded and kept with the same parts: `downloadText`, `readCached`, `writeEntry`.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
-import { AutopilotVersionRead, MavAutopilot } from "padcom/pico-mavlink"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
+import { AutopilotVersionRead, MavAutopilot } from "padcom/pikoc-mavlink"
 import { exists, mkdir, readText, remove, rename, stat, writeText } from "std/fs"
 import { join } from "std/path"
 import { env, pid } from "std/process"

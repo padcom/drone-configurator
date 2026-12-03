@@ -1,5 +1,5 @@
 // The backend process: the host starts it with the protocol on stdin/stdout.
-import { StdioTransport } from "pico-desktop/communicator"
+import { StdioTransport } from "pikoc-desktop/communicator"
 import { createBackend } from "./app"
 
 await createBackend(new StdioTransport()).run()

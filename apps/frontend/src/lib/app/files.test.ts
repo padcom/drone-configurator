@@ -4,7 +4,7 @@ import { VEHICLE } from '@/mock/fixtures'
 
 afterEach(() => {
   vi.restoreAllMocks()
-  delete window.picoDesktop
+  delete window.pikocDesktop
 })
 
 describe('snapshotFileName', () => {
@@ -23,10 +23,10 @@ describe('snapshotFileName', () => {
 })
 
 describe('hasHost', () => {
-  it('is true only inside Pico Desktop', () => {
+  it('is true only inside Pikoc Desktop', () => {
     expect(hasHost()).toBe(false)
 
-    window.picoDesktop = {} as never
+    window.pikocDesktop = {} as never
 
     expect(hasHost()).toBe(true)
   })
@@ -74,9 +74,9 @@ it('offers a parameter file (anything not .json) as plain text', () => {
 })
 
 describe('saveText', () => {
-  it('goes through the host\'s save dialog in Pico Desktop, and downloads in a browser', () => {
+  it('goes through the host\'s save dialog in Pikoc Desktop, and downloads in a browser', () => {
     const app = { saveFile: vi.fn().mockResolvedValue(null) }
-    window.picoDesktop = {} as never
+    window.pikocDesktop = {} as never
 
     saveText(app, 'text', 'name.json')
 

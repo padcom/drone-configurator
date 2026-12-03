@@ -1,6 +1,6 @@
 // The vehicle session: the one link to the vehicle. The services share it through the exported
 // `link`, and listen to the vehicle as `SessionPart`s; this module imports none of them.
-import { CommunicatorError, Sink } from "pico-desktop/communicator"
+import { CommunicatorError, Sink } from "pikoc-desktop/communicator"
 import {
   AutopilotVersion,
   ByteStream,
@@ -15,7 +15,7 @@ import {
   VehicleDiscovery,
   encodingOf,
   signingTimestamp,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { Connection, ConnectionState, ConnectRequest, VehicleInfo, encodeConnection } from "./generated/app"
 import { Beats } from "./heartbeat"
 import { paramCache } from "./paramcache"

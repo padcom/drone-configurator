@@ -3,8 +3,8 @@
 // reached it: a refusal sends nothing, and the command is sent once and never with the force value.
 import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
-import { Cbor, Envelope } from "pico-desktop/communicator"
-import { CommandAck, CommandLong, MavResult, MemoryStream, Received, SimulatedAutopilot, defaultSimParams } from "padcom/pico-mavlink"
+import { Cbor, Envelope } from "pikoc-desktop/communicator"
+import { CommandAck, CommandLong, MavResult, MemoryStream, Received, SimulatedAutopilot, defaultSimParams } from "padcom/pikoc-mavlink"
 import { simulatorForTests } from "./app"
 import {
   ConnectRequest,

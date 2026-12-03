@@ -6,11 +6,11 @@
 // made only of a hash and a number, so nothing the vehicle sends becomes part of a path, and the identity is in the file too
 // (two identities with the same name are not mixed up: the file of the other is "none"). A file is written to a temporary file
 // and renamed, so it is whole or not there. A file that cannot be read, or is not such a list, is removed.
-import { Cbor, Communicator, CommunicatorError, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { mkdir, readText, remove, rename, stat, writeText } from "std/fs"
 import { join } from "std/path"
 import { pid } from "std/process"
-import { crc32Of } from "padcom/pico-mavlink"
+import { crc32Of } from "padcom/pikoc-mavlink"
 import { Param, ParamKind, ParamList, ParamListSource, SavedParams, SavedParamsSource, encodeSavedParams } from "./generated/app"
 import { hex8 } from "./logs"
 import { connectedLink, link } from "./session"

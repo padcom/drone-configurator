@@ -14,7 +14,7 @@
 //
 // Behind `ServiceBrowser`, so that the tests (and the E2E suite, with DRONE_CONFIGURATOR_MDNS=host:port) ask a fake
 // advertiser on a loopback port instead of the network.
-import { Cbor, Communicator, RequestContext } from "pico-desktop/communicator"
+import { Cbor, Communicator, RequestContext } from "pikoc-desktop/communicator"
 import { Datagram, UdpSocket, bind } from "std/net"
 import { env } from "std/process"
 import { delay } from "std/timers"

@@ -168,13 +168,13 @@ importers:
 
   .:
     dependencies:
-      '@pico-desktop/communicator-pico':
-        specifier: link:../pico-desktop/packages/communicator-pico
-        version: link:../pico-desktop/packages/communicator-pico
+      '@pikoc-desktop/communicator-pikoc':
+        specifier: link:../pikoc-desktop/packages/communicator-pikoc
+        version: link:../pikoc-desktop/packages/communicator-pikoc
     devDependencies:
-      pico-desktop:
-        specifier: link:../pico-desktop/tooling/cli
-        version: link:../pico-desktop/tooling/cli
+      pikoc-desktop:
+        specifier: link:../pikoc-desktop/tooling/cli
+        version: link:../pikoc-desktop/tooling/cli
 
   apps/frontend:
     dependencies:
@@ -184,12 +184,12 @@ importers:
       '@fontsource/ibm-plex-sans':
         specifier: 5.3.0
         version: 5.3.0
-      '@pico-desktop/communicator':
-        specifier: link:../../../pico-desktop/packages/communicator-ts
-        version: link:../../../pico-desktop/packages/communicator-ts
-      '@pico-desktop/protocol':
-        specifier: link:../../../pico-desktop/packages/protocol
-        version: link:../../../pico-desktop/packages/protocol
+      '@pikoc-desktop/communicator':
+        specifier: link:../../../pikoc-desktop/packages/communicator-ts
+        version: link:../../../pikoc-desktop/packages/communicator-ts
+      '@pikoc-desktop/protocol':
+        specifier: link:../../../pikoc-desktop/packages/protocol
+        version: link:../../../pikoc-desktop/packages/protocol
       vue:
         specifier: 3.5.45
         version: 3.5.45(typescript@5.9.3)

@@ -1,7 +1,7 @@
 // How a subscription fails or ends: refused by the backend, ended by it, stopped by the subscriber. A scripted
 // publisher plays the backend, so the tests decide what it answers and when it ends the subscription.
-import { memoryTransportPair } from '@pico-desktop/communicator'
-import { type Envelope, decodeEnvelope, encodeEnvelope } from '@pico-desktop/protocol'
+import { memoryTransportPair } from '@pikoc-desktop/communicator'
+import { type Envelope, decodeEnvelope, encodeEnvelope } from '@pikoc-desktop/protocol'
 import { setTimeout as pause } from 'node:timers/promises'
 import { expect, it, vi } from 'vitest'
 import { effectScope } from 'vue'

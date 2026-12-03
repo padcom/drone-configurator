@@ -1,6 +1,6 @@
 // The only place that knows how a vehicle is reached: the simulator, UDP (listening, or sending to a vehicle that listens),
-// TCP (connecting, or listening for the vehicle to connect) and a serial port, each as pico-mavlink's byte stream.
-import { CommunicatorError } from "pico-desktop/communicator"
+// TCP (connecting, or listening for the vehicle to connect) and a serial port, each as pikoc-mavlink's byte stream.
+import { CommunicatorError } from "pikoc-desktop/communicator"
 import { SerialPort as SerialDevice, listPorts, openPort } from "padcom/serialport"
 import { Conn, Listener, bind, connect, listen } from "std/net"
 import {
@@ -13,12 +13,12 @@ import {
   TypedParamValue,
   UdpStream,
   defaultSimParams,
-} from "padcom/pico-mavlink"
+} from "padcom/pikoc-mavlink"
 import { ConnectRequest, ConnectRequestTransport } from "./generated/app"
 import { BAUD_RATES, choosePort, detectBaud } from "./autodetect"
 import { localFor } from "./discovery"
 
-/// A serial port as pico-mavlink's byte stream: the same three methods (each library declares its
+/// A serial port as pikoc-mavlink's byte stream: the same three methods (each library declares its
 /// own interface, so the application adapts one to the other).
 class SerialStream implements ByteStream {
   readonly port: SerialDevice
@@ -112,7 +112,7 @@ export function describe(r: ConnectRequest): string {
   }
 }
 
-/// The simulated vehicle's parameters: pico-mavlink's Copter-like set, a few of them away from the firmware's default (which
+/// The simulated vehicle's parameters: pikoc-mavlink's Copter-like set, a few of them away from the firmware's default (which
 /// the parameter file gives when it is asked for the defaults), as a vehicle that was set up has them: "modified from default".
 /// The frontend's mock has the same (DEFAULTS in fixtures.ts).
 export function simulatorParams(): SimParam[] {

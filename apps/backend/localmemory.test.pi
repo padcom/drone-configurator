@@ -8,7 +8,7 @@ import { mkdir, readText, remove, rename, stat, writeBytes, writeText } from "st
 import { join } from "std/path"
 import { gc } from "std/gc"
 import { pid } from "std/process"
-import { Crc32, DfEncoder } from "padcom/pico-mavlink"
+import { Crc32, DfEncoder } from "padcom/pikoc-mavlink"
 import {
   LogsLocalRead,
   LogsLocalSeriesAsk,

@@ -1,6 +1,6 @@
 // The settings service, over a memory link, with the file in a directory of its own. (The file's format is settings_json.test.pi.)
 import { describe, it, expect } from "std/test"
-import { Cbor } from "pico-desktop/communicator"
+import { Cbor } from "pikoc-desktop/communicator"
 import { exists, mkdir, readDir, readText, remove, writeText } from "std/fs"
 import { join } from "std/path"
 import { env, pid } from "std/process"

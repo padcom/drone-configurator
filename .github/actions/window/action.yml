@@ -1,6 +1,6 @@
 name: Set up the real window
 description: >
-  What the window e2e needs on Linux, in the steps of pico-desktop's own CI: the pinned CEF and the host build (both cached), the
+  What the window e2e needs on Linux, in the steps of pikoc-desktop's own CI: the pinned CEF and the host build (both cached), the
   runtime libraries and Xvfb, and the user namespaces the sandbox needs (never disabled). Runs after the `setup` action.
 
 inputs:
@@ -14,14 +14,14 @@ runs:
     - name: Cache the pinned CEF
       uses: actions/cache@v4
       with:
-        path: ~/.cache/pico-desktop/cef
-        key: cef-${{ inputs.target }}-${{ hashFiles('pico-desktop/toolchain.json') }}
+        path: ~/.cache/pikoc-desktop/cef
+        key: cef-${{ inputs.target }}-${{ hashFiles('pikoc-desktop/toolchain.json') }}
     - name: Cache the host build
       id: host
       uses: actions/cache@v4
       with:
-        path: pico-desktop/build/cef
-        key: cef-host-${{ inputs.target }}-${{ hashFiles('pico-desktop/toolchain.json', 'pico-desktop/CMakeLists.txt', 'pico-desktop/CMakePresets.json', 'pico-desktop/runtime/**') }}
+        path: pikoc-desktop/build/cef
+        key: cef-host-${{ inputs.target }}-${{ hashFiles('pikoc-desktop/toolchain.json', 'pikoc-desktop/CMakeLists.txt', 'pikoc-desktop/CMakePresets.json', 'pikoc-desktop/runtime/**') }}
     - name: Runtime libraries and Xvfb
       shell: bash
       run: |
@@ -35,5 +35,5 @@ runs:
     - name: Build the host
       if: ${{ steps.host.outputs.cache-hit != 'true' }}
       shell: bash
-      working-directory: pico-desktop
+      working-directory: pikoc-desktop
       run: pnpm cef:configure && pnpm cef:build
