@@ -17,7 +17,7 @@
   "devDependencies": {
     "pikoc-desktop": "link:../pikoc-desktop/tooling/cli"
   },
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=26.9.0"
   }

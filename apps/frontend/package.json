@@ -15,23 +15,23 @@
     "@fontsource/ibm-plex-sans": "5.3.0",
     "@pikoc-desktop/communicator": "link:../../../pikoc-desktop/packages/communicator-ts",
     "@pikoc-desktop/protocol": "link:../../../pikoc-desktop/packages/protocol",
-    "vue": "3.5.45",
-    "vue-i18n": "11.4.18",
-    "vue-router": "5.4.0"
+    "vue": "3.5.47",
+    "vue-i18n": "11.4.25",
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",
-    "@intlify/unplugin-vue-i18n": "11.2.8",
+    "@intlify/unplugin-vue-i18n": "11.2.9",
     "@padcom/eslint-config-vue": "0.21.2",
-    "@types/node": "26.6.6",
-    "@vitejs/plugin-vue": "6.0.10",
-    "@vue/test-utils": "2.5.1",
-    "eslint": "10.14.0",
-    "jsdom": "31.0.0",
-    "jsonc-eslint-parser": "3.1.0",
+    "@types/node": "26.6.11",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "eslint": "10.16.0",
+    "jsdom": "31.0.1",
+    "jsonc-eslint-parser": "3.3.2",
     "typescript": "5.9.3",
-    "vite": "8.3.6",
-    "vitest": "5.1.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
     "vue-tsc": "3.3.14"
   }
 }
