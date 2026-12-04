@@ -2,7 +2,7 @@
 // pointer going up, being cancelled, leaving or losing its capture; a key going up; the focus going; the button being disabled or
 // removed).
 // A key that repeats is one press, and a click is not a press.
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { type VueWrapper, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import MotorTestButton from './MotorTestButton.vue'
@@ -121,10 +121,13 @@ it('lets go when it is disabled while held, and when it is removed while held', 
   await wrapper.setProps({ disabled: true })
   expect(wrapper.emitted('release')).toHaveLength(1)
 
+  // unmount() drops the wrapper's emitted() history (@vue/test-utils 2.6), so a listener hears the release
+  const released = vi.fn()
   const other = button()
+  await other.setProps({ onRelease: released })
   await fire(other, 'pointerdown', { button: 0 })
   other.unmount()
-  expect(other.emitted('release')).toHaveLength(1)
+  expect(released).toHaveBeenCalledTimes(1)
 })
 
 it('cannot be pressed while it is disabled', async () => {
