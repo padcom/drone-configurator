@@ -1,8 +1,6 @@
-// The motors and outputs of a Copter, as the Setup page needs them: what the ESC protocol can be set to, the spin thresholds
-// and the order they must be in, and the live servo outputs as rows. Nothing here talks to the vehicle: the page writes through
-// the parameter panel (the one question, each read back, refused while the vehicle is armed or may be), and the outputs are
-// read-only.
-import type { ServoGroup } from '@/generated/app'
+// The motors of a Copter, as the Setup page needs them: what the ESC protocol can be set to, and the spin thresholds and the
+// order they must be in. Nothing here talks to the vehicle: the page writes through the parameter panel (the one question, each
+// read back, refused while the vehicle is armed or may be).
 
 /** The parameter that says how the ESCs are driven (the protocol of the outputs). A change takes effect at the next boot. */
 export const PWM_TYPE = 'MOT_PWM_TYPE'
@@ -76,57 +74,4 @@ function above(low: number | null, high: number | null): boolean {
  */
 export function spinProblem(arm: number | null, min: number | null, max: number | null): SpinProblem {
   return above(arm, min) || above(min, max) ? 'order' : null
-}
-
-/** How long (ms) after the vehicle last reported its outputs they are no longer shown: they would look current. */
-export const OUTPUTS_OLD_MS = 3000
-
-/**
- * Whether the vehicle has stopped reporting its outputs (the latest report is older than OUTPUTS_OLD_MS).
- *
- * @param group the servo group of the telemetry, or undefined
- * @returns true if there is a group and it is old
- */
-export function outputsOld(group: ServoGroup | undefined): boolean {
-  return group !== undefined && group.ageMs > OUTPUTS_OLD_MS
-}
-
-/** One output of the vehicle, as a row of the table. */
-export interface OutputRow {
-  /** The number of the output: 16 for each port before it, and its place in the port. */
-  output: number
-  /** The pulse (µs). */
-  pulse: number
-  /** Where the pulse is in 1000 to 2000 µs, 0 to 1, for a bar. */
-  fraction: number
-}
-
-/**
- * The ports of a report that is not old.
- *
- * @param group the servo group of the telemetry, or undefined
- * @returns its ports, none when there is no group or it is old
- */
-function livePorts(group: ServoGroup | undefined): ServoGroup['ports'] {
-  return group === undefined || outputsOld(group) ? [] : group.ports
-}
-
-/**
- * The outputs the vehicle has said it uses (an output with no pulse is not used and is left out), by number; none when the
- * report is old.
- *
- * @param group the servo group of the telemetry, or undefined before the vehicle has sent any
- * @returns the rows, in order
- */
-export function outputRows(group: ServoGroup | undefined): OutputRow[] {
-  const rows: OutputRow[] = []
-  for (const port of livePorts(group)) {
-    port.outputs.forEach((pulse, index) => {
-      if (pulse > 0) {
-        rows.push({ output: port.port * 16 + index + 1, pulse, fraction: Math.min(1, Math.max(0, (pulse - 1000) / 1000)) })
-      }
-    })
-  }
-
-  return rows
 }

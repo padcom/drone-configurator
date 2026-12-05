@@ -2390,7 +2390,7 @@
       "summary": "How the ESCs are driven and the thresholds the motors spin at."
     },
     "motors": {
-      "summary": "What the vehicle’s outputs are doing now, and a test of each motor.",
+      "summary": "Check that each motor is in the right place and spins the right way.",
       "protocol": "ESC protocol",
       "protocolHelp": "The protocol of the motor outputs (MOT_PWM_TYPE). It takes effect after a reboot, and the ESCs must understand it.",
       "MOT_SPIN_ARM": "Spin when armed",
@@ -2400,13 +2400,6 @@
       "MOT_SPIN_MAX": "Highest spin",
       "MOT_SPIN_MAXHelp": "The highest part of the throttle range the motors are driven at (MOT_SPIN_MAX), from 0.9 to 1.",
       "order": "The thresholds must not fall: spin when armed at most the lowest spin in flight, and that at most the highest spin. Nothing is written until they are in that order.",
-      "outputs": "Outputs now",
-      "noOutputs": "No outputs yet",
-      "noOutputsHelp": "They appear when the vehicle reports them.",
-      "output": "Output {n}",
-      "pulse": "{us} µs",
-      "outputsOld": "The vehicle has stopped reporting its outputs.",
-      "outputsOldHelp": "The last pulses are not shown: they would look current. They appear again when the vehicle reports them.",
       "protocolUnknown": "This vehicle does not report its ESC protocol.",
       "test": {
         "title": "Motor test",

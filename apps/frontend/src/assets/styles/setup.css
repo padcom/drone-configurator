@@ -727,26 +727,6 @@
   font-weight: 600;
 }
 
-.setup-outputs {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.setup-outputs th,
-.setup-outputs td {
-  padding: var(--space-1) var(--space-3);
-  text-align: left;
-}
-
-.setup-outputs td:nth-child(2) {
-  width: 60%;
-}
-
-.setup-output-pulse {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-}
-
 /* Tune: a slider with its parameter's name, "was X" and what is wrong with the value. */
 .tune-block {
   display: flex;
@@ -956,14 +936,6 @@
   }
 }
 
-/* The motors: the test and the outputs, one under the other, and side by side when the column has room for both. */
-.setup-motors-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
 /* The middle column is narrow beside the list and the side panel (about 330 px at 1000 px wide): what is laid out in columns
    wider than that is stacked, and nothing is cut off at its right edge. (Last, to win over the rules of the columns above.) */
 @container (width < 640px) {
@@ -1020,12 +992,6 @@
   .setup-initial-table td::before {
     color: var(--color-text-muted);
     content: attr(data-label) ": ";
-  }
-}
-
-@container (width >= 560px) {
-  .setup-motors-pair {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
   }
 }
 

@@ -2390,7 +2390,7 @@
       "summary": "Wie die ESCs angesteuert werden und die Schwellen, bei denen sich die Motoren drehen."
     },
     "motors": {
-      "summary": "Was die Ausgänge des Fahrzeugs gerade tun, und ein Test jedes Motors.",
+      "summary": "Prüfe, dass jeder Motor am richtigen Platz sitzt und sich in die richtige Richtung dreht.",
       "protocol": "ESC-Protokoll",
       "protocolHelp": "Das Protokoll der Motorausgänge (MOT_PWM_TYPE). Es gilt nach einem Neustart, und die ESCs müssen es verstehen.",
       "MOT_SPIN_ARM": "Drehung bei scharfem Fahrzeug",
@@ -2400,13 +2400,6 @@
       "MOT_SPIN_MAX": "Höchste Drehung",
       "MOT_SPIN_MAXHelp": "Der höchste Teil des Gasbereichs, mit dem die Motoren angesteuert werden (MOT_SPIN_MAX), von 0,9 bis 1.",
       "order": "Die Schwellen dürfen nicht fallen: Drehung bei scharfem Fahrzeug höchstens die niedrigste Drehung im Flug, und diese höchstens die höchste Drehung. Bis dahin wird nichts geschrieben.",
-      "outputs": "Ausgänge jetzt",
-      "noOutputs": "Noch keine Ausgänge",
-      "noOutputsHelp": "Sie erscheinen, sobald das Fahrzeug sie meldet.",
-      "output": "Ausgang {n}",
-      "pulse": "{us} µs",
-      "outputsOld": "Das Fahrzeug meldet seine Ausgänge nicht mehr.",
-      "outputsOldHelp": "Die letzten Impulse werden nicht gezeigt, sie sähen aktuell aus. Sie erscheinen wieder, wenn das Fahrzeug sie meldet.",
       "protocolUnknown": "Dieses Fahrzeug meldet sein ESC-Protokoll nicht.",
       "test": {
         "title": "Motortest",

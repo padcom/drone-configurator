@@ -55,41 +55,6 @@ async function page(params = SETUP_PARAMS): Promise<Rig> {
   return { wrapper: mounted, handle, control, asked }
 }
 
-it('shows the outputs the vehicle uses, by number, with their pulses, and nothing before it has reported them', async () => {
-  const { wrapper, handle } = await page()
-
-  expect(wrapper.findAll('#setup-outputs tr').map(row => row.attributes('data-output'))).toEqual(['1', '2', '3', '4'])
-  expect(wrapper.get('[data-output="1"]').text()).toContain('Output 1')
-  expect(wrapper.get('[data-output="1"]').text()).toContain('1000 µs')
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false, servo: undefined } })
-  await flushPromises()
-  expect(wrapper.find('#setup-outputs').exists()).toBe(false)
-  expect(wrapper.text()).toContain('No outputs yet')
-})
-
-it('numbers an output of a second port from 17, and leaves out an output that is not used', async () => {
-  const { wrapper, handle } = await page()
-  const servo = { ports: [{ port: 0, outputs: [1100, 0, 1500] }, { port: 1, outputs: [1250] }], ageMs: 10 }
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false, servo } })
-  await flushPromises()
-
-  expect(wrapper.findAll('#setup-outputs tr').map(row => row.attributes('data-output'))).toEqual(['1', '3', '17'])
-})
-
-it('stops showing the outputs when the vehicle has stopped reporting them, and says so', async () => {
-  const { wrapper, handle } = await page()
-  const servo = { ports: [{ port: 0, outputs: [1100, 1500] }], ageMs: 3001 }
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false, servo } })
-  await flushPromises()
-
-  expect(wrapper.find('#setup-outputs').exists()).toBe(false)
-  expect(wrapper.get('#setup-outputs-old').text()).toContain('stopped reporting')
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false, servo: { ...servo, ageMs: 500 } } })
-  await flushPromises()
-  expect(wrapper.find('#setup-outputs-old').exists()).toBe(false)
-  expect(wrapper.findAll('#setup-outputs tr')).toHaveLength(2)
-})
-
 it('has no button that sends anything to a motor but the held ones of the motor test, locked at first', async () => {
   const { wrapper } = await page()
   const others = wrapper.findAll('button').filter(button => !button.classes().includes('motor-test-motor'))

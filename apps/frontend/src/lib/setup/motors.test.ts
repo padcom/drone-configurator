@@ -1,11 +1,8 @@
 import { expect, it } from 'vitest'
 import {
   MOTOR_PARAMS,
-  OUTPUTS_OLD_MS,
   PWM_TYPES,
   SPIN_RANGES,
-  outputRows,
-  outputsOld,
   spinProblem,
 } from './motors'
 
@@ -32,26 +29,4 @@ it('says the thresholds are out of order only when arm is above min, or min is a
   expect(spinProblem(null, 0.15, 0.95)).toBeNull()
   expect(spinProblem(0.1, null, 0.95)).toBeNull()
   expect(spinProblem(0.1, 0.15, null)).toBeNull()
-})
-
-it('makes a row of each output that is used, numbered across the ports, and none of an output that is not', () => {
-  expect(outputRows(undefined)).toEqual([])
-  const rows = outputRows({
-    ports: [{ port: 0, outputs: [1000, 0, 1500, 2000] }, { port: 1, outputs: [1250] }],
-    ageMs: 100,
-  })
-  expect(rows.map(row => row.output)).toEqual([1, 3, 4, 17])
-  expect(rows.map(row => row.pulse)).toEqual([1000, 1500, 2000, 1250])
-  expect(rows.map(row => row.fraction)).toEqual([0, 0.5, 1, 0.25])
-  // a pulse outside 1000 to 2000 is held to the bar
-  expect(outputRows({ ports: [{ port: 0, outputs: [900, 2300] }], ageMs: 0 }).map(row => row.fraction)).toEqual([0, 1])
-})
-
-it('shows no outputs once the vehicle has not reported them for more than 3 s', () => {
-  const ports = [{ port: 0, outputs: [1000, 1500] }]
-  expect(outputsOld(undefined)).toBe(false)
-  expect(outputsOld({ ports, ageMs: OUTPUTS_OLD_MS })).toBe(false)
-  expect(outputRows({ ports, ageMs: OUTPUTS_OLD_MS })).toHaveLength(2)
-  expect(outputsOld({ ports, ageMs: OUTPUTS_OLD_MS + 1 })).toBe(true)
-  expect(outputRows({ ports, ageMs: OUTPUTS_OLD_MS + 1 })).toEqual([])
 })

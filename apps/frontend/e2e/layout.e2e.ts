@@ -77,7 +77,6 @@ interface Probe {
   listScrolls: boolean
   portRows: number
   drawingBeside: boolean
-  outputsBeside: boolean
   labelled: boolean
 }
 
@@ -108,8 +107,6 @@ const HELPERS = `
     const tops = port ? [...port.querySelectorAll('input')].map(input => Math.round(input.getBoundingClientRect().top)) : []
     const fields = document.querySelector('.setup-frame-row .setup-fields')
     const drawing = document.querySelector('.setup-frame-row .setup-frame-drawing svg')
-    const test = document.querySelector('.setup-motors-pair > .motor-test')
-    const outputs = document.querySelector('.setup-motors-outputs')
     const beside = (left, right) =>
       !left || !right || right.getBoundingClientRect().left >= left.getBoundingClientRect().right - 1
     const shown = element => element && getComputedStyle(element).display !== 'none'
@@ -118,7 +115,7 @@ const HELPERS = `
     // the heads or the labels of the fields are seen, one or the other
     const labelled = !label || Boolean(shown(label)) !== Boolean(shown(head))
     const portRows = new Set(tops).size || 1
-    return { portRows, drawingBeside: beside(fields, drawing), outputsBeside: beside(test, outputs), labelled }
+    return { portRows, drawingBeside: beside(fields, drawing), labelled }
   }
   // a page with a live chart is not still until its height has stopped changing: it is waited for, up to three seconds
   const settle = async box => {
@@ -239,7 +236,6 @@ function wide(seen: Probe, width: number): Record<string, unknown> {
   return {
     portRows: wideEnough ? seen.portRows : 1,
     drawingBeside: !wideEnough || seen.drawingBeside,
-    outputsBeside: !wideEnough || seen.outputsBeside,
   }
 }
 
@@ -297,7 +293,6 @@ for (const size of SIZES) {
         sideways: [],
         portRows: 1,
         drawingBeside: true,
-        outputsBeside: true,
         labelled: true,
         listScrolls: false,
       })

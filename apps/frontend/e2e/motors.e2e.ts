@@ -66,12 +66,10 @@ afterAll(async () => {
   }
 })
 
-it('shows the four motor outputs at rest, and only the locked buttons of the motor test (the page writes nothing)', async () => {
+it('shows only the locked buttons of the motor test (the page writes nothing)', async () => {
   await openPage('motors')
-  await window().waitFor(`document.querySelectorAll('#setup-outputs tr').length === 4`, 30_000)
+  await window().waitFor(`document.querySelectorAll('.motor-test-motor').length === 4`, 30_000)
 
-  expect(await window().text('[data-output="1"]')).toContain('Output 1')
-  expect(await window().text('[data-output="1"]')).toContain('1000 µs')
   const others = `.setup-page-body button:not(.motor-test-motor)`
   const buttons = await window().evaluate<string[]>(`[...document.querySelectorAll('${others}')].map(b => b.id)`)
   expect(buttons).toEqual([])

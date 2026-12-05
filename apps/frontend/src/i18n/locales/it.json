@@ -2390,7 +2390,7 @@
       "summary": "Come vengono pilotati gli ESC e le soglie a cui girano i motori."
     },
     "motors": {
-      "summary": "Cosa fanno ora le uscite del veicolo e un test di ogni motore.",
+      "summary": "Controlla che ogni motore sia al posto giusto e giri nel verso giusto.",
       "protocol": "Protocollo degli ESC",
       "protocolHelp": "Il protocollo delle uscite dei motori (MOT_PWM_TYPE). Ha effetto dopo un riavvio e gli ESC devono capirlo.",
       "MOT_SPIN_ARM": "Giro da armato",
@@ -2400,13 +2400,6 @@
       "MOT_SPIN_MAX": "Giro massimo",
       "MOT_SPIN_MAXHelp": "La parte più alta della corsa del gas con cui si pilotano i motori (MOT_SPIN_MAX), da 0,9 a 1.",
       "order": "Le soglie non devono scendere: il giro armato al massimo il giro minimo in volo, e questo al massimo il giro massimo. Non si scrive nulla finché non sono in quest'ordine.",
-      "outputs": "Uscite ora",
-      "noOutputs": "Ancora nessuna uscita",
-      "noOutputsHelp": "Compaiono quando il veicolo le comunica.",
-      "output": "Uscita {n}",
-      "pulse": "{us} µs",
-      "outputsOld": "Il veicolo ha smesso di riferire le sue uscite.",
-      "outputsOldHelp": "Gli ultimi impulsi non vengono mostrati: sembrerebbero attuali. Riappaiono quando il veicolo li riferisce.",
       "protocolUnknown": "Questo veicolo non riferisce il suo protocollo ESC.",
       "test": {
         "title": "Test dei motori",

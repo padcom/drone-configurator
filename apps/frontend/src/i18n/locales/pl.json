@@ -2390,7 +2390,7 @@
       "summary": "Jak sterowane są regulatory ESC i progi, przy których kręcą się silniki."
     },
     "motors": {
-      "summary": "Co teraz robią wyjścia pojazdu oraz test każdego silnika.",
+      "summary": "Sprawdź, czy każdy silnik jest na właściwym miejscu i kręci się we właściwą stronę.",
       "protocol": "Protokół ESC",
       "protocolHelp": "Protokół wyjść silników (MOT_PWM_TYPE). Działa po ponownym uruchomieniu, a regulatory ESC muszą go rozumieć.",
       "MOT_SPIN_ARM": "Obroty po uzbrojeniu",
@@ -2400,13 +2400,6 @@
       "MOT_SPIN_MAX": "Najwyższe obroty",
       "MOT_SPIN_MAXHelp": "Najwyższa część zakresu gazu, z jaką sterowane są silniki (MOT_SPIN_MAX), od 0,9 do 1.",
       "order": "Progi nie mogą maleć: obroty po uzbrojeniu co najwyżej takie jak najniższe w locie, a te co najwyżej takie jak najwyższe. Nic nie jest zapisywane, dopóki nie są w tej kolejności.",
-      "outputs": "Wyjścia teraz",
-      "noOutputs": "Brak jeszcze wyjść",
-      "noOutputsHelp": "Pojawią się, gdy pojazd je zgłosi.",
-      "output": "Wyjście {n}",
-      "pulse": "{us} µs",
-      "outputsOld": "Pojazd przestał zgłaszać swoje wyjścia.",
-      "outputsOldHelp": "Ostatnie impulsy nie są pokazane: wyglądałyby na aktualne. Pojawią się znowu, gdy pojazd je zgłosi.",
       "protocolUnknown": "Ten pojazd nie zgłasza swojego protokołu ESC.",
       "test": {
         "title": "Test silników",
