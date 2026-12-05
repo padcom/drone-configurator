@@ -25,7 +25,8 @@
 
 .kit-toast {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
   align-items: center;
   padding: var(--space-3);
   color: var(--color-text);
@@ -71,12 +72,12 @@
   overflow-wrap: anywhere;
 }
 
-/* A bar for something under way, across the toast, with the line that says what goes on under it. */
+/* A bar for something under way, in the middle of the toast's row, and the line that says what goes on: a row of its own along
+   the bottom, starting where the bar does (after the glyph). Nothing else wraps: the text and the bar grow from nothing. */
 .kit-toast .progress {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
   min-width: 0;
 }
 
@@ -94,7 +95,9 @@
   background: var(--color-accent);
 }
 
-.kit-toast .progress .label {
+.kit-toast .progress-label {
+  flex-basis: 100%;
+  padding-left: calc(16px + var(--space-3));
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);

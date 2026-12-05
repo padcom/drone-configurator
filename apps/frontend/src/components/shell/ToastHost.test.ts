@@ -107,7 +107,8 @@ describe('a toast with a bar', () => {
 
     expect(wrapper.get('.progress').attributes('aria-hidden')).toBe('true')
     expect(wrapper.get('.fill').attributes('style')).toContain('width: 75%')
-    expect(wrapper.get('.progress .label').text()).toBe('75 %')
+    expect(wrapper.get('.progress-label').text()).toBe('75 %')
+    expect(wrapper.get('.progress-label').attributes('aria-hidden')).toBe('true')
     // The text is for the ear while the bar is there: the eye has the bar and its line.
     expect(wrapper.get('.text').classes()).toContain('visually-hidden')
     expect(wrapper.get('.text').text()).toBe('Downloading')

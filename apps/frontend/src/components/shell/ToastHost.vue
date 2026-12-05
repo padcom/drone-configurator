@@ -26,10 +26,10 @@
           :class="{ 'visually-hidden': toast.progress }"
           :aria-hidden="toast.brief ? 'true' : undefined"
         >{{ toast.text }}</span>
-        <!-- Each step of a download is for the eye: what a screen reader hears is the text, when it changes. -->
+        <!-- Each step of a download is for the eye: what a screen reader hears is the text, when it changes. The bar is in the
+             toast's row; the line that says what goes on is a row of its own under it, which makes the toast taller. -->
         <span v-if="toast.progress" class="progress" aria-hidden="true">
           <span class="bar"><span class="fill" :style="{ width: `${percentOf(toast.progress)}%` }" /></span>
-          <span v-if="toast.progress.label" class="label">{{ toast.progress.label }}</span>
         </span>
         <span v-if="toast.count > 1" class="count">{{ t('toast.count', { count: toast.count }) }}</span>
         <button
@@ -41,6 +41,7 @@
         >
           <Icon name="close" />
         </button>
+        <span v-if="toast.progress?.label" class="progress-label" aria-hidden="true">{{ toast.progress.label }}</span>
       </div>
     </div>
     <p v-if="toasts.waiting.value > 0" class="more">{{ t('toast.waiting', { count: toasts.waiting.value }) }}</p>
