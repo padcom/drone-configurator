@@ -1,0 +1,7 @@
+{
+  "name": "drone-configurator/tools-common",
+  "version": "0.1.0",
+  "dependencies": {
+    "padcom/pikoc-mavlink": "0.2.0"
+  }
+}

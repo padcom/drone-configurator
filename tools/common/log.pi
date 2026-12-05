@@ -1,0 +1,42 @@
+// Logging for the tools: every line stamped with the seconds since the start, and one progress line that the next log line ends.
+
+const started: int = Date.now() as int
+
+/// Whether a progress line is on the screen (it is ended before anything else is written).
+class Screen {
+  public progressShown: bool = false
+}
+
+const screen = new Screen()
+
+/// Seconds since the tool started, for the start of every log line.
+export function stamp(): string {
+  const s = (((Date.now() as int) - started) as f64) / 1000
+  return `[${s.toFixed(1).padStart(7, " ")}s]`
+}
+
+export function log(message: string): void {
+  endProgress()
+  println(`${stamp()} ${message}`)
+}
+
+/// Shows `line` in place of the progress line before it (on a terminal).
+export function showProgress(line: string): void {
+  print(`\r${line}\u001b[K`)
+  screen.progressShown = true
+}
+
+export function endProgress(): void {
+  if (screen.progressShown) {
+    print("\n")
+    screen.progressShown = false
+  }
+}
+
+export function seconds(ms: int): string {
+  return `${((ms as f64) / 1000).toFixed(2)} s`
+}
+
+export function kb(bytes: int): string {
+  return `${((bytes as f64) / 1024).toFixed(1)} kB`
+}

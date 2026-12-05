@@ -1,0 +1,155 @@
+// One parameter download, as apps/backend/params.pi's `download` makes it: pikoc-mavlink's `ParamDownload` with the same
+// options. On top of that: the progress shown, a watchdog that cancels it when nothing arrives for a while, and a verdict that
+// counts FTP that timed out, and a list that stayed incomplete, as timeouts.
+import { stdout } from "std/process"
+import {
+  FtpError,
+  MavLinkError,
+  ParamDownload,
+  ParamDownloadOptions,
+  ParamDownloadResult,
+  Target
+} from "padcom/pikoc-mavlink"
+import { Found } from "./link"
+import { kb, log, seconds, showProgress, stamp } from "./log"
+
+/// How one attempt went.
+export class Attempt {
+  /// `ok`, `timeout` (try again) or `error` (give up).
+  public outcome: string = "ok"
+  public why: string = ""
+  public result: ParamDownloadResult? = null
+  /// How long it took, in ms.
+  public took: int = 0
+}
+
+/// Shows the progress of an attempt: one line rewritten on a terminal, a line every 10% (or every second) otherwise.
+class Progress {
+  readonly began: int
+  public unit: string = ""
+  public lastAt: int
+  lastShownAt: int = 0
+  lastTenth: int = -1
+
+  constructor(began: int) {
+    this.began = began
+    this.lastAt = began
+  }
+
+  public update(received: int, total: int, unit: string): void {
+    const now = Date.now() as int
+    lastAt = now
+    if (unit != this.unit) {
+      log(
+        if (unit == "bytes") "reading @PARAM/param.pck by FTP" else "receiving the list (PARAM_REQUEST_LIST)"
+      )
+      this.unit = unit
+      lastTenth = -1
+    }
+    // The file's size is the vehicle's estimate: what arrives can pass it.
+    const shown = if (total > 0 && received > total) total else received
+    const percent = if (total > 0) ((shown as f64) * 100) / (total as f64) else 0.0
+    const amount = if (unit == "bytes") `${kb(received)} of ~${kb(total)}` else `${received} of ${total} parameters`
+    const line = `${stamp()}   ${if (unit == "bytes") "ftp " else "list"} ${bar(percent)} ${percent.toFixed(0).padStart(3, " ")}%  ${amount}  ${seconds(now - began)}`
+    if (stdout.isTerminal) {
+      if (now - lastShownAt >= 100 || received >= total) {
+        showProgress(line)
+        lastShownAt = now
+      }
+      return
+    }
+    const tenth = (percent / 10) as int
+    if (tenth != lastTenth || now - lastShownAt >= 1000) {
+      println(line)
+      lastTenth = tenth
+      lastShownAt = now
+    }
+  }
+}
+
+function bar(percent: f64): string {
+  const width = 24
+  const full = ((percent * (width as f64)) / 100) as int
+  return `[${"#".repeat(full)}${".".repeat(width - full)}]`
+}
+
+/// params.pi's `optionsFor`: the capabilities only when they were read at connect (else `ParamDownload` asks), and the
+/// firmware's defaults always.
+function optionsFor(method: string, v: Found, signal: AbortSignal): ParamDownloadOptions {
+  if (v.capabilities < 0) {
+    const asking: ParamDownloadOptions = { method: method, withDefaults: true, signal: signal }
+    return asking
+  }
+  const known: ParamDownloadOptions = {
+    method: method,
+    withDefaults: true,
+    capabilities: v.capabilities,
+    signal: signal
+  }
+  return known
+}
+
+/// One download by `method` (`auto`, `ftp` or `list`), cancelled when nothing arrives for `stallMs`, and judged.
+export async function downloadParams(v: Found, method: string, stallMs: int): Promise<Attempt> {
+  const out = new Attempt()
+  const own = new AbortController()
+  const began = Date.now() as int
+  const progress = new Progress(began)
+  let stalled = false
+  const watchdog = setInterval(() => {
+    if ((Date.now() as int) - progress.lastAt > stallMs && !own.signal.aborted) {
+      stalled = true
+      own.abort()
+    }
+  }, 250)
+  try {
+    const target: Target = { system: v.vehicle.sysid, component: v.vehicle.compid }
+    out.result = await new ParamDownload(
+      v.conn,
+      target,
+      v.encoding,
+      optionsFor(method, v, own.signal)
+    ).run(
+      (received: int, total: int, unit: string) => progress.update(received, total, unit)
+    )
+  } catch (e: MavLinkError) {
+    if (e.code == "ABORTED" && stalled) {
+      out.outcome = "timeout"
+      const during = if (progress.unit == "") "before any progress" else `during the ${if (progress.unit == "bytes") "FTP read" else "list"}`
+      out.why = `nothing arrived for ${seconds(stallMs)} (${during})`
+    } else {
+      out.outcome = if (e.code == "TIMEOUT") "timeout" else "error"
+      out.why = `${e.code}: ${e.message}`
+    }
+  } catch (e: FtpError) {
+    // Only a forced FTP (`ftp`) fails this way: auto falls back to the list.
+    out.outcome = if (e.code == "FTP_TIMEOUT" || e.code == "FTP_NO_SESSIONS") "timeout" else "error"
+    out.why = `${e.code}: ${e.message}`
+  } catch (e: Error) {
+    out.outcome = "error"
+    out.why = e.message
+  }
+  clearInterval(watchdog)
+  out.took = (Date.now() as int) - began
+  judge(out)
+  return out
+}
+
+/// What a result says, and whether it is a timeout after all: FTP that timed out, or a list that stayed incomplete.
+function judge(a: Attempt): void {
+  if (a.outcome != "ok") {
+    return
+  }
+  const r = a.result!
+  const how = if (r.source == "ftp") "FTP (@PARAM/param.pck)" else "the list (PARAM_REQUEST_LIST)"
+  const why = if (r.fallback == null) "" else `; FTP not used: ${r.fallback!}`
+  log(`method: ${how}${why}`)
+  if (r.fallback != null && r.fallback! == "timeout") {
+    a.outcome = "timeout"
+    const list = if (r.complete) "it completed" else `it stayed incomplete too (${r.missing.length} of ${r.count} missing)`
+    a.why = `FTP timed out (no answer, or no session free); the list was used instead, and ${list}`
+  } else if (!r.complete) {
+    a.outcome = "timeout"
+    a.why = if (r.count == 0) "the list got no answer" else `the list stayed incomplete: ${r.missing.length} of ${r.count} parameters missing after the retries`
+  }
+}

@@ -1,6 +1,9 @@
 {
   "workspace": [
     "apps/backend",
+    "tools/common",
+    "tools/download-params",
+    "tools/check-elrs",
     "node_modules/@pikoc-desktop/communicator-pikoc",
     "../pikoc-mavlink",
     "../pikoc-serialport"

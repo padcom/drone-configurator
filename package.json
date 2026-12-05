@@ -9,7 +9,9 @@
     "test": "pikoc-desktop test",
     "generate": "pikoc-desktop generate",
     "e2e": "pikoc-desktop test --e2e",
-    "lint": "pikoc lint apps/backend && pnpm --filter ./apps/frontend lint && pnpm --filter ./apps/frontend typecheck && pnpm --filter ./apps/frontend exec tsc --noEmit -p e2e"
+    "lint": "pikoc lint apps/backend && pikoc lint tools && pnpm --filter ./apps/frontend lint && pnpm --filter ./apps/frontend typecheck && pnpm --filter ./apps/frontend exec tsc --noEmit -p e2e",
+    "download-params": "cd tools/download-params && pikoc run --",
+    "check-elrs": "cd tools/check-elrs && pikoc run --"
   },
   "dependencies": {
     "@pikoc-desktop/communicator-pikoc": "link:../pikoc-desktop/packages/communicator-pikoc"

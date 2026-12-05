@@ -1,0 +1,9 @@
+{
+  "name": "drone-configurator/check-elrs",
+  "version": "0.1.0",
+  "entry": "main.pi",
+  "dependencies": {
+    "padcom/pikoc-mavlink": "0.2.0",
+    "drone-configurator/tools-common": "0.1.0"
+  }
+}

@@ -1,0 +1,147 @@
+// download-params: downloads a vehicle's parameters the way drone-configurator does, and says how it went.
+//
+// It connects as the backend does and downloads with the same `ParamDownload` and options (../common). It logs which way the
+// parameters came (FTP or the list, and why FTP was not used), shows the progress, and times the download of the complete
+// list. A timeout starts the download again, and says so:
+// - FTP that timed out (`fallback: "timeout"`): the list was used instead, but FTP did not work;
+// - a list that stayed incomplete (the vehicle did not answer for what was missing);
+// - no progress at all for `--stall` seconds (the download is cancelled first).
+//
+// Unlike the app, a restart does not remember that FTP timed out (the app uses the list for its next download then): each
+// attempt tries the same way again, which is what a check of FTP wants.
+import { args, exit } from "std/process"
+import { downloadParams } from "drone-configurator/tools-common"
+import {
+  LINK_USAGE,
+  LinkOptions,
+  connectVehicle,
+  numberOf,
+  takeLinkArg
+} from "drone-configurator/tools-common"
+import { log, seconds } from "drone-configurator/tools-common"
+
+const USAGE: string = `download-params: downloads a vehicle's parameters the way drone-configurator does.
+
+Usage: download-params [link] [options]
+
+${LINK_USAGE}
+  (default: --udp 0.0.0.0:14550)
+
+Options:
+  --method auto|ftp|list   how to download (default auto, as the app does)
+  --runs N                 complete downloads to make, one after another (default 1)
+  --attempts N             tries for each download before giving up (default 5)
+  --stall S                restart when nothing arrives for S seconds (default 15)
+  --sim-ftp MODE           the simulator's FTP: ok, silent, busy, unsupported, corrupt, incomplete... (default ok)
+  --sim-loss PCT           the share of the simulator's FTP packets it drops (default 0)
+  --help                   this text`
+
+/// What the command line asks for.
+class Options {
+  public link: LinkOptions = new LinkOptions("udp")
+  public method: string = "auto"
+  public runs: int = 1
+  public attempts: int = 5
+  public stallMs: int = 15000
+}
+
+function fail(message: string): void {
+  eprint(`download-params: ${message}\n\n${USAGE}\n`)
+  exit(2)
+}
+
+function positive(name: string, value: string): int {
+  const n = numberOf(value)
+  if (n < 0) {
+    fail(`${name} takes a number, not ${value}`)
+  }
+  return n
+}
+
+function parse(argv: string[]): Options {
+  const o = new Options()
+  let i = 0
+  const next = (): string throws Error => {
+    i += 1
+    if (i >= argv.length) {
+      throw new Error(`${argv[i - 1]} needs a value`)
+    }
+    return argv[i]
+  }
+  const peek = (): string? => if (i + 1 < argv.length) argv[i + 1] else null
+  while (i < argv.length) {
+    const a = argv[i]
+    try {
+      if (a == "--") {
+        // What `pnpm download-params -- …` passes on: nothing to do.
+      } else if (a == "--help" || a == "-h") {
+        println(USAGE)
+        exit(0)
+      } else if (takeLinkArg(o.link, a, next, peek)) {
+        // A link option.
+      } else if (a == "--method") {
+        o.method = next()
+        if (o.method != "auto" && o.method != "ftp" && o.method != "list") {
+          fail(`--method is auto, ftp or list, not ${o.method}`)
+        }
+      } else if (a == "--runs") {
+        o.runs = positive(a, next())
+      } else if (a == "--attempts") {
+        o.attempts = positive(a, next())
+      } else if (a == "--stall") {
+        o.stallMs = positive(a, next()) * 1000
+      } else {
+        fail(`unknown argument: ${a}`)
+      }
+    } catch (e: Error) {
+      fail(e.message)
+    }
+    i += 1
+  }
+  return o
+}
+
+const o = parse(args)
+const found = await connectVehicle(o.link)
+log(`${found.describe()}; FTP capability: ${found.ftpCapability()}`)
+
+const times: int[] = []
+let failed = false
+for (let run = 1; run <= o.runs; run++) {
+  let done = false
+  for (let n = 1; n <= o.attempts && !done; n++) {
+    log(`run ${run}/${o.runs}, attempt ${n}/${o.attempts}: downloading the parameters (method ${o.method})`)
+    const a = await downloadParams(found, o.method, o.stallMs)
+    if (a.outcome == "ok") {
+      const r = a.result!
+      log(`complete: ${r.count} parameters by ${r.source} in ${seconds(a.took)} (the library timed ${seconds(r.elapsedMs)}), ${r.defaults.length} firmware defaults`)
+      times.push(a.took)
+      done = true
+    } else if (a.outcome == "timeout") {
+      log(`TIMEOUT after ${seconds(a.took)}: ${a.why}`)
+      if (n < o.attempts) {
+        log("restarting the download")
+      }
+    } else {
+      log(`ERROR after ${seconds(a.took)}: ${a.why}`)
+      exit(1)
+    }
+  }
+  if (!done) {
+    log(`run ${run}: gave up after ${o.attempts} attempts`)
+    failed = true
+  }
+}
+
+if (times.length > 0) {
+  let sum = 0
+  let least = times[0]
+  let most = times[0]
+  for (const t of times) {
+    sum += t
+    least = if (t < least) t else least
+    most = if (t > most) t else most
+  }
+  log(`${times.length} complete download(s): fastest ${seconds(least)}, average ${seconds(sum / times.length)}, slowest ${seconds(most)}`)
+}
+exit(if (failed) 1 else 0)

@@ -1,0 +1,160 @@
+// A serial port as pikoc-mavlink's byte stream, on Linux and macOS: what the tools use to reach a flight controller on USB.
+//
+// padcom/serialport (the app's serial ports) has only a Linux backend so far, and fails on macOS. This is the same approach as
+// its Linux backend (raw termios, exclusive, read and written through std/process's Reader and Writer on the descriptor), with
+// each system's termios layout and ioctl numbers. A USB autopilot (CDC ACM) ignores the rate, so 115200 is as good as any.
+import { readDir } from "std/fs"
+import { Reader, Writer } from "std/process"
+import {
+  F_SETFL,
+  O_CLOEXEC,
+  O_NOCTTY,
+  O_NONBLOCK,
+  O_RDWR,
+  close as closeFd,
+  dup,
+  errnoMessage,
+  fcntl,
+  ioctl,
+  open as openFd
+} from "std/posix"
+import { ByteStream } from "padcom/pikoc-mavlink"
+
+extern "C" {
+  function tcgetattr(fd: c_int, p: ptr<u8>): c_int
+  function tcsetattr(fd: c_int, when: c_int, p: ptr<u8>): c_int
+  function cfmakeraw(p: ptr<u8>): void
+  function cfsetspeed(p: ptr<u8>, speed: c_ulong): c_int
+}
+
+const macos: bool = comptime if (target.os == "macos") true else false
+
+/// Room for a `struct termios` on every libc (macOS's is 72 bytes, glibc's 60).
+const TERMIOS_BYTES: int = 256
+/// `c_cflag`'s offset: after c_iflag and c_oflag, which are `unsigned long` on macOS and 32 bits on Linux.
+const CFLAG_OFFSET: int = if (macos) 16 else 8
+/// Makes a tty exclusive (further opens fail with EBUSY), and undoes it.
+const TIOCEXCL: int = if (macos) 0x2000740D else 0x540C
+const TIOCNXCL: int = if (macos) 0x2000740E else 0x540D
+/// termios.h's values (not imported: its declarations differ between the systems, and from these).
+const CREAD: int = if (macos) 0x800 else 0x80
+const CLOCAL: int = if (macos) 0x8000 else 0x800
+const TCSANOW: int = 0
+
+function speedOf(baud: int): int {
+  match (baud) {
+    // macOS's speed constants are the rates; Linux's are codes (B57600 = 0o10001, ...).
+    57600 => if (macos) 57600 else 0x1001,
+    115200 => if (macos) 115200 else 0x1002,
+    230400 => if (macos) 230400 else 0x1003,
+    _ => -1,
+  }
+}
+
+export class SerialStream implements ByteStream {
+  public readonly path: string
+  readFd: int
+  reader: Reader
+  writer: Writer
+  closed: bool = false
+
+  constructor(path: string, fd: int) {
+    this.path = path
+    this.readFd = fd
+    // Two descriptors: the reader and the writer each close their own.
+    const w = dup(fd as c_int) as int
+    this.reader = new Reader(fd, path, true)
+    this.writer = new Writer(w, path, true)
+  }
+
+  public async read(): Promise<Uint8Array?> throws Error {
+    if (closed) {
+      return null
+    }
+    await reader.read()
+  }
+
+  public async write(bytes: Uint8Array): Promise<void> throws Error {
+    if (closed) {
+      throw new Error(`${path} is closed`)
+    }
+    await writer.write(bytes)
+  }
+
+  public close(): void {
+    if (closed) {
+      return
+    }
+    closed = true
+    ioctl(readFd as c_int, TIOCNXCL as c_ulong)
+    writer.close()
+    reader.close()
+  }
+}
+
+/// Opens `path` exclusively, raw, 8N1 at `baud` (57600, 115200 or 230400).
+export function openSerial(path: string, baud: int = 115200): SerialStream throws Error {
+  const speed = speedOf(baud)
+  if (speed < 0) {
+    throw new Error(`${baud} baud: use 57600, 115200 or 230400 (USB ignores it)`)
+  }
+  // Non-blocking while opening (a line without carrier would block), blocking afterwards.
+  const fd = openFd(path, (O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC) as c_int)
+  if (fd < 0) {
+    throw new Error(`${path}: can't open it: ${errnoMessage()}`)
+  }
+  if (ioctl(fd, TIOCEXCL as c_ulong) != 0) {
+    const message = `${path}: can't have it to itself (is another program using it?): ${errnoMessage()}`
+    closeFd(fd)
+    throw new Error(message)
+  }
+  const tio = new Uint8Array(TERMIOS_BYTES)
+  const p = unsafe { ptr.bytes(tio) }
+  let failed = ""
+  if (unsafe { tcgetattr(fd, p) } != 0) {
+    failed = "reading its settings"
+  } else {
+    unsafe {
+      cfmakeraw(p)
+    }
+    if (unsafe { cfsetspeed(p, speed as c_ulong) } != 0) {
+      failed = `setting ${baud} baud`
+    } else {
+      try {
+        // The receiver on, and the modem lines ignored (the low 32 bits hold them on both systems).
+        const view = new DataView(tio)
+        view.setUint32(CFLAG_OFFSET, view.getUint32(CFLAG_OFFSET, true) | CREAD | CLOCAL, true)
+      } catch (e: RangeError) {
+        panic(`serial: ${e.message}`)
+      }
+      if (unsafe { tcsetattr(fd, TCSANOW as c_int, p) } != 0) {
+        failed = "applying its settings"
+      }
+    }
+  }
+  if (failed != "") {
+    const message = `${path}: ${failed}: ${errnoMessage()}`
+    ioctl(fd, TIOCNXCL as c_ulong)
+    closeFd(fd)
+    throw new Error(message)
+  }
+  fcntl(fd, F_SETFL as c_int, O_RDWR as c_int)
+  new SerialStream(path, fd as int)
+}
+
+/// The serial devices that look like a USB autopilot: /dev/cu.usbmodem* on macOS, /dev/ttyACM* on Linux.
+export async function usbPorts(): Promise<string[]> {
+  const prefix = if (macos) "cu.usbmodem" else "ttyACM"
+  const out: string[] = []
+  try {
+    for await (const e of readDir("/dev")) {
+      if (e.name.startsWith(prefix)) {
+        out.push(`/dev/${e.name}`)
+      }
+    }
+  } catch (e: Error) {
+    // No /dev to read: no ports.
+  }
+  out.sort()
+  return out
+}

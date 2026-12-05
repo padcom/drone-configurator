@@ -1,0 +1,284 @@
+// The link to a vehicle, opened and brought up the way the app's backend does it (apps/backend/transports.pi and
+// connection.pi): a router, our heartbeats as the ground station (system 255, component 191), the first autopilot heard, then
+// AUTOPILOT_VERSION for the parameter encoding and the capabilities. Shared by the tools, with their command line options.
+import { exit } from "std/process"
+import { bind, connect } from "std/net"
+import { delay } from "std/timers"
+import {
+  AutopilotVersion,
+  AutopilotVersionRead,
+  ByteStream,
+  MavAutopilot,
+  MavLinkConnection,
+  MavLinkProtocolV2,
+  MavLinkRouter,
+  MavProtocolCapability,
+  MavType,
+  MemoryStream,
+  ParamEncoding,
+  SimParam,
+  SimulatedAutopilot,
+  TcpStream,
+  UdpStream,
+  Vehicle,
+  VehicleDiscovery,
+  defaultRegistry,
+  defaultSimParams,
+  encodingOf,
+} from "padcom/pikoc-mavlink"
+import { APP_COMPID, Beats, GCS_SYSID } from "../../apps/backend/heartbeat"
+import { log, seconds } from "./log"
+import { openSerial, usbPorts } from "./serial"
+
+export const LINK_USAGE: string = `Link (one):
+  --usb [device]           a flight controller on USB (default: the first /dev/cu.usbmodem* or /dev/ttyACM*)
+  --udp [host:]port        listen for the vehicle (SITL, an ExpressLRS backpack, MAVESP8266, a router's udpclient)
+  --udp-client host:port   send to a vehicle that listens (a router's udpin)
+  --tcp host:port          connect to a vehicle that listens (SITL's 5760)
+  --sim                    the app's simulated vehicle, in this process
+  --wait S                 how long to wait for the vehicle's heartbeat (default 10)`
+
+/// The link the command line asks for.
+export class LinkOptions {
+  public transport: string
+  public host: string = "0.0.0.0"
+  public port: int = 14550
+  /// The serial device; "" picks the first USB autopilot.
+  public device: string = ""
+  public waitMs: int = 10000
+  /// The simulator's FTP server mode and loss, for `--sim`.
+  public simFtp: string = "ok"
+  public simLoss: int = 0
+  /// The simulator's parameters (default: pikoc-mavlink's few).
+  public simParams: SimParam[]? = null
+
+  constructor(transport: string) {
+    this.transport = transport
+  }
+}
+
+/// A whole number of digits, or -1 (`parseInt` panics without digits, and takes "5x").
+export function numberOf(value: string): int {
+  if (value.length == 0 || value.length > 9) {
+    return -1
+  }
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] < '0' || value[i] > '9') {
+      return -1
+    }
+  }
+  return parseInt(value)
+}
+
+/// `host:port` (or `port` alone, with `host` the default) into the options.
+function hostPort(o: LinkOptions, value: string, host: string): void throws Error {
+  const at = value.lastIndexOf(":")
+  o.host = if (at < 0) host else value.substring(0, at)
+  const port = numberOf(if (at < 0) value else value.substring(at + 1))
+  if (port <= 0 || port > 65535) {
+    throw new Error(`not a port: ${value}`)
+  }
+  o.port = port
+}
+
+/// Takes the link option `a` (with `next()` for its value, `peek()` for an optional one) into `o`: false when `a` isn't one.
+export function takeLinkArg(
+  o: LinkOptions,
+  a: string,
+  next: () => string throws Error,
+  peek: () => string?
+): bool throws Error {
+  if (a == "--usb") {
+    o.transport = "usb"
+    const d = peek()
+    if (d != null && !d!.startsWith("--")) {
+      o.device = next()
+    }
+  } else if (a == "--udp") {
+    o.transport = "udp"
+    hostPort(o, next(), "0.0.0.0")
+  } else if (a == "--udp-client") {
+    o.transport = "udp-client"
+    hostPort(o, next(), "127.0.0.1")
+  } else if (a == "--tcp") {
+    o.transport = "tcp"
+    hostPort(o, next(), "127.0.0.1")
+  } else if (a == "--sim") {
+    o.transport = "sim"
+  } else if (a == "--sim-ftp") {
+    o.simFtp = next()
+  } else if (a == "--sim-loss") {
+    o.simLoss = numberOf(next())
+    if (o.simLoss < 0) {
+      throw new Error("--sim-loss takes a number")
+    }
+  } else if (a == "--wait") {
+    const s = numberOf(next())
+    if (s < 0) {
+      throw new Error("--wait takes a number of seconds")
+    }
+    o.waitMs = s * 1000
+  } else {
+    return false
+  }
+  return true
+}
+
+/// The link the options ask for, as the backend opens it (transports.pi).
+async function open(o: LinkOptions): Promise<ByteStream> throws Error {
+  if (o.transport == "sim") {
+    const ends = MemoryStream.pair()
+    const sim = new SimulatedAutopilot(ends[1], o.simParams ?? defaultSimParams())
+    sim.ftpMode = o.simFtp
+    sim.ftpLoss = o.simLoss
+    sim.start(1000)
+    const s: ByteStream = ends[0]
+    return s
+  }
+  if (o.transport == "usb") {
+    if (o.device == "") {
+      const ports = await usbPorts()
+      if (ports.length == 0) {
+        throw new Error(
+          "no USB flight controller found (/dev/cu.usbmodem* or /dev/ttyACM*): is it plugged in?"
+        )
+      }
+      o.device = ports[0]
+    }
+    const s: ByteStream = openSerial(o.device)
+    return s
+  }
+  if (o.transport == "udp") {
+    const s: ByteStream = new UdpStream(await bind(o.port, o.host))
+    return s
+  }
+  if (o.transport == "udp-client") {
+    const s: ByteStream = new UdpStream(await bind(0, "0.0.0.0"), o.port, o.host)
+    return s
+  }
+  const s: ByteStream = new TcpStream(await connect(o.port, o.host))
+  return s
+}
+
+export function describe(o: LinkOptions): string {
+  if (o.transport == "sim") {
+    return `the simulator (FTP ${o.simFtp}, ${o.simLoss}% loss)`
+  }
+  if (o.transport == "usb") {
+    return `usb ${if (o.device == "") "(the first autopilot)" else o.device}`
+  }
+  if (o.transport == "udp") {
+    return `udp, listening on ${o.host}:${o.port}`
+  }
+  if (o.transport == "udp-client") {
+    return `udp to ${o.host}:${o.port}`
+  }
+  return `tcp to ${o.host}:${o.port}`
+}
+
+/// The vehicle that was found on the link, and what a download needs of it.
+export class Found {
+  public conn: MavLinkConnection
+  public vehicle: Vehicle
+  public encoding: ParamEncoding
+  /// The low 32 bits of AUTOPILOT_VERSION's capabilities, or -1 when it did not answer (session.pi's `capabilitiesOf`).
+  public capabilities: int
+  public version: AutopilotVersion?
+
+  constructor(
+    conn: MavLinkConnection,
+    vehicle: Vehicle,
+    encoding: ParamEncoding,
+    capabilities: int,
+    version: AutopilotVersion?
+  ) {
+    this.conn = conn
+    this.vehicle = vehicle
+    this.encoding = encoding
+    this.capabilities = capabilities
+    this.version = version
+  }
+
+  /// "yes", "no", or "unknown" when AUTOPILOT_VERSION did not come.
+  public ftpCapability(): string {
+    if (capabilities < 0) "unknown" else if ((capabilities & MavProtocolCapability.FTP) != 0) "yes" else "no"
+  }
+
+  public describe(): string {
+    const type = MavType.nameOf(vehicle.type) ?? `${vehicle.type}`
+    const autopilot = MavAutopilot.nameOf(vehicle.autopilot) ?? `${vehicle.autopilot}`
+    return `vehicle ${vehicle.sysid}/${vehicle.compid}: ${type}, ${autopilot}`
+  }
+}
+
+/// The first autopilot (not a ground station) heard, if any (connection.pi).
+function autopilotSeen(d: VehicleDiscovery): Vehicle? {
+  for (const v of d.vehicles()) {
+    if (v.type != MavType.GCS && v.autopilot != MavAutopilot.INVALID) {
+      return v
+    }
+  }
+  return null
+}
+
+/// session.pi's `encodingFor`.
+function encodingFor(v: Vehicle, version: AutopilotVersion?): ParamEncoding {
+  const guess = if (v.autopilot == MavAutopilot.PX4) ParamEncoding.Bytewise else ParamEncoding.CCast
+  if (version == null) guess else encodingOf(version!.capabilities) ?? guess
+}
+
+async function runLink(conn: MavLinkConnection): Promise<void> {
+  try {
+    await conn.run()
+  } catch (e: Error) {
+    log(`the link failed: ${e.message}`)
+  }
+  log("the link closed")
+  exit(1)
+}
+
+/// Opens the link and waits for the vehicle, as connection.pi does. Ends the program when it can't.
+export async function connectVehicle(o: LinkOptions): Promise<Found> throws Error {
+  log(`connecting: ${describe(o)}`)
+  let stream: ByteStream? = null
+  try {
+    stream = await open(o)
+  } catch (e: Error) {
+    log(`can't open ${describe(o)}: ${e.message}`)
+    exit(1)
+  }
+  const registry = defaultRegistry()
+  const router = new MavLinkRouter({ registry, keepOpen: true, forward: true })
+  router.addLink(stream!)
+  const conn = new MavLinkConnection(
+    router,
+    { registry, protocol: new MavLinkProtocolV2(GCS_SYSID, APP_COMPID) }
+  )
+  const discovery = new VehicleDiscovery(conn)
+  runLink(conn)
+  new Beats(conn).start()
+  let waited = 0
+  while (waited <= o.waitMs) {
+    const v = autopilotSeen(discovery)
+    if (v != null) {
+      const found = v!
+      let version: AutopilotVersion? = null
+      try {
+        version = await new AutopilotVersionRead(
+          conn,
+          { system: found.sysid, component: found.compid },
+          { timeoutMs: 500, retries: 1 }
+        ).run()
+      } catch (e: Error) {
+        // No answer is no version: the encoding is guessed, and the capabilities are unknown.
+      }
+      const capabilities = if (version == null) -1 else ((version!.capabilities & (0xFFFFFFFF as u64)) as int)
+      return new Found(conn, found, encodingFor(found, version), capabilities, version)
+    }
+    await delay(50)
+    waited += 50
+  }
+  log(`no heartbeat from an autopilot on ${describe(o)} in ${seconds(o.waitMs)}`)
+  exit(1)
+  panic("unreachable")
+}

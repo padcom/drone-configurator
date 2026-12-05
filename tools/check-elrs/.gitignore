@@ -1,0 +1,6 @@
+# `pikoc build` writes the program next to its entry.
+/main
+/main.dSYM/
+/main.notices.txt
+/main.exe
+/main.pdb

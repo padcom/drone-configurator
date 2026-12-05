@@ -1,0 +1,486 @@
+// check-elrs: checks an ArduPilot flight controller's settings for an ExpressLRS receiver in MAVLink mode, with MAVLink FTP
+// for the parameter download.
+//
+// The settings come from ExpressLRS's MAVLink guide (https://www.expresslrs.org/software/mavlink/): the receiver's port
+// SERIALx_PROTOCOL = 2 and SERIALx_BAUD = 460, RSSI_TYPE = 5, and that port's stream rates at 1, except ADSB, PARAMS and
+// RAW_CTRL at 0. On top of those: FTP itself (the vehicle's capability, BRD_OPTIONS' "Disable MAVftp" bit), and the system
+// ids the receiver uses by default (it speaks as 255 to the vehicle 1).
+//
+// The parameters are read one by one by name, so it works on a slow link as well as on USB. With `--download` (the default on
+// USB) it then downloads them all by FTP, as the app does, and times it.
+import { args, exit } from "std/process"
+import {
+  MavParamType,
+  Param,
+  ParamRead,
+  SimParam,
+  Target,
+  TypedParamValue,
+  defaultSimParams
+} from "padcom/pikoc-mavlink"
+import {
+  Found,
+  LINK_USAGE,
+  LinkOptions,
+  connectVehicle,
+  downloadParams,
+  log,
+  numberOf,
+  seconds,
+  takeLinkArg
+} from "drone-configurator/tools-common"
+
+const USAGE: string = `check-elrs: checks an ArduPilot flight controller's settings for an ExpressLRS receiver in MAVLink mode
+(and MAVLink FTP for downloading the parameters).
+
+Usage: check-elrs [link] [options]
+
+${LINK_USAGE}
+  (default: --usb)
+
+Options:
+  --port N        the SERIAL port the receiver is wired to (default: found from the SERIALn_ parameters)
+  --download      download all the parameters by FTP afterwards, timed (the default on USB)
+  --no-download   don't
+  --help          this text`
+
+class Options {
+  public link: LinkOptions = new LinkOptions("usb")
+  public port: int = -1
+  public download: bool? = null
+}
+
+function fail(message: string): void {
+  eprint(`check-elrs: ${message}\n\n${USAGE}\n`)
+  exit(2)
+}
+
+function parse(argv: string[]): Options {
+  const o = new Options()
+  let i = 0
+  const next = (): string throws Error => {
+    i += 1
+    if (i >= argv.length) {
+      throw new Error(`${argv[i - 1]} needs a value`)
+    }
+    return argv[i]
+  }
+  const peek = (): string? => if (i + 1 < argv.length) argv[i + 1] else null
+  while (i < argv.length) {
+    const a = argv[i]
+    try {
+      if (a == "--") {
+        // What `pnpm check-elrs -- …` passes on.
+      } else if (a == "--help" || a == "-h") {
+        println(USAGE)
+        exit(0)
+      } else if (takeLinkArg(o.link, a, next, peek)) {
+        // A link option.
+      } else if (a == "--port") {
+        o.port = numberOf(next())
+        if (o.port < 1 || o.port > 9) {
+          fail("--port takes a SERIAL port number, 1 to 9")
+        }
+      } else if (a == "--download") {
+        o.download = true
+      } else if (a == "--no-download") {
+        o.download = false
+      } else {
+        fail(`unknown argument: ${a}`)
+      }
+    } catch (e: Error) {
+      fail(e.message)
+    }
+    i += 1
+  }
+  return o
+}
+
+// ------------------------------------------------------------------------------------------------------------ parameters
+
+/// Reads parameters by name, each once.
+class Params {
+  readonly v: Found
+  readonly read: Map<string, Param?> = new Map<string, Param?>()
+
+  constructor(v: Found) {
+    this.v = v
+  }
+
+  /// The parameter, or null when the vehicle doesn't have it (no answer after the retries).
+  public async get(id: string): Promise<Param?> throws Error {
+    if (read.has(id)) {
+      return read.get(id)!
+    }
+    const target: Target = { system: v.vehicle.sysid, component: v.vehicle.compid }
+    let p: Param? = null
+    try {
+      p = await new ParamRead(v.conn, target, v.encoding, { timeoutMs: 1500, retries: 2 }).run(id)
+    } catch (e: Error) {
+      // A parameter the firmware doesn't have gets no answer.
+    }
+    read.set(id, p)
+    return p
+  }
+
+  /// The first of `ids` the vehicle has (a parameter renamed between versions), or null.
+  public async first(ids: string[]): Promise<Param?> throws Error {
+    for (const id of ids) {
+      const p = await get(id)
+      if (p != null) {
+        return p
+      }
+    }
+    return null
+  }
+}
+
+function numberIn(p: Param): f64 {
+  match (p.value) {
+    Int(value, _) => value as f64,
+    Real(value, _) => value,
+  }
+}
+
+function intIn(p: Param): int {
+  return numberIn(p) as int
+}
+
+function shown(p: Param): string {
+  match (p.value) {
+    Int(value, _) => `${value}`,
+    Real(value, _) => `${value}`,
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- report
+
+class Report {
+  public fails: int = 0
+  public warns: int = 0
+  public readonly fixes: string[] = []
+
+  public ok(message: string): void {
+    log(`  OK    ${message}`)
+  }
+
+  public warn(message: string, fix: string = ""): void {
+    warns += 1
+    log(`  WARN  ${message}`)
+    if (fix != "") {
+      fixes.push(fix)
+    }
+  }
+
+  public fail(message: string, fix: string = ""): void {
+    fails += 1
+    log(`  FAIL  ${message}`)
+    if (fix != "") {
+      fixes.push(fix)
+    }
+  }
+
+  public info(message: string): void {
+    log(`  info  ${message}`)
+  }
+}
+
+/// SERIALn_PROTOCOL's values that matter here.
+function protocolName(p: int): string {
+  match (p) {
+    -1 => "none",
+    1 => "MAVLink1",
+    2 => "MAVLink2",
+    23 => "RCIN",
+    _ => `${p}`,
+  }
+}
+
+const STREAMS: string[] = [
+  "RAW_SENS",
+  "EXT_STAT",
+  "RC_CHAN",
+  "RAW_CTRL",
+  "POSITION",
+  "EXTRA1",
+  "EXTRA2",
+  "EXTRA3",
+  "PARAMS",
+  "ADSB"
+]
+/// The streams ExpressLRS wants off: the rest at 1.
+const STREAMS_OFF: string[] = ["RAW_CTRL", "PARAMS", "ADSB"]
+
+function isMavlink(protocol: int): bool {
+  return protocol == 1 || protocol == 2
+}
+
+/// The receiver's port: the one asked for, else the one set up as ExpressLRS wants (MAVLink2 at 460800), else the one that
+/// is the RC input (the receiver before MAVLink mode), else the only MAVLink port. -1 when it can't be told.
+function choosePort(protocols: Map<int, int>, bauds: Map<int, int>, asked: int): int {
+  if (asked > 0) {
+    return asked
+  }
+  const want: int[] = []
+  const rcin: int[] = []
+  const mavlink: int[] = []
+  for (const [n, p] of protocols) {
+    if (n == 0) {
+      continue
+    }
+    if (p == 2 && (bauds.get(n) ?? 0) == 460) {
+      want.push(n)
+    }
+    if (p == 23) {
+      rcin.push(n)
+    }
+    if (isMavlink(p)) {
+      mavlink.push(n)
+    }
+  }
+  if (want.length == 1) {
+    return want[0]
+  }
+  if (want.length == 0 && rcin.length == 1) {
+    return rcin[0]
+  }
+  if (want.length == 0 && rcin.length == 0 && mavlink.length == 1) {
+    return mavlink[0]
+  }
+  return -1
+}
+
+async function check(o: Options, v: Found): Promise<Report> throws Error {
+  const r = new Report()
+  const params = new Params(v)
+
+  log("MAVLink FTP")
+  match (v.ftpCapability()) {
+    "yes" => r.ok("the vehicle says it has MAVLink FTP (AUTOPILOT_VERSION)"),
+    "no" => r.fail(
+      "the vehicle says it has no MAVLink FTP (AUTOPILOT_VERSION): a board without room for it, or turned off"
+    ),
+    _ => r.warn("no AUTOPILOT_VERSION from the vehicle: can't tell whether it has MAVLink FTP"),
+  }
+  const brd = await params.get("BRD_OPTIONS")
+  if (brd == null) {
+    r.info("no BRD_OPTIONS on this firmware")
+  } else if ((intIn(brd!) & 2) != 0) {
+    r.fail(`BRD_OPTIONS = ${shown(brd!)}: bit 1 (Disable MAVftp) is set`, `BRD_OPTIONS = ${intIn(brd!) & ~2}  (clear bit 1, Disable MAVftp)`)
+  } else {
+    r.ok(`BRD_OPTIONS = ${shown(brd!)}: MAVftp isn't disabled`)
+  }
+
+  log("the receiver's serial port")
+  const protocols = new Map<int, int>()
+  const bauds = new Map<int, int>()
+  for (let n = 0; n <= 9; n++) {
+    const p = await params.get(`SERIAL${n}_PROTOCOL`)
+    if (p == null) {
+      break
+    }
+    protocols.set(n, intIn(p!))
+    const b = await params.get(`SERIAL${n}_BAUD`)
+    if (b != null) {
+      bauds.set(n, intIn(b!))
+    }
+  }
+  const ports: string[] = []
+  for (const [n, p] of protocols) {
+    ports.push(`SERIAL${n} ${protocolName(p)}${if (bauds.has(n)) `@${bauds.get(n)!}` else ""}`)
+  }
+  if (ports.length == 0) {
+    r.fail("no SERIALn_PROTOCOL parameters: is this ArduPilot?")
+    return r
+  }
+  r.info(ports.join(", "))
+  const port = choosePort(protocols, bauds, o.port)
+  if (port < 0 || !protocols.has(port)) {
+    r.fail(
+      if (port < 0) "can't tell which SERIAL port the receiver is on: give it with --port N" else `there's no SERIAL${port} on this board`
+    )
+    return r
+  }
+  log(`the receiver: SERIAL${port}${if (o.port > 0) " (as asked)" else ""}`)
+  const protocol = protocols.get(port)!
+  if (protocol == 2) {
+    r.ok(`SERIAL${port}_PROTOCOL = 2 (MAVLink2)`)
+  } else if (protocol == 23) {
+    r.fail(
+      `SERIAL${port}_PROTOCOL = 23 (RCIN): the receiver's port is still set up for CRSF, not MAVLink`,
+      `SERIAL${port}_PROTOCOL = 2`
+    )
+  } else {
+    r.fail(`SERIAL${port}_PROTOCOL = ${protocol} (${protocolName(protocol)}): ExpressLRS's MAVLink mode needs 2 (MAVLink2)`, `SERIAL${port}_PROTOCOL = 2`)
+  }
+  const baud = bauds.get(port) ?? -1
+  if (baud == 460) {
+    r.ok(`SERIAL${port}_BAUD = 460 (460800)`)
+  } else {
+    r.fail(`SERIAL${port}_BAUD = ${baud}: the receiver talks MAVLink at 460800 (460)`, `SERIAL${port}_BAUD = 460`)
+  }
+  const options = await params.get(`SERIAL${port}_OPTIONS`)
+  if (options != null && intIn(options!) != 0) {
+    r.warn(
+      `SERIAL${port}_OPTIONS = ${shown(options!)}: a plain full-duplex UART (0) is what the receiver's MAVLink expects; a bit left from the RCIN setup (inverted, half duplex, swapped) would break it`,
+      `SERIAL${port}_OPTIONS = 0  (unless the wiring needs a bit)`
+    )
+  } else if (options != null) {
+    r.ok(`SERIAL${port}_OPTIONS = 0`)
+  }
+  const rcin: int[] = []
+  for (const [n, p] of protocols) {
+    if (p == 23 && n != port) {
+      rcin.push(n)
+    }
+  }
+  if (rcin.length > 0) {
+    r.info(`RCIN is also on SERIAL${rcin.join(", SERIAL")}: fine if another receiver is wired there`)
+  }
+
+  log("RSSI")
+  const rssi = await params.get("RSSI_TYPE")
+  if (rssi == null) {
+    r.info("no RSSI_TYPE on this firmware")
+  } else if (intIn(rssi!) == 5) {
+    r.ok("RSSI_TYPE = 5 (telemetry radio RSSI)")
+  } else {
+    r.warn(`RSSI_TYPE = ${shown(rssi!)}: ExpressLRS reports the link's RSSI as a telemetry radio (5)`, "RSSI_TYPE = 5")
+  }
+
+  // The port's MAVLink channel: the MAVLink ports are numbered in SERIAL order (SERIAL0, USB, is the first).
+  let channel = 0
+  for (const [n, p] of protocols) {
+    if (n < port && isMavlink(p)) {
+      channel += 1
+    }
+  }
+  log(`stream rates of SERIAL${port} (MAVLink channel ${channel})`)
+  if (!isMavlink(protocol)) {
+    r.info(`(SERIAL${port} isn't MAVLink yet: these are the rates it will use once it is, if no port before it changes)`)
+  }
+  let prefix = ""
+  for (const candidate of [`SR${channel}_`, `MAV${channel}_`]) {
+    if (prefix == "" && (await params.get(`${candidate}EXT_STAT`)) != null) {
+      prefix = candidate
+    }
+  }
+  if (prefix == "") {
+    r.warn(`neither SR${channel}_EXT_STAT nor MAV${channel}_EXT_STAT is on this firmware: the stream rates weren't checked`)
+  } else {
+    for (const s of STREAMS) {
+      const p = await params.get(`${prefix}${s}`)
+      if (p == null) {
+        continue
+      }
+      const want = if (STREAMS_OFF.includes(s)) 0 else 1
+      const have = numberIn(p!)
+      if (have == want as f64) {
+        r.ok(`${prefix}${s} = ${shown(p!)}`)
+      } else if (have > want as f64) {
+        r.warn(`${prefix}${s} = ${shown(p!)}: ExpressLRS wants ${want}; more is link bandwidth that FTP doesn't get`, `${prefix}${s} = ${want}`)
+      } else {
+        r.warn(`${prefix}${s} = ${shown(p!)}: ExpressLRS wants ${want} (telemetry such as yaapu's needs it)`, `${prefix}${s} = ${want}`)
+      }
+    }
+  }
+
+  log("system ids (the receiver's defaults: it is 255, the vehicle 1)")
+  const gcs = await params.first(["MAV_GCS_SYSID", "SYSID_MYGCS"])
+  if (gcs == null) {
+    r.info("no MAV_GCS_SYSID or SYSID_MYGCS on this firmware")
+  } else if (intIn(gcs!) == 255) {
+    r.ok(`${gcs!.id} = 255`)
+  } else {
+    r.warn(
+      `${gcs!.id} = ${shown(gcs!)}: the receiver speaks as 255 (its Source SysID); the vehicle takes RC overrides and counts the ground station for its failsafe only from this id`,
+      `${gcs!.id} = 255  (or set the receiver's Source SysID to ${shown(gcs!)})`
+    )
+  }
+  if (v.vehicle.sysid == 1) {
+    r.ok("the vehicle is system 1")
+  } else {
+    r.warn(
+      `the vehicle is system ${v.vehicle.sysid}: the receiver's Target SysID is 1 by default`,
+      `the receiver's Target SysID = ${v.vehicle.sysid}  (ExpressLRS Lua: Other Devices)`
+    )
+  }
+  return r
+}
+
+/// For `--sim`: a flight controller with the receiver still on RCIN (SERIAL2), a telemetry radio on SERIAL1, and the stream
+/// rates a ground station would leave, so that every check has something to look at.
+function simParams(): SimParam[] {
+  const out = defaultSimParams()
+  const add = (id: string, value: int) => {
+    const p: SimParam = { id: id, value: TypedParamValue.Int(value, MavParamType.INT32) }
+    const at = out.findIndex((q: SimParam) => q.id == id)
+    if (at < 0) {
+      out.push(p)
+    } else {
+      out[at] = p
+    }
+  }
+  add("BRD_OPTIONS", 1)
+  add("SERIAL0_PROTOCOL", 2)
+  add("SERIAL0_BAUD", 115)
+  add("SERIAL1_PROTOCOL", 2)
+  add("SERIAL1_BAUD", 57)
+  add("SERIAL2_PROTOCOL", 23)
+  add("SERIAL2_BAUD", 115)
+  add("SERIAL2_OPTIONS", 0)
+  add("RSSI_TYPE", 3)
+  for (const s of STREAMS) {
+    add(`SR2_${s}`, if (s == "PARAMS") 10 else if (s == "RAW_CTRL" || s == "ADSB") 0 else 2)
+  }
+  add("SYSID_MYGCS", 255)
+  return out
+}
+
+// ------------------------------------------------------------------------------------------------------------------ main
+
+const o = parse(args)
+o.link.simParams = simParams()
+const found = await connectVehicle(o.link)
+const version = found.version
+let firmware = ""
+if (version != null) {
+  const sw = version!.flightSwVersion as int
+  firmware = `, firmware ${(sw >> 24) & 0xFF}.${(sw >> 16) & 0xFF}.${(sw >> 8) & 0xFF}`
+}
+log(`${found.describe()}${firmware}`)
+const report = await check(o, found)
+
+const download = o.download ?? (o.link.transport == "usb")
+if (download) {
+  log("downloading all the parameters by FTP, as the app does")
+  const a = await downloadParams(found, "ftp", 15000)
+  if (a.outcome == "ok") {
+    report.ok(`${a.result!.count} parameters by FTP in ${seconds(a.took)}`)
+  } else {
+    report.fail(`the FTP download failed after ${seconds(a.took)}: ${a.why}`)
+  }
+}
+
+log(
+  "on the ExpressLRS side (not readable from here; https://www.expresslrs.org/software/mavlink/):"
+)
+log(
+  "  - TX and RX firmware 3.5.0 or later (4.x sets the receiver's serial protocol itself), TX Backpack 1.5.0 or later"
+)
+log("  - Link Mode: MAVLink (turn the receiver off to change it); telemetry ratio is then 1:2")
+log(
+  "  - for downloads and missions: packet rate F1000 or 333Hz Full (2.4 GHz), K1000 (dual band); 333Hz Full to fly"
+)
+log(
+  "  - Backpack > Telemetry: WiFi (don't enable the Backpack's WiFi by hand: that's its update mode); the app on UDP 14550"
+)
+
+if (report.fixes.length > 0) {
+  log("to change on the flight controller (then write the parameters and reboot it):")
+  for (const f of report.fixes) {
+    log(`  ${f}`)
+  }
+}
+log(`${report.fails} failed, ${report.warns} warning(s)`)
+exit(if (report.fails > 0) 1 else 0)
