@@ -108,6 +108,12 @@ describe('a toast with a bar', () => {
     expect(wrapper.get('.progress').attributes('aria-hidden')).toBe('true')
     expect(wrapper.get('.fill').attributes('style')).toContain('width: 75%')
     expect(wrapper.get('.progress .label').text()).toBe('75 %')
+    // The text is for the ear while the bar is there: the eye has the bar and its line.
+    expect(wrapper.get('.text').classes()).toContain('visually-hidden')
+    expect(wrapper.get('.text').text()).toBe('Downloading')
+    toasts.update(toasts.visible.value[0]!.key, { progress: null, text: 'Done' })
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('.text').classes()).not.toContain('visually-hidden')
     await wrapper.get('.dismiss').trigger('click')
 
     expect(reasons).toEqual(['manual'])

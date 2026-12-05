@@ -1,6 +1,7 @@
-// The toast of a parameter download: one that stays while the download runs (a bar and the count, and closing it cancels the
-// download), and that becomes the word of how it ended and goes after the usual time. A screen reader is told when it starts
-// and how it ends (its text changes only then); the figures are for the eye (ToastHost.vue hides the bar from it).
+// The toast of a parameter download: one that stays while the download runs (a bar, and under it the way the parameters come,
+// by FTP or one by one, and the count; closing it cancels the download), and that becomes the word of how it ended and goes
+// after the usual time. A screen reader is told when it starts and how it ends (its text changes only then, and is shown only
+// then); the bar and its line are for the eye (ToastHost.vue hides them from the ear).
 import type { ParamsProgress } from '@/generated/app'
 import { type Toasts } from '@/composables/toasts'
 import { say } from '@/i18n/say'
@@ -38,7 +39,7 @@ class RunningToast implements DownloadToast {
       severity: 'info',
       text: say('params.progress.running'),
       sticky: true,
-      progress: { value: 0, max: 0 },
+      progress: { value: 0, max: 0, label: say('params.progress.starting') },
       dismissLabel: say('params.progress.cancelDownload'),
       onDismiss: reason => {
         this.open = false

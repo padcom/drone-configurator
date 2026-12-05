@@ -186,7 +186,7 @@ it('shows a toast that stays while it runs, with the count and the way, and says
   await vi.waitFor(() => expect(parameters.progress.value).not.toBeNull())
   const toast = toasts.visible.value[0]!
   expect(toast.sticky).toBe(true)
-  expect(toast.progress).toMatchObject({ max: PARAMS.length, label: expect.stringMatching(/^\d+ of \d+ · by file transfer$/) })
+  expect(toast.progress).toMatchObject({ max: PARAMS.length, label: expect.stringMatching(/^By FTP · \d+ of \d+$/u) })
   // The words do not change while it runs (a screen reader hears only how it starts and ends).
   expect(toast.text).toBe('Downloading the parameters…')
   await downloading

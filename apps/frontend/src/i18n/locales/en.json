@@ -1227,10 +1227,11 @@
     "list": "Parameters",
     "progress": {
       "running": "Downloading the parameters…",
-      "label": "{received} of {total} · {method}",
+      "starting": "Starting…",
+      "label": "{method} · {received} of {total}",
       "method": {
-        "list": "by list",
-        "ftp": "by file transfer"
+        "list": "One by one",
+        "ftp": "By FTP"
       },
       "done": "{count} parameter downloaded | {count} parameters downloaded",
       "cancelled": "Download cancelled",

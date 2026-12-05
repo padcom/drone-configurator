@@ -19,8 +19,13 @@
         @focusout="left($event, toast.key)"
       >
         <Icon class="glyph" :name="GLYPHS[toast.severity]" />
-        <!-- A brief toast is for the eye: what it says is said to the ear by the page (the shell's status), not twice. -->
-        <span class="text" :aria-hidden="toast.brief ? 'true' : undefined">{{ toast.text }}</span>
+        <!-- A brief toast is for the eye: what it says is said to the ear by the page (the shell's status), not twice. While a
+             toast has a bar, its text is for the ear only: the eye has the bar, and the line under it says what goes on. -->
+        <span
+          class="text"
+          :class="{ 'visually-hidden': toast.progress }"
+          :aria-hidden="toast.brief ? 'true' : undefined"
+        >{{ toast.text }}</span>
         <!-- Each step of a download is for the eye: what a screen reader hears is the text, when it changes. -->
         <span v-if="toast.progress" class="progress" aria-hidden="true">
           <span class="bar"><span class="fill" :style="{ width: `${percentOf(toast.progress)}%` }" /></span>

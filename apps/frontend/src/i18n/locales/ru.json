@@ -1227,10 +1227,11 @@
     "list": "Параметры",
     "progress": {
       "running": "Загрузка параметров…",
-      "label": "{received} из {total} · {method}",
+      "starting": "Запуск…",
+      "label": "{method} · {received} из {total}",
       "method": {
-        "list": "списком",
-        "ftp": "передачей файла"
+        "list": "По одному",
+        "ftp": "По FTP"
       },
       "done": "Загружен {count} параметр | Загружено {count} параметра | Загружено {count} параметров",
       "cancelled": "Загрузка отменена",
