@@ -2078,12 +2078,16 @@
       }
     },
     "modes": {
-      "summary": "Każdy slot to pozycja przełącznika trybów w nadajniku. Wybierz, co robi pojazd w każdej.",
+      "summary": "Każdy slot to pozycja przełącznika trybów w nadajniku. Wybierz, co robi pojazd w każdej. Przełącz przełącznik: pozycja, w której jest, zostanie podświetlona.",
       "loading": "Czytanie trybów tego pojazdu…",
       "channel": "Kanał przełącznika trybów (0 to brak)",
       "channelNone": "Brak",
       "channelN": "Kanał {n}",
-      "noLive": "Aktualna pozycja przełącznika nie jest tu jeszcze pokazywana.",
+      "position": "Kanał {n}, pozycja przełącznika",
+      "pulse": "{us} µs",
+      "noSwitch": "Nie wybrano kanału przełącznika trybów, więc nie można pokazać jego pozycji.",
+      "noReading": "Brak jeszcze odczytu z kanału {n}. Włącz nadajnik lub sprawdź kanał.",
+      "active": "Aktywna",
       "slot": "Tryb dla pozycji {n}",
       "upTo": "do {to}",
       "from": "{from} i więcej",

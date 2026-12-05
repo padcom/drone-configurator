@@ -1,6 +1,7 @@
 // The six flight mode slots of a Copter and what chooses between them: FLTMODE1 to FLTMODE6 are the modes, FLTMODE_CH the
 // channel of the switch. ArduCopter/Parameters.cpp lines 150 to 192 say which pulse width chooses which slot (up to 1230, to
 // 1360, to 1490, to 1620, to 1749, and 1750 up). The names of the modes come from the backend (`vehicle.modes`), never from here.
+import { MAX_PULSE, MIN_PULSE } from './radio'
 
 /** The parameters of the slots, in order. */
 export const SLOT_PARAMS: readonly string[] = ['FLTMODE1', 'FLTMODE2', 'FLTMODE3', 'FLTMODE4', 'FLTMODE5', 'FLTMODE6']
@@ -46,6 +47,49 @@ export function slotFor(width: number): number {
   const slot = SLOT_TOPS.findIndex(top => width <= top)
 
   return slot < 0 ? SLOT_TOPS.length : slot
+}
+
+/** Where the mode switch is now: its channel's pulse, and the slot that pulse chooses. */
+export interface LiveSlot {
+  /** The pulse of the switch's channel (µs). */
+  pulse: number
+  /** The slot it chooses, 0 to 5. */
+  slot: number
+}
+
+/**
+ * A channel's pulse now.
+ *
+ * @param channel the channel, 1 based (0 or null: none)
+ * @param channels the pulse of each channel now (µs)
+ * @returns its pulse, or undefined when there is no such channel
+ */
+function pulseOf(channel: number | null, channels: readonly number[]): number | undefined {
+  return channel === null || channel < 1 ? undefined : channels[channel - 1]
+}
+
+/**
+ * Whether a pulse is a reading: 800 to 2200 µs, as the Radio page has it.
+ *
+ * @param pulse the pulse (µs)
+ * @returns true if it is
+ */
+function isReading(pulse: number): boolean {
+  return pulse >= MIN_PULSE && pulse <= MAX_PULSE
+}
+
+/**
+ * Where the mode switch is now, from the live radio channels: nothing when no channel is chosen (0), when the receiver has no
+ * such channel, or when its pulse is not a reading.
+ *
+ * @param channel the channel of the switch (FLTMODE_CH), 1 based
+ * @param channels the pulse of each channel now (µs)
+ * @returns the pulse and its slot, or null
+ */
+export function liveSlot(channel: number | null, channels: readonly number[]): LiveSlot | null {
+  const pulse = pulseOf(channel, channels)
+
+  return pulse !== undefined && isReading(pulse) ? { pulse, slot: slotFor(pulse) } : null
 }
 
 /**

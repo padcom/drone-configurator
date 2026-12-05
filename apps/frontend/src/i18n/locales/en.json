@@ -2078,12 +2078,16 @@
       }
     },
     "modes": {
-      "summary": "Each slot is a position of the mode switch on your transmitter. Choose what the vehicle does in each.",
+      "summary": "Each slot is a position of the mode switch on your transmitter. Choose what the vehicle does in each. Flip the switch: the position it is in lights up.",
       "loading": "Reading the modes of this vehicle…",
       "channel": "Channel of the mode switch (0 is none)",
       "channelNone": "None",
       "channelN": "Channel {n}",
-      "noLive": "The position the switch is in now is not shown here yet.",
+      "position": "Channel {n}, switch position",
+      "pulse": "{us} µs",
+      "noSwitch": "No channel is chosen for the mode switch, so its position can't be shown.",
+      "noReading": "No reading from channel {n} yet. Switch the transmitter on, or check the channel.",
+      "active": "Active",
       "slot": "Mode for position {n}",
       "upTo": "up to {to}",
       "from": "{from} and up",

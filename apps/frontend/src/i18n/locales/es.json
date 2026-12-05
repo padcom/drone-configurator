@@ -2078,12 +2078,16 @@
       }
     },
     "modes": {
-      "summary": "Cada ranura es una posición del interruptor de modos de tu emisora. Elige qué hace el vehículo en cada una.",
+      "summary": "Cada ranura es una posición del interruptor de modos de tu emisora. Elige qué hace el vehículo en cada una. Mueve el interruptor: la posición en la que está se ilumina.",
       "loading": "Leyendo los modos de este vehículo…",
       "channel": "Canal del interruptor de modos (0 es ninguno)",
       "channelNone": "Ninguno",
       "channelN": "Canal {n}",
-      "noLive": "La posición actual del interruptor aún no se muestra aquí.",
+      "position": "Canal {n}, posición del interruptor",
+      "pulse": "{us} µs",
+      "noSwitch": "No hay ningún canal elegido para el interruptor de modos, así que no se puede mostrar su posición.",
+      "noReading": "Aún no hay lectura del canal {n}. Enciende la emisora o comprueba el canal.",
+      "active": "Activa",
       "slot": "Modo para la posición {n}",
       "upTo": "hasta {to}",
       "from": "{from} y más",

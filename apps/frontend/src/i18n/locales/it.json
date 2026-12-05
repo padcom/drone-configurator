@@ -2078,12 +2078,16 @@
       }
     },
     "modes": {
-      "summary": "Ogni slot è una posizione dell'interruttore di modalità sul trasmettitore. Scegli cosa fa il veicolo in ciascuna.",
+      "summary": "Ogni slot è una posizione dell'interruttore di modalità sul trasmettitore. Scegli cosa fa il veicolo in ciascuna. Sposta l'interruttore: la posizione in cui si trova si illumina.",
       "loading": "Lettura delle modalità di questo veicolo…",
       "channel": "Canale dell'interruttore di modalità (0 è nessuno)",
       "channelNone": "Nessuno",
       "channelN": "Canale {n}",
-      "noLive": "La posizione attuale dell'interruttore non è ancora mostrata qui.",
+      "position": "Canale {n}, posizione dell'interruttore",
+      "pulse": "{us} µs",
+      "noSwitch": "Non è scelto alcun canale per l'interruttore di modalità, quindi la sua posizione non può essere mostrata.",
+      "noReading": "Ancora nessuna lettura dal canale {n}. Accendi il trasmettitore o controlla il canale.",
+      "active": "Attiva",
       "slot": "Modalità per la posizione {n}",
       "upTo": "fino a {to}",
       "from": "da {from} in su",

@@ -210,7 +210,7 @@ function channelField(wrapper: VueWrapper) {
   return wrapper.get('.setup-channel').getComponent(EnumField)
 }
 
-it('names the modes of the vehicle in the six slots, with the line of help for each, and no live position', async () => {
+it('names the modes of the vehicle in the six slots, with the line of help for each', async () => {
   const { wrapper } = await page(SetupModes)
   const fields = slotFields(wrapper)
 
@@ -227,8 +227,88 @@ it('names the modes of the vehicle in the six slots, with the line of help for e
     .toEqual([
       'up to 1230', '1231–1360', '1361–1490', '1491–1620', '1621–1749', '1750 and up',
     ])
-  expect(wrapper.text()).toContain('The position the switch is in now is not shown here yet.')
   expect(wrapper.find('#setup-no-escape').exists()).toBe(false)
+})
+
+/**
+ * Says the radio's channels are these now.
+ *
+ * @param handle the Configurator
+ * @param channels the pulse of each channel (µs)
+ */
+async function radioAt(handle: Rig['handle'], channels: number[]): Promise<void> {
+  feed(handle, { telemetry: { ...telemetryAt(0), armed: false, rc: { channels, ageMs: 0 } } })
+  await flushPromises()
+}
+
+/**
+ * What the page says of the switch's channel now: its name, and its pulse.
+ *
+ * @param wrapper the page
+ * @returns the parts
+ */
+function liveLine(wrapper: VueWrapper): string[] {
+  return wrapper.get('#setup-modes-live').findAll('span').map(part => part.text())
+}
+
+/**
+ * Which slots are lit, by number (1 to 6).
+ *
+ * @param wrapper the page
+ * @returns them
+ */
+function litSlots(wrapper: VueWrapper): number[] {
+  return wrapper.findAll('.setup-slot').flatMap((slot, i) => (slot.classes().includes('active') ? [i + 1] : []))
+}
+
+it('lights the slot the mode switch is in, says so in words, and follows the switch', async () => {
+  const { wrapper, handle } = await page(SetupModes)
+
+  await radioAt(handle, [1500, 1500, 1000, 1500, 1000, 1000, 1500, 1000])
+  expect(litSlots(wrapper)).toEqual([1])
+  expect(liveLine(wrapper)).toEqual(['Channel 5, switch position', '1000 µs'])
+  const lit = wrapper.get('.setup-slot.active')
+  expect(lit.attributes('aria-current')).toBe('true')
+  expect(lit.get('.setup-slot-active').text()).toBe('Active')
+  expect(wrapper.findAll('.setup-slot-active')).toHaveLength(1)
+
+  await radioAt(handle, [1500, 1500, 1000, 1500, 1580, 1000, 1500, 1000])
+  expect(litSlots(wrapper)).toEqual([4])
+  expect(liveLine(wrapper)).toEqual(['Channel 5, switch position', '1580 µs'])
+  await radioAt(handle, [1500, 1500, 1000, 1500, 1900, 1000, 1500, 1000])
+  expect(litSlots(wrapper)).toEqual([6])
+  expect(wrapper.findAll('[aria-current="true"]')).toHaveLength(1)
+})
+
+it('follows the channel chosen on the page, before it is written', async () => {
+  const { wrapper, handle } = await page(SetupModes)
+  await radioAt(handle, [1500, 1500, 1000, 1500, 1000, 1300, 1500, 1000])
+
+  channelField(wrapper).vm.$emit('update:modelValue', 6)
+  await flushPromises()
+
+  expect(litSlots(wrapper)).toEqual([2])
+  expect(liveLine(wrapper)).toEqual(['Channel 6, switch position', '1300 µs'])
+})
+
+it('lights no slot without a reading of the channel, or without a channel, and says why', async () => {
+  const { wrapper, handle } = await page(SetupModes)
+
+  // The receiver has four channels: none is the switch's.
+  await radioAt(handle, [1500, 1500, 1000, 1500])
+  expect(litSlots(wrapper)).toEqual([])
+  expect(wrapper.get('#setup-modes-live').text())
+    .toBe('No reading from channel 5 yet. Switch the transmitter on, or check the channel.')
+  // A pulse that is not a reading.
+  await radioAt(handle, [1500, 1500, 1000, 1500, 2600])
+  expect(litSlots(wrapper)).toEqual([])
+
+  await radioAt(handle, [1500, 1500, 1000, 1500, 1000])
+  channelField(wrapper).vm.$emit('update:modelValue', 0)
+  await flushPromises()
+  expect(litSlots(wrapper)).toEqual([])
+  expect(wrapper.get('#setup-modes-live').text())
+    .toBe('No channel is chosen for the mode switch, so its position can\'t be shown.')
 })
 
 it('lists exactly what the modes page writes, and writes a changed slot after one question, read back', async () => {

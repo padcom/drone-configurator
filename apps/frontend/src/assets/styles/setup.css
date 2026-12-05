@@ -245,6 +245,37 @@
   font-weight: 600;
 }
 
+/* The slot the mode switch is in now: the accent (live data), and the word that says so. */
+.setup-slot.active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.setup-slot.active .setup-slot-no {
+  color: var(--color-accent);
+}
+
+.setup-slot-active {
+  font-size: var(--font-size-section);
+  font-weight: 600;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+/* The pulse of the switch's channel now. */
+.setup-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  margin: 0;
+}
+
+.setup-live-pulse {
+  font-family: var(--font-mono);
+}
+
 .setup-slot-range {
   width: 112px;
   font-family: var(--font-mono);

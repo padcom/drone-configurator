@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { FAILSAFES, actionOf, choicesOf, isDangerous, voltagesOutOfOrder } from './failsafes'
-import { CHANNEL_PARAM, MODE_PARAMS, SLOT_PARAMS, hasHint, noEscape, slotFor } from './flightModes'
+import { CHANNEL_PARAM, MODE_PARAMS, SLOT_PARAMS, hasHint, liveSlot, noEscape, slotFor } from './flightModes'
 import { setupStatus } from './setupStatus'
 
 /** A vehicle that was set up: every parameter the steps look at has a value that is not the default. */
@@ -159,6 +159,20 @@ it('finds the critical voltage that is not below the low one, and lets a voltage
 it('writes the six slots and the channel of the mode switch, and puts a pulse width in its slot', () => {
   expect(MODE_PARAMS).toEqual([...SLOT_PARAMS, CHANNEL_PARAM])
   expect([900, 1230, 1231, 1360, 1490, 1620, 1749, 1750, 2000].map(slotFor)).toEqual([0, 0, 1, 1, 2, 3, 4, 5, 5])
+})
+
+it('finds the slot the mode switch is in from the live channels, and none without a channel or a reading', () => {
+  const channels = [1500, 1500, 1000, 1500, 1580, 1000, 1500, 0]
+  expect(liveSlot(5, channels)).toEqual({ pulse: 1580, slot: 3 })
+  expect(liveSlot(6, channels)).toEqual({ pulse: 1000, slot: 0 })
+  // No channel chosen, a channel the receiver does not have, no pulse, a pulse that is not a reading.
+  expect(liveSlot(0, channels)).toBeNull()
+  expect(liveSlot(null, channels)).toBeNull()
+  expect(liveSlot(12, channels)).toBeNull()
+  expect(liveSlot(8, channels)).toBeNull()
+  expect(liveSlot(1, [2500])).toBeNull()
+  expect(liveSlot(1, [799])).toBeNull()
+  expect(liveSlot(1, [2200])).toEqual({ pulse: 2200, slot: 5 })
 })
 
 it('warns when no slot can bring the vehicle home or down (RTL, Land, SmartRTL)', () => {

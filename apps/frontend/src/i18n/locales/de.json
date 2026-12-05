@@ -2078,12 +2078,16 @@
       }
     },
     "modes": {
-      "summary": "Jeder Slot ist eine Stellung des Modusschalters an deinem Sender. Wähle, was das Fahrzeug in jeder tut.",
+      "summary": "Jeder Slot ist eine Stellung des Modusschalters an deinem Sender. Wähle, was das Fahrzeug in jeder tut. Lege den Schalter um: die Stellung, in der er steht, leuchtet auf.",
       "loading": "Die Modi dieses Fahrzeugs werden gelesen…",
       "channel": "Kanal des Modusschalters (0 ist keiner)",
       "channelNone": "Keiner",
       "channelN": "Kanal {n}",
-      "noLive": "Die aktuelle Stellung des Schalters wird hier noch nicht gezeigt.",
+      "position": "Kanal {n}, Schalterstellung",
+      "pulse": "{us} µs",
+      "noSwitch": "Für den Modusschalter ist kein Kanal gewählt, daher kann seine Stellung nicht gezeigt werden.",
+      "noReading": "Noch kein Wert von Kanal {n}. Schalte den Sender ein oder prüfe den Kanal.",
+      "active": "Aktiv",
       "slot": "Modus für Stellung {n}",
       "upTo": "bis {to}",
       "from": "ab {from}",
