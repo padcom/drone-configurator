@@ -9,6 +9,7 @@ import { createConfigurator } from '@/composables/useConfigurator'
 import { i18n, setLanguage } from '@/i18n/i18n'
 import { telemetryAt } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import SigningIndicator from '@/components/shell/SigningIndicator.vue'
 import SetupSigning from './SetupSigning.vue'
@@ -16,6 +17,7 @@ import SetupSigning from './SetupSigning.vue'
 const mounted: VueWrapper[] = []
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
 
   for (const m of mounted.splice(0)) {
@@ -115,16 +117,25 @@ it('turns signing off after a question, and forgets the key', async () => {
   expect(word.get('#link-signing').text()).toBe('Unsigned')
 })
 
-it('offers nothing while the vehicle is armed or its state is not known', async () => {
+it('changes nothing while the vehicle is armed or its state is not known: pressing says why in an error toast', async () => {
   const { wrapper, handle, control } = await page()
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('#signing-blocked .said').text()).toContain('The vehicle is armed')
-  expect(wrapper.get('#signing-on').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('#signing-blocked').exists()).toBe(false)
+  expect(wrapper.get('#signing-on').attributes('disabled')).toBeUndefined()
   await wrapper.get('#signing-form').trigger('submit')
   await flushPromises()
   expect(control.setups()).toBe(0)
+  expect(refusals()).toEqual(['The vehicle is armed. Signing is changed only on the ground, disarmed.'])
+
+  clearRefusals()
+  feed(handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 6000 } })
+  await flushPromises()
+  await wrapper.get('#signing-form').trigger('submit')
+  await flushPromises()
+  expect(control.setups()).toBe(0)
+  expect(refusals()[0]).toContain('not known')
 })
 
 it('says so at the next connection when the vehicle no longer signs with the key, and when it signs with another', async () => {

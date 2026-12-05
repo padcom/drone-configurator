@@ -97,6 +97,7 @@ import RebootBanner from '@/components/setup/RebootBanner.vue'
 import Button from '@/components/ui/Button.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import Toggle from '@/components/ui/Toggle.vue'
+import { useCalibrationRefusal } from '@/composables/useCalibrationRefusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useParamPanel } from '@/composables/useParamPanel'
 import {
@@ -126,7 +127,9 @@ const running = computed(() => calibration.running.value && mine.value)
 const compasses = computed(() => (mine.value ? state.value.compasses ?? [] : []))
 const reviewing = computed(() => mine.value && state.value.state === 'review')
 const idle = computed(() => !calibration.running.value && !calibration.calling.value)
-const canStart = computed(() => calibration.blocked.value === null && idle.value)
+/** Whether a calibration may be asked for: none runs. (What the vehicle's state stops is said when one is asked for.) */
+const canStart = idle
+const refuse = useCalibrationRefusal()
 const canAccept = computed(() => reviewing.value && !calibration.calling.value && anySucceeded(compasses.value))
 const kept = computed(() => mine.value && calibration.result.value?.outcome === 'success')
 /** The vehicle's own "autosave" is the user's choice: off unless turned on. */
@@ -212,8 +215,11 @@ function move(place: number, direction: -1 | 1): void {
   }
 }
 
-/** Starts: remembers the offsets the vehicle has (the old ones), then asks for the calibration. */
+/** Starts: keeps the vehicle's offsets (the old ones), then asks for the calibration (unless the vehicle's state stops it). */
 async function start(): Promise<void> {
+  if (refuse()) {
+    return
+  }
   const old = new Map<number, number[]>()
   for (const index of [0, 1, 2]) {
     const values = offsetParams(index).map(id => handle.parameters.params.value.find(param => param.id === id)?.value)

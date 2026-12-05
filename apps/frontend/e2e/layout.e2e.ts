@@ -449,31 +449,37 @@ for (const width of [1000, 1280]) {
   })
 }
 
-/** The pages where a status comes and goes above controls (#562): the status's id, and the controls that must stay put. */
+/**
+ * The pages whose controls the vehicle's state used to move (#562): a warning came and went above them. What the state stops is
+ * now refused when it is tried (an error toast), so nothing above them depends on it; the controls must stay put.
+ */
 const STATUS_LINES = [
-  { page: 'logs/vehicle', status: 'logs-blocked', controls: '.logs-toolbar button' },
-  { page: 'setup/accel', status: 'calibration-blocked', controls: '.setup-actions button' },
-  { page: 'setup/signing', status: 'signing-blocked', controls: '#signing-form button, #signing-form input' },
+  { page: 'logs/vehicle', controls: '.logs-toolbar button' },
+  { page: 'setup/accel', controls: '.setup-actions button' },
+  { page: 'setup/signing', controls: '#signing-form button, #signing-form input' },
 ]
 
-/** Where the controls under each status line were while the vehicle was known to be disarmed (nothing said in the line). */
+/** The top bar says the vehicle's state is known to be disarmed (it offers to arm it), or is not known (not armed, no offer). */
+const KNOWN_DISARMED = `document.querySelector('#state-arm') !== null`
+const NOT_KNOWN = `document.querySelector('#state-menu') !== null
+  && document.querySelector('.cell.state')?.classList.contains('armed') !== true`
+
+/** Where the controls of each page were while the vehicle was known to be disarmed. */
 const quiet = new Map<string, string>()
 
 /**
- * Opens a page, waits until its status line says something or nothing, and says where its controls are.
+ * Opens a page, waits until the vehicle's state is known to be disarmed or not known, and says where its controls are.
  *
- * @param line the page, its status and its controls
+ * @param line the page and its controls
  * @param line.page the page, as the address names it
- * @param line.status the id of its status line
- * @param line.controls the controls under it
- * @param said whether the line must say something (the vehicle's state not known) or nothing
+ * @param line.controls its controls
+ * @param said whether the vehicle's state must be not known (else known to be disarmed)
  * @returns the top of each control, rounded, as JSON (not the left: a primary button is narrower while it is off, its weight is
  * lighter, and the ones beside it move by a pixel or two then, whatever the status says)
  */
-async function controlsAt(line: { page: string, status: string, controls: string }, said: boolean): Promise<string> {
+async function controlsAt(line: { page: string, controls: string }, said: boolean): Promise<string> {
   await window().evaluate(`location.hash = '#/${line.page}'`)
-  const empty = `document.getElementById('${line.status}')?.classList.contains('empty')`
-  await window().waitFor(`location.hash === '#/${line.page}' && ${empty} === ${!said}
+  await window().waitFor(`location.hash === '#/${line.page}' && (${said ? NOT_KNOWN : KNOWN_DISARMED})
     && document.querySelector('${line.controls}')?.getBoundingClientRect().height > 0`, 60_000)
   await window().evaluate<void>(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`)
 
@@ -481,8 +487,8 @@ async function controlsAt(line: { page: string, status: string, controls: string
     .map(control => Math.round(control.getBoundingClientRect().top)))`)
 }
 
-// (before the vehicle is silenced: its state is known, it is disarmed, and the status lines say nothing)
-it('notes where the controls under a status line are while nothing is said in it', async () => {
+// (before the vehicle is silenced: its state is known, and it is disarmed)
+it('notes where the controls are while the vehicle is known to be disarmed', async () => {
   await resize({ width: 1440, height: 768 })
 
   for (const line of STATUS_LINES) {
@@ -541,8 +547,8 @@ it('shows the reason and the changed values whole in a window of the usual heigh
   expect(seen.writeBottom).toBeLessThanOrEqual(seen.height! + 1)
 }, 60_000)
 
-// (after the vehicle is silenced: its state is not known, and each status line says so)
-it('keeps the controls under a status line where they were when it says the state is not known (#562)', async () => {
+// (after the vehicle is silenced: its state is not known)
+it('keeps the controls where they were when the vehicle\'s state is not known (#562)', async () => {
   await resize({ width: 1440, height: 768 })
   const moved: string[] = []
   for (const line of STATUS_LINES) {

@@ -77,6 +77,11 @@ panels stack and the page scrolls.
 **Numbers with names:** where a value has a name, show the name. `EnumField` picks from a list or takes a number, and a
 number with no name is shown as the number.
 
+**What the vehicle's state stops** (armed, not known to be disarmed, no vehicle): no warning banner in the page, and no room
+kept for one. The control stays where it is and can be pressed; pressing it is refused with an error toast that says why and
+what to do (`composables/refusal.ts`). A state that only changes what an action means (tuning while armed) is a warning toast
+when it begins. What the app itself is doing (a download under way) may still turn a control off.
+
 **Confirming dangerous actions** (#16): always through `SafetyConfirm`, and say what will happen and on which vehicle.
 
 | Action | Confirmation |

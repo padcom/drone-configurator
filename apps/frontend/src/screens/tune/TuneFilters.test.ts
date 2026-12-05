@@ -12,12 +12,15 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
+import { useToasts } from '@/composables/toasts'
+import { clearRefusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import Tune from '../Tune.vue'
 
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -178,7 +181,10 @@ it('turns off each parameter that is read at start-up while the vehicle is armed
   expect(rig.wrapper.get('[data-tune="INS_HNTCH_ENABLE"] input').attributes('disabled')).toBeDefined()
   expect(rig.wrapper.get('[data-tune="INS_HNTCH_MODE"] input').attributes('disabled')).toBeDefined()
   expect(rig.wrapper.get('[data-tune="INS_HNTCH_HMNCS"] .tune-note').text()).toContain('not written while the vehicle is armed')
-  expect(rig.wrapper.get('#tune-filters-armed .said').text()).toContain('Armed')
+  // What can and cannot change while armed is a warning toast when the vehicle arms (the page keeps no room for it).
+  expect(rig.wrapper.find('#tune-filters-armed').exists()).toBe(false)
+  expect(useToasts().visible.value.find(toast => toast.id === 'tune-armed')?.text)
+    .toContain('only the gyro cutoff and the notch\'s centre, bandwidth and attenuation can be changed')
 
   // what takes effect in flight stays on
   for (const id of ['INS_HNTCH_FREQ', 'INS_HNTCH_BW', 'INS_HNTCH_ATT', 'INS_GYRO_FILTER']) {

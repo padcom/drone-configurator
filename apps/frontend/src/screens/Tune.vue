@@ -1,11 +1,7 @@
 <template>
   <section class="tune" :aria-labelledby="`${uid}-title`">
     <h2 :id="`${uid}-title`" class="visually-hidden">{{ t('screen.tune') }}</h2>
-    <!-- While the vehicle is armed this stays (tuning is done in flight, and what is written applies at once). The arming and
-         the disarming are announced once, politely, by the status below (so the banner is not a live region of its own). Its
-         line is always kept: the tabs and what is tuned below them never move when the vehicle arms, or a heartbeat is late in
-         flight (#562). -->
-    <Banner id="tune-armed" tone="warn" :empty="!armed" :room="[t('tune.armed')]" role="presentation">{{ armedText }}</Banner>
+    <!-- The disarming is announced once, politely (the arming is a toast, which a screen reader hears too). -->
     <p id="tune-armed-status" class="visually-hidden" role="status">{{ announcement }}</p>
     <SectionNav :label="t('tune.sections')" :sections="tabs" />
     <!-- Which part was chosen, said politely (a screen reader hears no change when only the part under the tabs is another). -->
@@ -19,15 +15,16 @@
 </template>
 
 <script setup lang="ts">
-// The Tune screen: the tabs of its parts (the registry's list), the part that the address names, and, while the vehicle is ARMED,
-// a banner that says changes apply in flight (the leader's decision Q7: tuning is the one place where a write goes to an armed
-// vehicle, after a hold).
-// Arming and disarming are announced once each, politely, so that a person who is not looking at the banner hears it.
+// The Tune screen: the tabs of its parts (the registry's list), the part that the address names, and, when the vehicle ARMS while
+// the screen is shown (or the screen is shown on an armed vehicle), a warning toast that changes apply in flight (the leader's
+// decision Q7: tuning is the one place where a write goes to an armed vehicle, after a hold). On the Filters tab the toast says
+// which settings can change while armed. Nothing keeps room for it in the page, so nothing moves when the vehicle arms (#562).
+// A state that is not known is not said to be armed (the panels say so). The disarming is announced once, politely.
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import SectionNav from '@/components/ui/SectionNav.vue'
-import Banner from '@/components/ui/Banner.vue'
+import { useToasts } from '@/composables/toasts'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { armedOf } from '@/lib/app/armed'
 import { SCREENS, sectionRouteName } from '@/screens/registry'
@@ -44,15 +41,22 @@ const tabs = computed(() => sections.map(section => ({
   label: t(section.titleKey),
 })))
 
-/** Whether the vehicle is known to be armed (a state that is not known is not said to be armed: the panels say so). */
-const armed = computed(() => armedOf(handle.fields.telemetry.value) === true)
-/** What the banner says: that changes apply in flight while armed, nothing otherwise (its line is kept either way). */
-const armedText = computed(() => (armed.value ? t('tune.armed') : ''))
-
-/** Said when the vehicle arms or disarms, and nothing before the first change: empty until then (a change, not an insertion). */
+/**
+ * Whether the vehicle was last known to be armed: a moment in which its state is not known (a late heartbeat) changes nothing,
+ * so the arming is told once, not again after each such moment.
+ */
+const armed = ref(false)
+watch(() => armedOf(handle.fields.telemetry.value), now => {
+  if (now !== undefined) {
+    armed.value = now
+  }
+}, { immediate: true })
+/** Said when the vehicle disarms, and nothing before: empty until then (a change, not an insertion). */
 const announcement = ref('')
 watch(armed, now => {
-  announcement.value = t(now ? 'tune.armedAnnounce' : 'tune.disarmedAnnounce')
+  if (!now) {
+    announcement.value = t('tune.disarmedAnnounce')
+  }
 })
 
 // The live response runs while this screen is shown and a vehicle is connected: the backend asks the vehicle for the two
@@ -68,6 +72,20 @@ onBeforeUnmount(() => {
   shownNow.value = false
   handle.tuning.stop()
 })
+
+/** Tells, in a warning toast, that changes apply in flight; on the Filters tab, which settings can change while armed. */
+function tellArmed(): void {
+  const filters = route.name === sectionRouteName(SCREEN, 'filters')
+  useToasts().push({ id: 'tune-armed', severity: 'warning', text: t(filters ? 'tune.filters.armed' : 'tune.armedAnnounce') })
+}
+
+// The toast: when the vehicle arms while the screen is shown, or the screen is shown on an armed vehicle.
+watch(() => armed.value && shownNow.value, (armedAndShown, before) => {
+  if (armedAndShown && !before) {
+    tellArmed()
+  }
+})
+
 watch([shownNow, connected], ([shown, up]) => {
   if (shown && up) {
     handle.tuning.start()

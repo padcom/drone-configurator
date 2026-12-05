@@ -2586,7 +2586,6 @@
       "analyse": "Analisi",
       "filters": "Filtri"
     },
-    "armed": "Armato: le modifiche si applicano in volo",
     "armedAnnounce": "Il veicolo è armato: le modifiche si applicano in volo.",
     "disarmedAnnounce": "Il veicolo è disarmato.",
     "link": "Collega rollio e beccheggio: un cursore regola entrambi",

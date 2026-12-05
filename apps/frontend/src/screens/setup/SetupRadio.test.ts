@@ -12,6 +12,7 @@ import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
 import { clearToasts, endToast, withCalibrationToasts } from '@/testing/calibrationToasts'
+import { refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import SetupRadio from './SetupRadio.vue'
 
@@ -258,13 +259,17 @@ it('ends the calibration, and chooses nothing, when the link is lost', async () 
   expect(writes(wrapper)).toEqual([])
 })
 
-it('does not start while the vehicle is armed, and says why', async () => {
+it('does not start while the vehicle is armed: pressing Start says why in an error toast, and nothing runs', async () => {
   const { wrapper, handle } = await page()
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('#calibration-blocked .said').text()).toContain('armed')
-  expect(wrapper.get('#setup-radio-start').attributes('disabled')).toBeDefined()
+  expect(wrapper.get('#setup-radio-start').attributes('disabled')).toBeUndefined()
+  await press(wrapper, 'setup-radio-start')
+
+  expect(refusals()).toEqual(['The vehicle is armed. Disarm it to calibrate.'])
+  expect(handle.calibration.running.value).toBe(false)
+  expect(wrapper.find('#calibration-blocked').exists()).toBe(false)
 })
 
 it('does not let a switch function be chosen while a calibration runs', async () => {

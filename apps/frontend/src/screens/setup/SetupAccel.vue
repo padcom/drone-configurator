@@ -20,10 +20,10 @@
         </li>
       </ol>
       <div class="setup-actions">
-        <Button id="setup-accel-start" variant="primary" :disabled="!canStart" @click="calibration.start('accel')">
+        <Button id="setup-accel-start" variant="primary" :disabled="!canStart" @click="start('accel')">
           {{ t('setup.accel.start') }}
         </Button>
-        <Button id="setup-accel-level" :disabled="!canStart" @click="calibration.start('level')">
+        <Button id="setup-accel-level" :disabled="!canStart" @click="start('level')">
           {{ t('setup.accel.level') }}
         </Button>
         <Button id="setup-accel-placed" variant="flight" :disabled="!canConfirm" @click="calibration.confirm(asked)">
@@ -78,6 +78,7 @@ import CalibrationNotice from '@/components/setup/CalibrationNotice.vue'
 import CalibrationSays from '@/components/setup/CalibrationSays.vue'
 import Button from '@/components/ui/Button.vue'
 import Pane from '@/components/ui/Pane.vue'
+import { useCalibrationRefusal } from '@/composables/useCalibrationRefusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { showNumber } from '@/lib/params/paramValue'
 import { ACCEL_POSITIONS, accelPhase, positionKey, positionMark } from '@/lib/setup/calibration'
@@ -111,7 +112,20 @@ const placed = computed(() => accel.value?.placed ?? [])
 const confirming = computed(() => accel.value?.confirming === true)
 const phase = computed(() => accelPhase(mine.value ? state.value.state : 'idle', asked.value, confirming.value))
 const idle = computed(() => !calibration.running.value && !calibration.calling.value)
-const canStart = computed(() => calibration.blocked.value === null && idle.value)
+/** Whether a calibration may be asked for: none runs. (What the vehicle's state stops is said when one is asked for.) */
+const canStart = idle
+const refuse = useCalibrationRefusal()
+
+/**
+ * Starts a calibration of the accelerometer, unless the vehicle's state stops it (then a toast says why).
+ *
+ * @param kind the six positions, or the level
+ */
+function start(kind: 'accel' | 'level'): void {
+  if (!refuse()) {
+    void calibration.start(kind)
+  }
+}
 const canConfirm = computed(() => phase.value === 'place' && !calibration.calling.value)
 /** The offsets are trusted only when the vehicle said the accelerometer calibration succeeded. */
 const trusted = computed(() => state.value.kind === 'accel' && calibration.result.value?.outcome === 'success')

@@ -42,7 +42,12 @@ const props = withDefaults(defineProps<{
    * copy): an armed button goes back.
    */
   off?: 'waiting' | 'blocked' | null
-}>(), { waitMs: SECOND_PRESS_MS, off: null })
+  /**
+   * Asked on each press, before anything else: true refuses the press (the caller says why, in a toast), and an armed button
+   * goes back. For what the vehicle's state stops (armed, not known to be disarmed): the button stays on, and a press says why.
+   */
+  refuse?: () => boolean
+}>(), { waitMs: SECOND_PRESS_MS, off: null, refuse: () => false })
 
 const emit = defineEmits<{
   /** The first press: the button now says what it will do (a place can bring what it counts up to date). */
@@ -141,8 +146,8 @@ function blurred(): void {
   }
 }
 
-/** A press: the first arms it, a later second one does it. */
-function press(): void {
+/** A press that is not refused: the first arms the button, a second in its time confirms. */
+function pressed(): void {
   if (!armed.value) {
     armed.value = true
     armedSince = Date.now()
@@ -154,6 +159,15 @@ function press(): void {
   } else if (Date.now() - armedAt >= BETWEEN_MS) {
     reset()
     emit('confirm')
+  }
+}
+
+/** A press: the first arms it, a later second one does it. */
+function press(): void {
+  if (props.refuse()) {
+    reset()
+  } else {
+    pressed()
   }
 }
 
@@ -177,4 +191,7 @@ onBeforeUnmount(() => {
   clearTimeout(cap)
   clearTimeout(total)
 })
+
+/** The page can take the button back: when what it would do no longer holds (the vehicle armed between the two presses). */
+defineExpose({ reset })
 </script>

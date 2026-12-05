@@ -12,12 +12,15 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
+import { useToasts } from '@/composables/toasts'
+import { clearRefusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import Tune from '../Tune.vue'
 
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -498,24 +501,48 @@ it('marks old data: the stream ended (the link was lost), says why, and does not
 
 // The armed case: the one place where a write goes to a vehicle in flight.
 
-it('shows a banner while the vehicle is armed, announces arming and disarming once each, politely, and not before', async () => {
+/**
+ * The warning toasts that say the vehicle is armed.
+ *
+ * @returns their words
+ */
+function armedToasts(): string[] {
+  return useToasts().visible.value.filter(toast => toast.id === 'tune-armed').map(toast => `${toast.severity}: ${toast.text}`)
+}
+
+/**
+ * How many times the arming was told (the toast's count).
+ *
+ * @returns the count, or 0 without the toast
+ */
+function armedCount(): number {
+  return useToasts().visible.value.find(toast => toast.id === 'tune-armed')?.count ?? 0
+}
+
+it('says in a warning toast when the vehicle arms, keeps no room for it, and announces the disarming politely', async () => {
   const rig = await screen()
-  expect(rig.wrapper.get('#tune-armed').classes()).toContain('empty')
+  expect(rig.wrapper.find('#tune-armed').exists()).toBe(false)
+  expect(armedToasts()).toEqual([])
   expect(rig.wrapper.get('#tune-armed-status').text()).toBe('')
 
   rig.control.armed?.(true)
   feed(rig.handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
-  expect(rig.wrapper.get('#tune-armed .said').text()).toBe('Armed: changes apply in flight')
-  expect(rig.wrapper.get('#tune-armed').classes()).not.toContain('empty')
-  expect(rig.wrapper.get('#tune-armed-status').text()).toBe('The vehicle is armed: changes apply in flight.')
-  expect(rig.wrapper.get('#tune-armed-status').attributes('role')).toBe('status')
+  expect(armedToasts()).toEqual(['warning: The vehicle is armed: changes apply in flight.'])
+  // (The test mounts the screen inside its own router view, so it is there twice: each tells it, and the queue counts them.)
+  const told = armedCount()
+  // A moment in which the state is not known, then armed again: no second toast.
+  feed(rig.handle, { telemetry: { ...telemetryAt(1), armed: true, heartbeatAgeMs: 6000 } })
+  await flushPromises()
+  feed(rig.handle, { telemetry: { ...telemetryAt(1), armed: true } })
+  await flushPromises()
+  expect(armedCount()).toBe(told)
 
   rig.control.armed?.(false)
   feed(rig.handle, { telemetry: { ...telemetryAt(0), armed: false } })
   await flushPromises()
-  expect(rig.wrapper.get('#tune-armed').classes()).toContain('empty')
   expect(rig.wrapper.get('#tune-armed-status').text()).toBe('The vehicle is disarmed.')
+  expect(rig.wrapper.get('#tune-armed-status').attributes('role')).toBe('status')
 })
 
 it('writes while the vehicle is armed, after a HOLD that says the changes apply in flight and names each parameter', async () => {

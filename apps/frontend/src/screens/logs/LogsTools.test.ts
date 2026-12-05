@@ -8,12 +8,14 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { mockBackend } from '@/mock/mock-backend'
 import { VEHICLE, telemetryAt } from '@/mock/fixtures'
 import { createConfigurator } from '@/composables/useConfigurator'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import LogsTools from './LogsTools.vue'
 
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -127,7 +129,7 @@ it('takes the names of the bits from the metadata, and keeps a bit that is on an
 
 it('changes nothing on the vehicle when ticking: it says what would change, and queues it only on the button', async () => {
   const { wrapper, handle } = await page()
-  expect(wrapper.get('#setup-armed').classes()).toContain('empty')
+  expect(wrapper.find('#setup-armed').exists()).toBe(false)
 
   // Bit 17 on, bit 0 off: LOG_BITMASK 5 → 131076.
   await box(wrapper, 0, 2).setValue(true)
@@ -161,22 +163,29 @@ it('puts the ticks back, and queues nothing for ticks that end where the vehicle
   expect(handle.staged.pending()).toEqual([])
 })
 
-it('refuses everything while the vehicle is armed: a banner, boxes that are off, nothing queued', async () => {
+it('queues nothing while armed: ticking stays (it changes nothing), and adding says why in an error toast', async () => {
   const { wrapper, handle } = await page({ tick: ARMED })
 
-  expect(wrapper.get('#setup-armed .said').text()).toContain('armed')
-  expect(wrapper.findAll('fieldset input').every(input => (input.element as HTMLInputElement).disabled)).toBe(true)
+  expect(wrapper.find('#setup-armed').exists()).toBe(false)
+  await box(wrapper, 0, 2).setValue(true)
+  expect(wrapper.get('#setup-queue').text()).toBe('Add 1 change to the queue')
   await wrapper.get('#setup-queue').trigger('click')
+  await flushPromises()
 
   expect(handle.staged.pending()).toEqual([])
-  expect(wrapper.get('#setup-queue').attributes('aria-disabled')).toBe('true')
+  expect(refusals()).toEqual([
+    'The vehicle is armed, or its state is not known. Logging settings are changed only when it is disarmed.',
+  ])
 })
 
 it('counts a vehicle whose state is not known as armed', async () => {
-  const { wrapper } = await page({ tick: null })
+  const { wrapper, handle } = await page({ tick: null })
+  await box(wrapper, 0, 2).setValue(true)
+  await wrapper.get('#setup-queue').trigger('click')
+  await flushPromises()
 
-  expect(wrapper.get('#setup-armed').classes()).not.toContain('empty')
-  expect(wrapper.findAll('fieldset input').every(input => (input.element as HTMLInputElement).disabled)).toBe(true)
+  expect(handle.staged.pending()).toEqual([])
+  expect(refusals()[0]).toContain('its state is not known')
 })
 
 it('does not write a logging change that was queued before the vehicle armed, and says why', async () => {

@@ -6,12 +6,14 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createConfigurator } from '@/composables/useConfigurator'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import LogsVehicle from './LogsVehicle.vue'
 
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -128,26 +130,35 @@ it('shows a bar and the percent for the log being fetched, and offers to cancel'
   await vi.waitFor(() => expect(mounted?.get('#logs-outcome').text()).toMatch(/^Download stopped/u))
 })
 
-it('says why, and turns the buttons off, while the vehicle is armed', async () => {
+it('refuses a download or an erase while the vehicle is armed, and says why in an error toast', async () => {
   const { wrapper, handle } = await screen()
   handle.logs.selectNew()
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('#logs-blocked .said').text()).toContain('The vehicle is armed')
-  expect(wrapper.get('#logs-download').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('#logs-erase').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('#logs-blocked').exists()).toBe(false)
+  expect(wrapper.get('#logs-download').attributes('disabled')).toBeUndefined()
+  await wrapper.get('#logs-download').trigger('click')
+  await flushPromises()
+
+  expect(refusals()).toEqual(['The vehicle is armed. Logs are not downloaded or erased until it is disarmed.'])
+  expect(handle.logs.running.value).toBe(false)
 })
 
-it('counts a vehicle that is not known to be disarmed as armed, and says that is why', async () => {
-  const { wrapper, handle } = await screen()
+it('counts a vehicle that is not known to be disarmed as armed, and says that is why when one is tried', async () => {
+  const { wrapper, handle } = await screen(true, { logs: ALL_CHECKED })
   handle.logs.selectNew()
   feed(handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 9000 } })
   await flushPromises()
 
-  expect(wrapper.get('#logs-blocked .said').text()).toContain('not known whether the vehicle is disarmed')
-  expect(wrapper.get('#logs-download').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('#logs-erase').attributes('disabled')).toBeDefined()
+  await wrapper.get('#logs-download').trigger('click')
+  await wrapper.get('#logs-erase').trigger('click')
+  await flushPromises()
+
+  expect(refusals()).toEqual([expect.stringContaining('not known whether the vehicle is disarmed')])
+  expect(handle.logs.running.value).toBe(false)
+  // The erase was not armed by the refused press.
+  expect(wrapper.get('#logs-erase').text()).toBe('Erase all logs from the vehicle')
 })
 
 it('puts the erase last in the page, and its note says it takes every log and needs a checked copy of each', async () => {
@@ -187,11 +198,10 @@ it('keeps the erase armed through a moment in which the vehicle is not heard, an
   await erase.trigger('click')
   const now = Date.now()
   await vi.waitFor(() => expect(erase.attributes('disabled')).toBeUndefined())
-  // no heartbeat for a few seconds: the state is not known, the button is off, and keeps what it says
+  // no heartbeat for a few seconds: the state is not known, and the button keeps what it says (a press then would be refused)
   feed(handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 5000 } })
   await flushPromises()
 
-  expect(erase.attributes('disabled')).toBeDefined()
   expect(erase.text()).toContain('Confirm: erase all logs')
   feed(handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 100 } })
   await flushPromises()

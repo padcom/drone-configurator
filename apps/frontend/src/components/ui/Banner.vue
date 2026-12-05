@@ -1,12 +1,7 @@
 <template>
-  <div class="kit-banner" :class="[tone, { urgent, empty }]" :role="urgent ? 'alert' : 'status'">
+  <div class="kit-banner" :class="[tone, { urgent }]" :role="urgent ? 'alert' : 'status'">
     <Icon class="mark" :name="mark" />
-    <div v-if="room.length === 0" class="text"><slot /></div>
-    <!-- The words it may say, kept in its place unseen: it is as high as the longest of them, whichever it says now. -->
-    <div v-else class="text kept">
-      <span class="said"><slot /></span>
-      <span v-for="(words, index) in room" :key="index" class="room" aria-hidden="true">{{ words }}</span>
-    </div>
+    <div class="text"><slot /></div>
     <div v-if="$slots.actions" class="actions"><slot name="actions" /></div>
   </div>
 </template>
@@ -20,10 +15,9 @@
 // banner that comes up on an event, keep the banner in the page (empty, or `v-show`) and set the text after, as the
 // design's own pattern does; a banner that is there from the start (a notice the page opens with) needs nothing.
 //
-// `empty` keeps the banner's place with nothing drawn in it (#562): for a status that comes and goes above controls (the vehicle
-// armed, or not known to be disarmed), so that the controls below never move under the pointer when it does. `room` lists the
-// words such a banner may say: it is always as high as the longest of them (in a narrow column one may take two lines), so it
-// does not grow or shrink when it says another, or nothing.
+// A banner is not for what the vehicle's state stops now (armed, not known to be disarmed): that comes and goes, and a banner
+// that came and went would move the controls below it under the pointer (#562). Such an action is refused when it is tried,
+// with an error toast that says why (composables/refusal.ts).
 import { computed } from 'vue'
 import Icon from './Icon.vue'
 
@@ -32,11 +26,7 @@ const props = withDefaults(defineProps<{
   tone?: 'info' | 'warn' | 'error'
   /** Read out at once, and filled: something is wrong now. */
   urgent?: boolean
-  /** Nothing to say now: the banner keeps its line in the page, and shows nothing (no edge, no colour, no icon). */
-  empty?: boolean
-  /** Every text it may say: it keeps the room of the longest, said or not (none: it is as high as what it says now). */
-  room?: readonly string[]
-}>(), { tone: 'warn', urgent: false, empty: false, room: () => [] })
+}>(), { tone: 'warn', urgent: false })
 
 const mark = computed(() => props.tone === 'info' ? 'info' : 'warning')
 </script>

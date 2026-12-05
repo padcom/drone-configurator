@@ -12,7 +12,9 @@ import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
 import { clearToasts, endToast, withCalibrationToasts } from '@/testing/calibrationToasts'
+import { refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
+import { useToasts } from '@/composables/toasts'
 import SetupAccel from './SetupAccel.vue'
 import SetupCompass from './SetupCompass.vue'
 
@@ -131,7 +133,9 @@ it('is idle with only Start and Level enabled, and says nothing is running', asy
   expect(wrapper.get('#setup-accel-placed').attributes('disabled')).toBeDefined()
   expect(wrapper.get('#setup-accel-cancel').attributes('disabled')).toBeDefined()
   expect(wrapper.findAll('.setup-position')).toHaveLength(6)
-  expect(wrapper.get('#calibration-blocked .said').text()).toBe('')
+  // Nothing keeps room for a warning in the page: what the vehicle's state stops is said when it is tried (a toast).
+  expect(wrapper.find('#calibration-blocked').exists()).toBe(false)
+  expect(wrapper.find('.kit-banner').exists()).toBe(false)
 })
 
 it('walks through the six positions the vehicle asks for, and shows the values only once it says it worked', async () => {
@@ -182,23 +186,32 @@ it('cancels, and says it was cancelled', async () => {
   expect(wrapper.get('#setup-accel-start').attributes('disabled')).toBeUndefined()
 })
 
-it('refuses to start while the vehicle is armed, and says why', async () => {
+it('refuses to start while the vehicle is armed: the buttons stay, and pressing one says why in an error toast', async () => {
   const { wrapper, handle } = await page(SetupAccel)
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('#calibration-blocked .said').text()).toContain('armed')
-  expect(wrapper.get('#setup-accel-start').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('#setup-accel-level').attributes('disabled')).toBeDefined()
+  expect(wrapper.get('#setup-accel-start').attributes('disabled')).toBeUndefined()
+  expect(wrapper.get('#setup-accel-level').attributes('disabled')).toBeUndefined()
+  await press(wrapper, 'setup-accel-start')
+  await press(wrapper, 'setup-accel-level')
+
+  expect(refusals()).toEqual(['The vehicle is armed. Disarm it to calibrate.'])
+  const toast = useToasts().visible.value.find(one => one.id.startsWith('refused:'))
+  expect(toast?.severity).toBe('error')
+  expect(toast?.count).toBe(2)
+  expect(handle.calibration.running.value).toBe(false)
+  expect(wrapper.get('#setup-accel-status').text()).toBe('No calibration is running.')
 })
 
 it('refuses to start while the armed state is not known, and says why', async () => {
   const { wrapper, handle } = await page(SetupAccel)
   feed(handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 6000 } })
   await flushPromises()
+  await press(wrapper, 'setup-accel-start')
 
-  expect(wrapper.get('#calibration-blocked .said').text()).toContain('not known')
-  expect(wrapper.get('#setup-accel-start').attributes('disabled')).toBeDefined()
+  expect(refusals()[0]).toContain('not known')
+  expect(handle.calibration.running.value).toBe(false)
 })
 
 it('says what the backend refused: a second calibration, and an armed vehicle the page did not know of', async () => {

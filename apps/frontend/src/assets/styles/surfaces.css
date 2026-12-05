@@ -128,30 +128,6 @@
   outline-color: currentcolor;
 }
 
-/* An empty banner keeps its line (one line of words high) and shows nothing in it: what is below it stays where it is. */
-.kit-banner.empty,
-.kit-banner.urgent.empty {
-  background: transparent;
-  border-color: transparent;
-}
-
-.kit-banner.empty .mark {
-  visibility: hidden;
-}
-
-/* A banner that keeps the room of every text it may say: they are laid on one another, and only the one said is seen. */
-.kit-banner .text.kept {
-  display: grid;
-}
-
-.kit-banner .text.kept > * {
-  grid-area: 1 / 1;
-}
-
-.kit-banner .text.kept .room {
-  visibility: hidden;
-}
-
 /* ProgressBar: 6 px, the fill grows from the left. */
 .kit-progress {
   height: 6px;

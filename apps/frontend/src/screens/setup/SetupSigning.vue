@@ -18,12 +18,10 @@
           </template>
         </dl>
       </div>
-      <!-- Its line is always kept: the form below stays put while a call is busy or the vehicle's state is not heard (#562). -->
-      <Banner id="signing-blocked" tone="info" :empty="!blockedText" :room="reasons">{{ blockedText }}</Banner>
       <Banner v-if="failure" id="signing-error" tone="error">{{ t(failure) }}</Banner>
       <form id="signing-form" class="signing-form" @submit.prevent="turnOn">
         <h4 class="setup-label">{{ t(signed ? 'setup.signing.changeHeading' : 'setup.signing.newHeading') }}</h4>
-        <SegmentedControl v-model="source" :label="t('setup.signing.source')" :options="sources" :disabled="blocked !== null" />
+        <SegmentedControl v-model="source" :label="t('setup.signing.source')" :options="sources" :disabled="busy" />
         <template v-if="source === 'passphrase'">
           <label :for="`${uid}-phrase`">{{ t('setup.signing.passphrase') }}</label>
           <TextInput
@@ -32,7 +30,7 @@
             type="password"
             autocomplete="new-password"
             :invalid="phraseProblem === 'long'"
-            :disabled="blocked !== null"
+            :disabled="busy"
             :aria-describedby="`${uid}-phrase-hint`"
           />
           <p :id="`${uid}-phrase-hint`" class="muted">{{ t(`setup.signing.phraseHint.${phraseProblem ?? 'ok'}`) }}</p>
@@ -43,7 +41,7 @@
           <Button id="signing-on" variant="primary" type="submit" :disabled="!canTurnOn">
             {{ t(signed ? 'setup.signing.replace' : 'setup.signing.turnOn') }}
           </Button>
-          <Button v-if="status.state !== 'off'" id="signing-off" :disabled="blocked !== null" @click="turnOff">
+          <Button v-if="status.state !== 'off'" id="signing-off" :disabled="busy" @click="turnOff">
             {{ t('setup.signing.turnOff') }}
           </Button>
         </div>
@@ -57,8 +55,9 @@
 // key: the backend makes it and keeps it), and the actions. A key is made at random, or from a passphrase (as other ground
 // stations make them, so that they can be given the same one); before it is sent the user is told that losing it means
 // resetting the vehicle over USB, and confirms (SafetyConfirm, naming the vehicle). Signing is turned off the same way. Nothing
-// is changed while the vehicle is armed or its state is not known, and the backend refuses it too. The passphrase is cleared
-// once it has been sent.
+// is changed while the vehicle is armed or its state is not known, and the backend refuses it too: the buttons stay where they
+// are, and pressing one then is refused with an error toast that says why (refusal.ts). While a change is under way the form is
+// off. The passphrase is cleared once it has been sent.
 import { computed, shallowRef, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Banner from '@/components/ui/Banner.vue'
@@ -66,6 +65,7 @@ import Button from '@/components/ui/Button.vue'
 import Icon from '@/components/ui/Icon.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TextInput from '@/components/ui/TextInput.vue'
+import { refused } from '@/composables/refusal'
 import { useArmGrace } from '@/composables/useArmGrace'
 import { useConfigurator } from '@/composables/useConfigurator'
 import type { SigningOutcome } from '@/composables/useSigning'
@@ -83,11 +83,14 @@ const look = computed(() => signingLook(status.value.state))
 const signed = computed(() => status.value.state === 'signed')
 const setAt = computed(() => (status.value.setAt === undefined ? '' : format.dateTime(new Date(Number(status.value.setAt)))))
 const connected = computed(() => handle.fields.connection.value.state === 'connected')
-const blocked = computed(() => signingBlocked(connected.value, armed.value, signing.busy.value))
-/** Why nothing can be changed now, in words; nothing when it can (the banner's line is kept either way). */
-const blockedText = computed(() => (blocked.value === null ? '' : t(blocked.value)))
-/** Every reason it may give: the banner keeps the room of the longest. */
-const reasons = computed(() => (['offline', 'unknown', 'armed', 'busy'] as const).map(why => t(`setup.signing.blocked.${why}`)))
+/** Whether a change is under way: the form is off meanwhile. */
+const busy = computed(() => signing.busy.value)
+/** Why the vehicle's state stops a change now (no vehicle, armed, not known to be disarmed), in words; null when it does not. */
+const stateBlock = computed(() => {
+  const key = signingBlocked(connected.value, armed.value, false)
+
+  return key === null ? null : t(key)
+})
 const source = shallowRef<'random' | 'passphrase'>('random')
 const sources = computed(() => [
   { value: 'random', label: t('setup.signing.random') },
@@ -95,7 +98,7 @@ const sources = computed(() => [
 ])
 const phrase = shallowRef('')
 const phraseProblem = computed(() => passphraseProblem(phrase.value))
-const canTurnOn = computed(() => blocked.value === null && (source.value === 'random' || phraseProblem.value === null))
+const canTurnOn = computed(() => !busy.value && (source.value === 'random' || phraseProblem.value === null))
 /** The message of the last refusal, or null. */
 const failure = shallowRef<string | null>(null)
 /** The vehicle as the status bar names it. */
@@ -138,9 +141,18 @@ function onWhat(): string {
   return `${what} ${t('setup.signing.loss')}`
 }
 
+/**
+ * Whether a key may be set now: the form is complete, and the vehicle's state does not stop it (a toast says why when it does).
+ *
+ * @returns true when it may
+ */
+function mayTurnOn(): boolean {
+  return canTurnOn.value && !refused(stateBlock.value)
+}
+
 /** Sets a key on the vehicle, once the user has read what losing it means and confirmed. */
 async function turnOn(): Promise<void> {
-  if (!canTurnOn.value || !await confirm(onWhat(), t('setup.signing.confirmOn'))) {
+  if (!mayTurnOn() || !await confirm(onWhat(), t('setup.signing.confirmOn'))) {
     return
   }
   const passphrase = source.value === 'passphrase' ? phrase.value : undefined
@@ -150,7 +162,7 @@ async function turnOn(): Promise<void> {
 
 /** Turns the vehicle's signing off, once the user has confirmed. */
 async function turnOff(): Promise<void> {
-  if (await confirm(t('setup.signing.confirmOffWhat'), t('setup.signing.confirmOff'))) {
+  if (!refused(stateBlock.value) && await confirm(t('setup.signing.confirmOffWhat'), t('setup.signing.confirmOff'))) {
     show(await signing.disable())
   }
 }

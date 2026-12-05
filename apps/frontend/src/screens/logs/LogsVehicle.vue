@@ -17,9 +17,6 @@
       :level="4"
     />
     <template v-else>
-      <!-- Why nothing can be downloaded or erased now: its line is always kept, so that the toolbar below never moves when the
-           vehicle's state is not heard for a moment and the warning comes and goes (#562). -->
-      <Banner id="logs-blocked" tone="warn" :empty="!reason" :room="reasons">{{ reason }}</Banner>
       <Banner v-if="logs.error.value" id="logs-error" tone="error">{{ logs.error.value }}</Banner>
       <div class="logs-toolbar">
         <Button id="logs-refresh" :disabled="logs.loading.value || logs.running.value" @click="logs.refresh()">
@@ -78,8 +75,7 @@
           v-else
           id="logs-download"
           :disabled="!canDownload"
-          :aria-describedby="reason ? 'logs-blocked' : undefined"
-          @click="logs.download()"
+          @click="download"
         >
           {{ t('logs.vehicle.download', { count: chosen }) }}
         </Button>
@@ -91,10 +87,12 @@
     <div v-if="connection.state === 'connected' && !logs.unavailable.value" class="logs-erase">
       <SecondPress
         id="logs-erase"
+        ref="eraseButton"
         :label="t('logs.vehicle.erase.label')"
         :confirm-label="t('logs.vehicle.erase.confirm', { count: logs.logs.value.length })"
         :off="eraseOff"
-        :aria-describedby="reason ? `${uid}-erase-note logs-blocked` : `${uid}-erase-note`"
+        :refuse="refuseNow"
+        :aria-describedby="`${uid}-erase-note`"
         @arm="logs.refresh()"
         @confirm="logs.erase()"
       />
@@ -107,11 +105,12 @@
 // "On the vehicle", the vehicle's own logs: a table of them (number, date, size, state), a selection, a download of the ones
 // selected (a bar for the log being fetched, the others queued; a log that went on from what an earlier try fetched says
 // so), and the erase. Safety comes first: nothing is downloaded on its own, nothing is downloaded or erased while the vehicle
-// is armed or not known to be disarmed (the page says why, and the buttons are off), and erasing is a second press that says
+// is armed or not known to be disarmed (pressing Download or Erase then is refused with an error toast that says why, and nothing
+// keeps room for a warning in the page), and erasing is a second press that says
 // exactly what will happen: it takes EVERY log on the vehicle, so it is off until each has a copy here that was checked (the page
 // says how many have not). A vehicle listed over the log protocol has no checksum, so none is checked there. How much
 // the vehicle holds is the sum of the sizes listed: the vehicle does not say how much room it has, so no total is shown.
-import { computed, onMounted, useId, watch } from 'vue'
+import { computed, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
@@ -119,6 +118,7 @@ import Checkbox from '@/components/ui/Checkbox.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import SecondPress from '@/components/ui/SecondPress.vue'
+import { refused } from '@/composables/refusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useFormat } from '@/i18n/useFormat'
 import type { VehicleLog } from '@/generated/app'
@@ -163,28 +163,59 @@ const hasNew = computed(() => undownloadedIds(logs.logs.value).length > 0)
 const chosen = computed(() => logs.selected.value.length)
 const undated = computed(() => logs.logs.value.some(log => madeAt(log) === null))
 const missing = computed(() => notChecked(logs.logs.value))
+/** What the app is doing that stops a download or an erase (a download under way, the list being read), or null. */
+const busy = computed(() => {
+  if (logs.running.value) {
+    return 'busy'
+  }
+
+  return logs.loading.value ? 'reading' : null
+})
 /** An erase takes every log on the vehicle: it needs one, and a checked copy of each. */
 const canEraseNow = computed(() => {
   const listed = logs.logs.value.length
 
-  return logs.blocked.value === null && logs.canErase.value && listed > 0 && missing.value === 0
+  return busy.value === null && logs.canErase.value && listed > 0 && missing.value === 0
 })
 /**
- * Why the erase is off, in one value: `waiting` while the list is read again (the first press asks for it) or the vehicle's state
- * is not heard for a moment (the read keeps the backend busy, and the heartbeat can be late), which pass; `blocked` for any other
- * reason; null when it is on.
+ * Why the erase is off, in one value: `waiting` while the list is read again (the first press asks for it), which passes;
+ * `blocked` for any other reason of the app's (a download under way, no log, one without a checked copy); null when it is on. The
+ * vehicle's state does not turn it off: a press while it is armed, or not known to be disarmed, is refused (`refuseNow`).
  */
 const eraseOff = computed<'waiting' | 'blocked' | null>(() => {
   if (canEraseNow.value) {
     return null
   }
 
-  return logs.loading.value || logs.blocked.value === 'unknown' ? 'waiting' : 'blocked'
+  return logs.loading.value ? 'waiting' : 'blocked'
 })
-const canDownload = computed(() => logs.blocked.value === null && chosen.value > 0)
-const reason = computed(() => (logs.blocked.value === null ? '' : t(`logs.vehicle.blocked.${logs.blocked.value}`)))
-/** Every reason the page may give (with no vehicle the page shows none): the warning keeps the room of the longest. */
-const reasons = computed(() => (['armed', 'unknown', 'busy', 'reading'] as const).map(why => t(`logs.vehicle.blocked.${why}`)))
+const canDownload = computed(() => busy.value === null && chosen.value > 0)
+const eraseButton = useTemplateRef<InstanceType<typeof SecondPress>>('eraseButton')
+// The vehicle arming between the two presses of the erase takes the first back: what was confirmed no longer holds, and the
+// next press starts again (a moment in which its state is not known does not: that passes, and a press then is refused).
+watch(() => logs.blocked.value === 'armed', armed => {
+  if (armed) {
+    eraseButton.value?.reset()
+  }
+})
+
+/**
+ * Refuses a download or an erase that the vehicle's state stops now (armed, or not known to be disarmed): a toast says why.
+ *
+ * @returns true when it was refused
+ */
+function refuseNow(): boolean {
+  const why = logs.blocked.value
+
+  return refused(why === 'armed' || why === 'unknown' ? t(`logs.vehicle.blocked.${why}`) : null)
+}
+
+/** Downloads the logs chosen, unless the vehicle's state stops it (then a toast says why). */
+function download(): void {
+  if (!refuseNow()) {
+    void logs.download()
+  }
+}
 const eraseNote = computed(() => {
   if (!logs.canErase.value) {
     return t('logs.vehicle.erase.unavailable')

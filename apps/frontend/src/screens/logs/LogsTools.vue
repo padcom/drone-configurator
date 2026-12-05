@@ -2,7 +2,6 @@
 <template>
   <section class="logs-tools" :aria-labelledby="`${uid}-title`">
     <h3 :id="`${uid}-title`" class="visually-hidden">{{ t('logs.setup.title') }}</h3>
-    <p id="setup-status" class="visually-hidden" role="status">{{ statusText }}</p>
     <EmptyState
       v-if="!logging.available.value"
       id="setup-none"
@@ -11,10 +10,6 @@
       :level="4"
     />
     <template v-else>
-      <!-- Its line is always kept, so the controls below stay put when a heartbeat is late (#562); #setup-status says it. -->
-      <Banner id="setup-armed" tone="warn" :empty="!statusText" :room="[t('logs.setup.armed')]" role="presentation">
-        {{ statusText }}
-      </Banner>
       <Banner v-if="!logging.editable.value" id="setup-not-editable" tone="warn">{{ t('logs.setup.notEditable') }}</Banner>
       <Banner id="setup-fills" tone="warn">{{ t('logs.setup.fills') }}</Banner>
 
@@ -69,7 +64,6 @@
           id="setup-queue"
           variant="primary"
           :aria-disabled="canQueue ? undefined : 'true'"
-          :aria-describedby="logging.armed.value ? 'setup-armed' : undefined"
           @click="queue()"
         >
           {{ t('logs.setup.queue', { count: logging.changes.value.length }, logging.changes.value.length) }}
@@ -88,7 +82,8 @@
 // loaded and numbered when it is not), and the batch sampling that the Spectrum needs. Ticking changes nothing on the vehicle:
 // "Add to the changes" puts the new values in the list of parameter changes, written from there after one question and read back.
 // The page says that more logging fills the vehicle's storage faster, gives a size it labels as an estimate and says what it
-// rests on, and queues nothing while the vehicle is armed (or may be).
+// rests on, and queues nothing while the vehicle is armed (or may be): "Add to the changes" is then refused with an error
+// toast that says why (refusal.ts), and the page keeps no room for a warning.
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StagedChanges from '@/components/params/StagedChanges.vue'
@@ -96,6 +91,7 @@ import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
 import Checkbox from '@/components/ui/Checkbox.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import { refused } from '@/composables/refusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useLoggingSetup } from '@/composables/useLoggingSetup'
 import { useFormat } from '@/i18n/useFormat'
@@ -121,11 +117,10 @@ const logging = useLoggingSetup({
 
 const hasBatch = computed(() => parameters.params.value.some(param => param.id === BATCH_MASK))
 const canRevert = computed(() => logging.changes.value.length > 0)
-/** Nothing is ticked or queued while the vehicle is armed (or may be), or when a mask is not an int32. */
-const locked = computed(() => logging.armed.value || !logging.editable.value)
+/** Nothing is ticked or queued when a mask is not an int32. (Ticking while armed changes nothing: queueing is refused.) */
+const locked = computed(() => !logging.editable.value)
 const inexact = computed(() => [...logging.streams.value, ...logging.imus.value].some(row => !row.exact))
 const canQueue = computed(() => !locked.value && logging.changes.value.length > 0)
-const statusText = computed(() => (logging.armed.value ? t('logs.setup.armed') : ''))
 
 const measuredText = computed(() => {
   const { measured } = logging.estimate.value
@@ -161,9 +156,9 @@ function tick(id: string, bit: number, on: boolean): void {
   }
 }
 
-/** Adds the changes to the queue (not while armed). */
+/** Adds the changes to the queue; while the vehicle is armed (or may be) that is refused, with a toast that says why. */
 function queue(): void {
-  if (canQueue.value) {
+  if (canQueue.value && !refused(logging.armed.value ? t('logs.setup.armed') : null)) {
     logging.queue()
   }
 }

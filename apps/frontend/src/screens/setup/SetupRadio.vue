@@ -5,7 +5,7 @@
       <p class="muted">{{ t('setup.radio.summary') }}</p>
       <CalibrationNotice />
       <div class="setup-actions">
-        <Button id="setup-radio-start" variant="primary" :disabled="!canStart" @click="calibration.start('radio')">
+        <Button id="setup-radio-start" variant="primary" :disabled="!canStart" @click="start">
           {{ t('setup.radio.start') }}
         </Button>
         <Button id="setup-radio-finish" variant="flight" :disabled="!canFinish" @click="calibration.finish()">
@@ -73,6 +73,7 @@ import PanelAside from '@/components/setup/PanelAside.vue'
 import Button from '@/components/ui/Button.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
+import { useCalibrationRefusal } from '@/composables/useCalibrationRefusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useParamPanel } from '@/composables/useParamPanel'
 import type { CalibrationRadio, CalibrationResult } from '@/generated/app'
@@ -97,7 +98,16 @@ const panel = useParamPanel(RADIO_PARAMS, handle)
 const mine = computed(() => state.value.kind === 'radio')
 const running = computed(() => calibration.running.value && mine.value)
 const idle = computed(() => !calibration.running.value && !calibration.calling.value)
-const canStart = computed(() => calibration.blocked.value === null && idle.value)
+/** Whether a calibration may be asked for: none runs. (What the vehicle's state stops is said when one is asked for.) */
+const canStart = idle
+const refuse = useCalibrationRefusal()
+
+/** Starts the radio calibration, unless the vehicle's state stops it (then a toast says why). */
+function start(): void {
+  if (!refuse()) {
+    void calibration.start('radio')
+  }
+}
 const taken = computed(() => state.value.radio?.readings ?? 0)
 const live = computed(() => running.value && state.value.state === 'running' && !calibration.calling.value)
 const canFinish = computed(() => live.value && taken.value > 0)

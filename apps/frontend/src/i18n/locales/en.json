@@ -2586,7 +2586,6 @@
       "analyse": "Analyse",
       "filters": "Filters"
     },
-    "armed": "Armed: changes apply in flight",
     "armedAnnounce": "The vehicle is armed: changes apply in flight.",
     "disarmedAnnounce": "The vehicle is disarmed.",
     "link": "Link roll and pitch: one slider sets both",
