@@ -18,7 +18,7 @@
         <span class="values">{{ t('setup.refusedValue') }}</span>
       </li>
     </ul>
-    <Button :id="`${idPrefix}-write`" variant="primary" :disabled="!writable" @click="panel.write()">{{ label }}</Button>
+    <Button :id="`${idPrefix}-write`" variant="primary" :disabled="!writable" @click="write">{{ label }}</Button>
   </section>
 </template>
 
@@ -46,7 +46,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const uid = useId()
-const { writable, label } = usePanelWrite(() => props.panel, () => props.hold)
+const { writable, label, write } = usePanelWrite(() => props.panel, () => props.hold)
 const refusedIds = computed(() => props.refusedIds ?? [])
 
 /**

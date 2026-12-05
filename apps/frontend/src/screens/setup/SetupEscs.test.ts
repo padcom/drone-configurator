@@ -11,12 +11,14 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import SetupEscs from './SetupEscs.vue'
 
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -190,12 +192,16 @@ it('refuses to write while the vehicle is armed, or may be, and says why', async
   feed(rig.handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(rig.wrapper.get('#setup-escs-blocked').text()).toContain('The vehicle is armed')
-  expect(rig.wrapper.get('#setup-escs-write').attributes('disabled')).toBeDefined()
+  expect(rig.wrapper.find('#setup-escs-blocked').exists()).toBe(false)
   expect(rig.wrapper.get('[data-spin="MOT_SPIN_MAX"] input').attributes('disabled')).toBeDefined()
+  await rig.wrapper.get('#setup-escs-write').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual(['The vehicle is armed. Setup changes are not written until it is disarmed.'])
   // the armed state is not known (no telemetry): it counts as armed
   feed(rig.handle, { telemetry: null })
   await flushPromises()
-  expect(rig.wrapper.get('#setup-escs-write').attributes('disabled')).toBeDefined()
+  await rig.wrapper.get('#setup-escs-write').trigger('click')
+  await flushPromises()
+  expect(refusals()[1]).toContain('not known')
   expect(rig.asked).toHaveLength(0)
 })

@@ -151,7 +151,8 @@ const choosable = computed(() => rows.value.filter(row => row.value !== null))
 // What was chosen is what the table shows now: a change of the size, the battery or the cells, or a list that is read again,
 // puts the choices back to what the vehicle has (else a value chosen for another size would be written under a table with none).
 watch([size, cells, chemistry, () => handle.parameters.list.value], () => panel.revert())
-const usable = computed(() => choosable.value.length > 0 && panel.blocked.value === null && !panel.writing.value)
+/** Choosing sends nothing, so the vehicle's state does not stop it (Write says why it is refused); the list being read does. */
+const usable = computed(() => choosable.value.length > 0 && panel.blocked.value !== 'loading' && !panel.writing.value)
 
 /** Chooses the suggested values in the panel (nothing is sent: the list on the side is what is written). */
 function use(): void {

@@ -11,6 +11,7 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import { CENTI_DEGREE_IDS, INITIAL_TUNE_IDS } from '@/lib/setup/initialTune'
 import SetupInitial from './SetupInitial.vue'
@@ -18,6 +19,7 @@ import SetupInitial from './SetupInitial.vue'
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -226,9 +228,12 @@ it('is refused while the vehicle is armed: the page says why and writes nothing'
   await flushPromises()
   await choose(rig, '10', '4')
 
-  expect(rig.wrapper.get('#setup-initial-use').attributes('disabled')).toBeDefined()
-  expect(rig.wrapper.get('#setup-initial-write').attributes('disabled')).toBeDefined()
-  expect(rig.wrapper.get('#setup-initial-blocked').text()).toContain('armed')
+  // Choosing sends nothing, so it stays; Write says why it is refused.
+  await rig.wrapper.get('#setup-initial-use').trigger('click')
+  await rig.wrapper.get('#setup-initial-write').trigger('click')
+  await flushPromises()
+  expect(rig.wrapper.find('#setup-initial-blocked').exists()).toBe(false)
+  expect(refusals()).toEqual(['The vehicle is armed. Setup changes are not written until it is disarmed.'])
   expect(rig.control.writesSent?.()).toEqual([])
 })
 

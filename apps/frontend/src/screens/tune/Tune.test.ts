@@ -13,7 +13,7 @@ import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
 import { useToasts } from '@/composables/toasts'
-import { clearRefusals } from '@/testing/refusals'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import Tune from '../Tune.vue'
 
@@ -161,14 +161,14 @@ it('has the fixed parts: "Put back initial values" under the main column, what i
   }
 })
 
-it('says in the top of the aside why nothing can be written, and has no top at all otherwise', async () => {
+it('has no top in the aside for the vehicle\'s state: it is said when Write is pressed', async () => {
   const rig = await screen()
 
   expect(rig.wrapper.find('.tune-aside .pane-top').exists()).toBe(false)
   feed(rig.handle, { telemetry: { ...telemetryAt(0), armed: true, heartbeatAgeMs: 5000 } })
   await flushPromises()
 
-  expect(rig.wrapper.get('.tune-aside .pane-top #tune-rate-blocked').text()).toContain('not known')
+  expect(rig.wrapper.find('.tune-aside .pane-top').exists()).toBe(false)
   feed(rig.handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 0 } })
   await flushPromises()
 
@@ -589,10 +589,10 @@ it('does not write when the vehicle\'s state is not known (no recent heartbeat),
   feed(rig.handle, { telemetry: { ...telemetryAt(0), armed: true, heartbeatAgeMs: 5000 } })
   await flushPromises()
 
-  expect(rig.wrapper.get('#tune-rate-blocked').text()).toContain('not known')
-  expect(rig.wrapper.get('#tune-rate-write').attributes('disabled')).toBeDefined()
+  expect(rig.wrapper.find('#tune-rate-blocked').exists()).toBe(false)
   expect(rig.wrapper.get('[data-tune="ATC_RAT_YAW_P"] input[type="range"]').attributes('disabled')).toBeDefined()
   await write(rig)
+  expect(refusals()).toEqual([expect.stringContaining('not known')])
   expect(rig.asked).toHaveLength(0)
   expect(rig.control.writesSent?.()).toEqual([])
 })
@@ -603,9 +603,9 @@ it('does not write while the link is lost or reconnecting, and says why', async 
   rig.control.connection?.({ state: 'reconnecting', attempt: 1, nextRetryMs: 1000 })
   await flushPromises()
 
-  expect(rig.wrapper.find('#tune-rate-blocked').exists()).toBe(true)
-  expect(rig.wrapper.get('#tune-rate-write').attributes('disabled')).toBeDefined()
+  expect(rig.wrapper.find('#tune-rate-blocked').exists()).toBe(false)
   await write(rig)
+  expect(refusals()).toEqual(['No vehicle is connected.'])
   expect(rig.asked).toHaveLength(0)
   expect(rig.control.writesSent?.()).toEqual([])
 })

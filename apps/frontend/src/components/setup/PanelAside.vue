@@ -27,14 +27,15 @@
       >
         {{ t('setup.revert') }}
       </Button>
-      <Button :id="`${idPrefix}-write`" :disabled="!writable" @click="panel.write()">{{ label }}</Button>
+      <Button :id="`${idPrefix}-write`" :disabled="!writable" @click="write">{{ label }}</Button>
     </template>
   </Pane>
 </template>
 
 <script setup lang="ts">
 // The side of a Setup page that writes parameters, a pane (components/ui/Pane.vue): at the TOP why nothing can be written now
-// (offline, still loading, armed or not known to be disarmed); in the body what the page adds and how the last write went in
+// when it is the app's own (the parameters still being read; what the vehicle's state stops is said when Write is pressed, in a
+// toast: usePanelWrite); in the body what the page adds and how the last write went in
 // words ("Written and read back", or what the vehicle said); at the fixed BOTTOM exactly which parameters it writes ("What this
 // writes", with any that this vehicle does not have) and the two buttons. The write is the staged changes' own: one question
 // that names every parameter, each read back.
@@ -70,7 +71,7 @@ function present(id: string): boolean {
 }
 
 const { t } = useI18n()
-const { reason, writable, label, status, outcome } = usePanelWrite(() => props.panel, () => props.hold)
+const { reason, writable, label, status, outcome, write } = usePanelWrite(() => props.panel, () => props.hold)
 const shown = computed(() => {
   if (props.onlyChanged) {
     return props.panel.dirty.value

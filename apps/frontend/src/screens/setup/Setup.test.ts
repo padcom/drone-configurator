@@ -11,6 +11,7 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { PARAMS, SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import Setup from '../Setup.vue'
 import SetupFailsafes from './SetupFailsafes.vue'
@@ -21,6 +22,7 @@ import SetupModes from './SetupModes.vue'
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -382,16 +384,18 @@ it('warns when no slot can bring the vehicle home or down, and writes nothing un
   expect(asked).toHaveLength(0)
 })
 
-it('does not write while the vehicle is armed: it says why, turns the button off, and sends nothing', async () => {
+it('does not write while the vehicle is armed: Write says why in an error toast, and nothing is sent', async () => {
   const { wrapper, handle, control, asked } = await page(SetupModes)
   slotFields(wrapper)[0]?.vm.$emit('update:modelValue', 5)
   control.armed?.(true)
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('#setup-modes-blocked').text()).toContain('The vehicle is armed')
-  expect(wrapper.get('#setup-modes-write').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('#setup-modes-blocked').exists()).toBe(false)
+  expect(wrapper.get('#setup-modes-write').attributes('disabled')).toBeUndefined()
   await wrapper.get('#setup-modes-write').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual(['The vehicle is armed. Setup changes are not written until it is disarmed.'])
   expect(asked).toHaveLength(0)
   expect(handle.parameters.params.value.find(param => param.id === 'FLTMODE1')?.value).toBe(0)
 })
@@ -402,8 +406,10 @@ it('does not write while it is not known that the vehicle is disarmed (no recent
   feed(handle, { telemetry: { ...telemetryAt(0), armed: false, heartbeatAgeMs: 9000 } })
   await flushPromises()
 
-  expect(wrapper.get('#setup-modes-blocked').text()).toContain('not known whether the vehicle is disarmed')
-  expect(wrapper.get('#setup-modes-write').attributes('disabled')).toBeDefined()
+  await wrapper.get('#setup-modes-write').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual([expect.stringContaining('not known whether the vehicle is disarmed')])
+  expect(handle.parameters.params.value.find(param => param.id === 'FLTMODE1')?.value).toBe(0)
 })
 
 it('puts back what the vehicle has when asked, and the button says there is nothing to write', async () => {

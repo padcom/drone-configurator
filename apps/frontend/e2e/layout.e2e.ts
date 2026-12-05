@@ -500,15 +500,15 @@ it('notes where the controls are while the vehicle is known to be disarmed', asy
 }, 120_000)
 
 // (last in the file: the vehicle is silenced, and stays so)
-it('keeps Write and "Put back initial values" in a 1100x480 window with a reason and many changes in the aside', async () => {
+it('keeps Write and "Put back initial values" in a 1100x480 window with many changes in the aside', async () => {
   await resize({ width: 1100, height: 480 })
   await window().evaluate(`location.hash = '#/tune/more'`)
   await window().waitFor(`document.querySelectorAll('[data-tune] input[type="range"]').length >= 5`, 30_000)
   const staged = await stageTen()
   await window().waitFor(`document.querySelectorAll('.tune-write-row').length >= ${staged - 2}`, 10_000)
-  // a vehicle that says nothing: its state is not known, and the aside says why at its top
+  // a vehicle that says nothing: its state is not known (Write would say so in a toast; the aside keeps no room for it)
   vehicle?.mute()
-  await window().waitFor(`document.querySelector('#tune-more-blocked') !== null`, 60_000)
+  await window().waitFor(NOT_KNOWN, 60_000)
   await window().evaluate<void>(`new Promise(resolve => setTimeout(resolve, 400))`)
   const seen = await window().evaluate<Record<string, number>>(`(() => {
     const box = id => document.getElementById(id).getBoundingClientRect()
@@ -524,8 +524,8 @@ it('keeps Write and "Put back initial values" in a 1100x480 window with a reason
   expect(seen.backBottom).toBeLessThanOrEqual(seen.height! + 1)
 }, 120_000)
 
-// (after the test above: the vehicle is silent, the reason shows and the values are still queued)
-it('shows the reason and the changed values whole in a window of the usual height (1440x768): nothing is cut', async () => {
+// (after the test above: the vehicle is silent and the values are still queued)
+it('shows the changed values whole in a window of the usual height (1440x768): nothing is cut', async () => {
   await resize({ width: 1440, height: 768 })
   await window().evaluate<void>(`new Promise(resolve => setTimeout(resolve, 600))`)
   const seen = await window().evaluate<Record<string, number>>(`(() => {
@@ -533,7 +533,7 @@ it('shows the reason and the changed values whole in a window of the usual heigh
     const list = document.querySelector('.tune-write-list')
     const write = document.getElementById('tune-more-write').getBoundingClientRect()
     return {
-      topCut: top ? top.scrollHeight - top.clientHeight : 99,
+      topCut: top ? top.scrollHeight - top.clientHeight : 0,
       listShown: list.clientHeight,
       listNatural: Math.min(list.scrollHeight, 150),
       writeBottom: write.bottom,
@@ -541,7 +541,7 @@ it('shows the reason and the changed values whole in a window of the usual heigh
     }
   })()`)
 
-  // (the reason has the room it needs, the list is its natural height up to the box it scrolls in, and Write is in the window)
+  // (a top, if any, has its room, the list is its natural height up to the box it scrolls in, and Write is in the window)
   expect(seen.topCut).toBeLessThanOrEqual(1)
   expect(seen.listShown).toBeGreaterThanOrEqual(seen.listNatural!)
   expect(seen.writeBottom).toBeLessThanOrEqual(seen.height! + 1)

@@ -12,6 +12,7 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { PARAMS, SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import SetupBattery from './SetupBattery.vue'
 import SetupDevices from './SetupDevices.vue'
@@ -21,6 +22,7 @@ import SetupSerial from './SetupSerial.vue'
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -208,8 +210,10 @@ it('does not write the battery while the vehicle is armed, and says why', async 
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true, battery: BATTERY } })
   await flushPromises()
 
-  expect(wrapper.get('#setup-battery-blocked').text()).toContain('The vehicle is armed')
-  expect(wrapper.get('#setup-battery-write').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('#setup-battery-blocked').exists()).toBe(false)
+  await wrapper.get('#setup-battery-write').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual(['The vehicle is armed. Setup changes are not written until it is disarmed.'])
   expect(asked).toHaveLength(0)
 })
 
@@ -458,8 +462,10 @@ it('does not change the frame while the vehicle is armed or not known to be disa
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('#setup-frame-blocked').text()).toContain('The vehicle is armed')
-  expect(wrapper.get('#setup-frame-write').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('#setup-frame-blocked').exists()).toBe(false)
+  await wrapper.get('#setup-frame-write').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual(['The vehicle is armed. Setup changes are not written until it is disarmed.'])
   expect(asked).toHaveLength(0)
 })
 

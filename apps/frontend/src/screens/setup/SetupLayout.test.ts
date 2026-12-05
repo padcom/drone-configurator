@@ -70,13 +70,13 @@ it('has the side panel of a page that writes as a pane: what it writes and Write
   expect(side.find('.pane-top').exists()).toBe(false)
 })
 
-it('says at the top of the side panel why nothing can be written, and has no top otherwise', async () => {
+it('has no top in the side panel for the vehicle\'s state: an armed vehicle is said when Write is pressed', async () => {
   const wrapper = await shown(SetupModes)
   const handle = useConfigurator()
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
 
-  expect(wrapper.get('.setup-page-body > aside .pane-top #setup-modes-blocked').text().length).toBeGreaterThan(0)
+  expect(wrapper.find('.setup-page-body > aside .pane-top').exists()).toBe(false)
   feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
   await flushPromises()
 

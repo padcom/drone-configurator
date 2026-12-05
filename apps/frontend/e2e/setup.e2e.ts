@@ -60,7 +60,8 @@ async function openPage(page: string, left = 4): Promise<void> {
 async function chooseMode(slot: number, name: string): Promise<void> {
   const field = `.setup-slot:nth-child(${slot}) input`
   const enabled = `document.querySelector('${field}')?.disabled === false`
-  const usable = `document.querySelector('#setup-modes-blocked') === null && ${enabled}`
+  // (the vehicle known to be disarmed, as the top bar says: a write is not refused then)
+  const usable = `document.querySelector('#state-arm') !== null && ${enabled}`
   await window().waitFor(usable, 60_000)
   await window().click(field)
   await window().waitFor(`document.querySelector('${field}').getAttribute('aria-expanded') === 'true'`, 10_000)

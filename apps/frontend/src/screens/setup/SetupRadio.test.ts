@@ -184,8 +184,8 @@ it('chooses nothing from a calibration that is cancelled, and says it was cancel
   expect(wrapper.get('#setup-radio-start').attributes('disabled')).toBeUndefined()
 })
 
-it('does not let what was chosen be written while the vehicle is armed, or may be (the guarded queue says why)', async () => {
-  const { wrapper, handle } = await page()
+it('does not write what was chosen while the vehicle is armed, or may be: Write says why in an error toast', async () => {
+  const { wrapper, handle, control } = await page()
   await press(wrapper, 'setup-radio-start')
   await readyToFinish(wrapper)
   await press(wrapper, 'setup-radio-finish')
@@ -194,12 +194,14 @@ it('does not let what was chosen be written while the vehicle is armed, or may b
 
   feed(handle, { telemetry: { ...telemetryAt(0), armed: true } })
   await flushPromises()
-  expect(wrapper.get('#setup-radio-write').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('#setup-radio-blocked').text()).toContain('armed')
+  await press(wrapper, 'setup-radio-write')
+  expect(refusals()).toEqual(['The vehicle is armed. Setup changes are not written until it is disarmed.'])
   // the armed state is not known (no telemetry): it counts as armed
   feed(handle, { telemetry: null })
   await flushPromises()
-  expect(wrapper.get('#setup-radio-write').attributes('disabled')).toBeDefined()
+  await press(wrapper, 'setup-radio-write')
+  expect(refusals()[1]).toContain('not known')
+  expect(control.writesSent?.()).toEqual([])
 })
 
 it('chooses no trim for a stick that was at an end when Done was pressed, and says so', async () => {
