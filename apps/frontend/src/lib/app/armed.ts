@@ -1,7 +1,8 @@
 import type { Telemetry } from '@/generated/app'
+import { STALE_MS } from '@/lib/fly/telemetryCards'
 
-/** Telemetry older than this (ms) does not say whether the vehicle is armed: it is not known. */
-export const HEARTBEAT_FRESH_MS = 3000
+/** Telemetry older than this (ms) does not say whether the vehicle is armed: it is not known (as any value: `STALE_MS`). */
+export const HEARTBEAT_FRESH_MS = STALE_MS
 
 /**
  * Whether the vehicle is armed, as far as the latest telemetry says.

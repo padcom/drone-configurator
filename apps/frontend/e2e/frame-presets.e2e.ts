@@ -10,6 +10,9 @@ import { chooseConnection, clickConnect, confirmWrite, showScreen } from './clic
 import { PresetsStandIn } from './frame-presets-stand-in'
 import { type E2eApp, launchApp } from './launch'
 import { openPalette } from './palette-keys'
+
+/** The text of the presets panel, as an expression of the page. */
+const PRESETS_TEXT = `document.querySelector('#presets')?.textContent ?? ''`
 import { TcpVehicle } from './tcp-vehicle'
 
 /** How long a connection, a download or a write may take. */
@@ -105,10 +108,8 @@ it('selects a preset with the keys, shows its contents, and applies it through t
     '/raw/master/Tools/Frame_params/QuadPlanes/E2E-Plane.parm',
     '/raw/master/Tools/Frame_params/E2E-Quad-Long-Range.param',
   ])
-  // Once the vehicle is known to be disarmed (its heartbeat says so: the top bar offers to arm it), the preset may go to the
-  // review; before that a press is refused with a toast.
-  await app.waitFor(`document.querySelector('#state-arm') !== null`, WAIT_MS)
-  await app.waitForText('#presets', 'Every change is shown for review; nothing is written until you confirm.', WAIT_MS)
+  // Once the vehicle is known to be disarmed (the top bar offers to arm it), the preset may go to the review (a refusal before).
+  await app.waitFor(`document.querySelector('#state-arm') !== null && /Every change is shown/u.test(${PRESETS_TEXT})`, WAIT_MS)
 
   // "Review and apply", from the keyboard.
   await app.evaluate(`document.querySelector('#preset-review').focus()`)

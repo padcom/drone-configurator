@@ -1,6 +1,7 @@
 // What the HUD shows, from a Telemetry alone (no canvas, no DOM): numbers in SI units, each absent when the vehicle
 // has not reported it, and whether the picture is of the last that was heard.
 import type { Telemetry } from '@/generated/app'
+import { batteryOf } from '../telemetryCards'
 import { isStale } from '@/lib/fly/telemetryCards'
 
 /** A value of the HUD and whether it is older than `STALE_MS`. */
@@ -100,7 +101,7 @@ function wrapDegrees(degrees: number | undefined): number | undefined {
 function sources(t: Telemetry) {
   return {
     attitude: t.attitude ?? { roll: t.roll, pitch: t.pitch, ageMs: undefined },
-    battery: t.battery ?? { remaining: t.batteryRemaining, ageMs: undefined },
+    battery: batteryOf(t),
     course: t.speed ?? t.position,
   }
 }

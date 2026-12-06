@@ -4,7 +4,6 @@
 // names are ArduPilot's own (libraries/AP_GPS/AP_GPS_Params.cpp `TYPE`, `CAN_NODEID`, `POS_X`; libraries/AP_GPS/AP_GPS.cpp
 // `_AUTO_SWITCH`, `_PRIMARY`, `_AUTO_CONFIG`; the other devices' type parameters in their libraries), and a value not in a list
 // is shown as its number. Nothing here talks to the vehicle: the page writes through the parameter panel.
-import type { GpsGroup } from '@/generated/app'
 import type { Named } from './frame'
 
 /** The devices of the page, in its order. */
@@ -232,30 +231,4 @@ export function gpsWhere(
   }
 
   return NOT_SERIAL_TYPES.includes(type) ? { kind: 'link' } : { kind: 'serial', port: serialPortOf(unit, protocols) }
-}
-
-/** How long (ms) after the vehicle last reported a GPS its values are no longer shown: they would look current. */
-export const GPS_OLD_MS = 3000
-
-/**
- * A GPS report, unless it is old.
- *
- * @param group the report, or undefined
- * @returns it, or undefined when there is none or it is older than GPS_OLD_MS
- */
-export function freshGps(group: GpsGroup | undefined): GpsGroup | undefined {
-  return group !== undefined && group.ageMs <= GPS_OLD_MS ? group : undefined
-}
-
-/** The names of GPS_FIX_TYPE's values, in order (the messages are `telemetry.fix.<name>`). */
-const FIX_NAMES = ['nogps', 'nofix', 'fix2d', 'fix3d', 'dgps', 'rtkfloat', 'rtkfixed', 'static', 'ppp']
-
-/**
- * The message of a fix type.
- *
- * @param fixType GPS_FIX_TYPE
- * @returns its key (`telemetry.fix.other` for a value with no name)
- */
-export function fixKey(fixType: number): string {
-  return `telemetry.fix.${FIX_NAMES[fixType] ?? 'other'}`
 }

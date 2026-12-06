@@ -85,10 +85,9 @@ import {
   GPS_TYPES,
   type GpsParams,
   type GpsWhere,
-  fixKey,
-  freshGps,
   gpsWhere,
 } from '@/lib/setup/devices'
+import { fixKey, freshOf } from '@/lib/fly/telemetryCards'
 import { optionsOf } from '@/lib/setup/frame'
 import { portParams, MAX_PORTS } from '@/lib/setup/serial'
 
@@ -161,7 +160,7 @@ function liveOf(unit: number): GpsGroup | undefined {
     return undefined
   }
 
-  return freshGps(unit === 0 ? now.gps : now.gps2)
+  return freshOf(unit === 0 ? now.gps : now.gps2)
 }
 
 /**

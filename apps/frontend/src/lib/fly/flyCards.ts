@@ -3,7 +3,7 @@
 // age); a group the vehicle has not sent is "never reported", never a made-up zero.
 import type { LinkStats, Telemetry } from '@/generated/app'
 import { type LinkLevel, levelOf, linkValue, lossPercent } from './linkQuality'
-import { isStale } from './telemetryCards'
+import { batteryOf, fixKey, isStale } from './telemetryCards'
 import type { Translate } from './telemetryCards'
 import type { Format } from '@/i18n/useFormat'
 
@@ -59,9 +59,6 @@ export interface LinkState {
   stats?: LinkStats | null
 }
 
-/** The names of MAVLink's GPS_FIX_TYPE values, in order. */
-const FIX_NAMES = ['nogps', 'nofix', 'fix2d', 'fix3d', 'dgps', 'rtkfloat', 'rtkfixed', 'static', 'ppp']
-
 /** Below this the estimator's variances are healthy (ArduPilot warns at 0.5 and fails at 0.8). */
 const EKF_WARN = 0.5
 
@@ -77,7 +74,7 @@ const EKF_FAIL = 0.8
  * @returns the voltage with its unit, or an empty string when the vehicle has not reported it
  */
 function voltageText(now: Telemetry, t: Translate, f: Format): string {
-  const voltage = now.battery ? now.battery.voltage : now.batteryVoltage
+  const { voltage } = batteryOf(now)
 
   return voltage === undefined ? '' : t('telemetry.value.voltage', { voltage: f.number(voltage, 2) })
 }
@@ -90,7 +87,7 @@ function voltageText(now: Telemetry, t: Translate, f: Format): string {
  * @returns the percent, or an empty string when the vehicle has not reported it
  */
 function chargeText(now: Telemetry, f: Format): string {
-  const remaining = now.battery ? now.battery.remaining : now.batteryRemaining
+  const { remaining } = batteryOf(now)
 
   return remaining === undefined ? '' : `${f.number(remaining)}%`
 }
@@ -153,7 +150,7 @@ const gpsReader: Reader = (now, t, f) => {
   if (!gps) {
     return undefined
   }
-  const fix = [t(`telemetry.fix.${FIX_NAMES[gps.fixType] ?? 'other'}`), gps.satellites].filter(part => part !== undefined)
+  const fix = [t(fixKey(gps.fixType)), gps.satellites].filter(part => part !== undefined)
 
   return {
     value: fix.join(' · '),

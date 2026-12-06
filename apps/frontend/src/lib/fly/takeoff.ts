@@ -4,7 +4,7 @@
 // backend's own hard limit is 120 m. The vehicle is ready only when it reports a 3D fix and an EKF that has its position, and it
 // is on the ground. A thing the vehicle does not report is not ready: nothing is assumed good.
 import type { Telemetry } from '@/generated/app'
-import { isStale } from './telemetryCards'
+import { isFresh } from './telemetryCards'
 
 /** The lowest altitude (m above home). */
 export const TAKEOFF_MIN_M = 2
@@ -42,16 +42,6 @@ const FENCE_ALT_MAX_BIT = 1
  */
 function fenceLimitsAltitude(value: (id: string) => number | undefined): boolean {
   return value('FENCE_ENABLE') === 1 && ((value('FENCE_TYPE') ?? 0) & FENCE_ALT_MAX_BIT) === FENCE_ALT_MAX_BIT
-}
-
-/**
- * Whether a group of the telemetry is there and not old: a group that has gone quiet is not reported.
- *
- * @param group the group, when the vehicle sent one
- * @returns true when it is fresh
- */
-function fresh(group: { ageMs: number } | undefined): group is { ageMs: number } {
-  return group !== undefined && !isStale(group.ageMs)
 }
 
 /**
@@ -183,7 +173,7 @@ function ekfReady(flags: number | undefined): boolean {
 function hasFix(telemetry: Telemetry | null | undefined): boolean {
   const gps = telemetry?.gps
 
-  return fresh(gps) && gps.fixType >= 3
+  return isFresh(gps) && gps.fixType >= 3
 }
 
 /**
@@ -195,7 +185,7 @@ function hasFix(telemetry: Telemetry | null | undefined): boolean {
 function hasEkf(telemetry: Telemetry | null | undefined): boolean {
   const ekf = telemetry?.ekf
 
-  return fresh(ekf) && ekfReady(ekf.flags)
+  return isFresh(ekf) && ekfReady(ekf.flags)
 }
 
 /**
@@ -205,7 +195,7 @@ function hasEkf(telemetry: Telemetry | null | undefined): boolean {
  * @returns true when it does
  */
 function hasPosition(telemetry: Telemetry | null | undefined): boolean {
-  return fresh(telemetry?.position)
+  return isFresh(telemetry?.position)
 }
 
 /**

@@ -1,6 +1,10 @@
 // What the map draws of the vehicle, apart from the tiles: where it is (a marker with its heading, marked as old when the
 // vehicle has not been heard for a while, and not there at all without a position), where it has been (a trail of at most 5000
 // points, thinned), and where home is. Pure functions and one small class: no DOM, no timers.
+import { STALE_MS } from '@/lib/fly/telemetryCards'
+
+/** After this long (ms) without a position the vehicle is drawn as old (hatched, amber, with "last heard"): any value's limit. */
+export { STALE_MS }
 
 /** A place on the earth (degrees). */
 export interface LatLon {
@@ -22,9 +26,6 @@ export const TRAIL_STEP_M = 1
  * after a long time, or another vehicle with the same system id): the path starts again from there, not a line across the map.
  */
 export const TRAIL_JUMP_M = 1000
-
-/** After this long (ms) without a position the vehicle is drawn as old (hatched, amber, with "last heard"). */
-export const STALE_MS = 3000
 
 /** Metres in a degree of latitude (a sphere of the earth's mean radius: good to a fraction of a percent, enough for a step). */
 const METRES_PER_DEGREE = 111_195

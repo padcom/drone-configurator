@@ -2,7 +2,7 @@
 // is a dash, never a made-up value: the cells show only while the link is up and a heartbeat has come, and a heartbeat
 // that has gone quiet is said so in words.
 import type { Connection, Telemetry } from '@/generated/app'
-import { batteryText, isStale } from './telemetryCards'
+import { batteryOf, batteryText, fixKey, isStale } from './telemetryCards'
 import { isRebooting } from './reboot'
 import type { Translate } from './telemetryCards'
 import type { Format } from '@/i18n/useFormat'
@@ -31,9 +31,6 @@ export interface VehicleCell {
   tone: 'ok' | 'warn' | 'idle'
 }
 
-/** The names of MAVLink's GPS_FIX_TYPE values, in order (the messages are `telemetry.fix.<name>`). */
-const FIX_NAMES = ['nogps', 'nofix', 'fix2d', 'fix3d', 'dgps', 'rtkfloat', 'rtkfixed', 'static', 'ppp']
-
 /**
  * The battery cell: the charge when the vehicle says it, else the voltage.
  *
@@ -43,8 +40,7 @@ const FIX_NAMES = ['nogps', 'nofix', 'fix2d', 'fix3d', 'dgps', 'rtkfloat', 'rtkf
  * @returns for example "87%", or the voltage, or a dash
  */
 function batteryValue(now: Telemetry, translate: Translate, format: Format): string {
-  // The battery group when the vehicle sent it, else the flat fields (as the battery card does).
-  const remaining = now.battery ? now.battery.remaining : now.batteryRemaining
+  const { remaining } = batteryOf(now)
 
   return remaining === undefined ? batteryText(now, translate, format) : `${format.number(remaining)}%`
 }
@@ -61,7 +57,7 @@ function gpsValue(now: Telemetry, translate: Translate): string {
   if (!gps) {
     return translate('telemetry.missing')
   }
-  const fix = translate(`telemetry.fix.${FIX_NAMES[gps.fixType] ?? 'other'}`)
+  const fix = translate(fixKey(gps.fixType))
 
   return gps.satellites === undefined ? fix : `${fix} · ${gps.satellites}`
 }

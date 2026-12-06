@@ -67,11 +67,10 @@ import {
   type DeviceId,
   type DeviceState,
   deviceState,
-  fixKey,
-  freshGps,
   gpsParams,
   gpsWrites,
 } from '@/lib/setup/devices'
+import { fixKey, freshOf } from '@/lib/fly/telemetryCards'
 import { sectionRouteName } from '@/screens/registry'
 
 const { t } = useI18n()
@@ -102,7 +101,7 @@ const gpsOn = computed(() => names.value.units.some(unit => (panel.value(unit.ty
  * @returns the words
  */
 function gpsStatus(): string {
-  const gps = freshGps(handle.vehicle.telemetry.value?.gps)
+  const gps = freshOf(handle.vehicle.telemetry.value?.gps)
   if (gps === undefined) {
     return t('setup.devices.gps.noData')
   }

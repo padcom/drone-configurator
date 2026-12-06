@@ -6,7 +6,7 @@
 // before it
 // asks, in words. A thing the vehicle does not report is not ready: nothing is assumed good.
 import type { FailsafePolicy, GuidedLimits, Telemetry } from '@/generated/app'
-import { isStale } from './telemetryCards'
+import { isFresh } from './telemetryCards'
 
 /** How a Go here is confirmed: not at all, with a plain confirmation, or with a hold. */
 export type GuidedConfirmation = 'none' | 'plain' | 'hold'
@@ -151,16 +151,6 @@ export interface GuidedState {
 }
 
 /**
- * Whether a group of the telemetry is there and not old.
- *
- * @param group a group of the telemetry
- * @returns true when it is fresh
- */
-function fresh(group: { ageMs: number } | undefined): boolean {
-  return group !== undefined && !isStale(group.ageMs)
-}
-
-/**
  * Whether the telemetry has a group of the position or of home that is not old.
  *
  * @param telemetry what the vehicle reports
@@ -168,7 +158,7 @@ function fresh(group: { ageMs: number } | undefined): boolean {
  * @returns true when it has
  */
 function hasFresh(telemetry: Telemetry | null | undefined, group: 'position' | 'home'): boolean {
-  return fresh(telemetry?.[group])
+  return isFresh(telemetry?.[group])
 }
 
 /**

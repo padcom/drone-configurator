@@ -22,12 +22,63 @@ export function isStale(ageMs: number, thresholdMs = STALE_MS): boolean {
 }
 
 /**
+ * A group of the telemetry, unless it is old: what was reported more than `STALE_MS` ago is not shown as current.
+ *
+ * @param group the group, when the vehicle sent one
+ * @returns it, or undefined when there is none or it is old
+ */
+export function freshOf<G extends { ageMs: number }>(group: G | undefined): G | undefined {
+  return group !== undefined && !isStale(group.ageMs) ? group : undefined
+}
+
+/**
+ * Whether a group of the telemetry is there and not old.
+ *
+ * @param group the group, when the vehicle sent one
+ * @returns true when it is fresh
+ */
+export function isFresh<G extends { ageMs: number }>(group: G | undefined): group is G {
+  return freshOf(group) !== undefined
+}
+
+/** The battery's values: voltage and percent remaining (each absent when unknown), and how old they are when the group came. */
+export interface BatteryValues {
+  /**
+   *
+   */
+  voltage?: number
+  /**
+   *
+   */
+  remaining?: number
+  /**
+   *
+   */
+  ageMs?: number
+}
+
+/**
  * The battery values: the battery group when the vehicle sent it, else the flat fields.
  *
  * @param t the telemetry
  * @returns voltage and percent remaining, each absent when unknown
  */
-const batteryOf = (t: Telemetry) => t.battery ?? { voltage: t.batteryVoltage, remaining: t.batteryRemaining }
+export function batteryOf(t: Telemetry): BatteryValues {
+  return t.battery ?? { voltage: t.batteryVoltage, remaining: t.batteryRemaining }
+}
+
+/** The names of MAVLink's GPS_FIX_TYPE values, in order (the messages are `telemetry.fix.<name>`). */
+const FIX_NAMES = ['nogps', 'nofix', 'fix2d', 'fix3d', 'dgps', 'rtkfloat', 'rtkfixed', 'static', 'ppp']
+
+/**
+ * The message of a fix type.
+ *
+ * @param fixType GPS_FIX_TYPE
+ * @returns its key (`telemetry.fix.other` for a value with no name)
+ */
+export function fixKey(fixType: number): string {
+  return `telemetry.fix.${FIX_NAMES[fixType] ?? 'other'}`
+}
 
 /**
  * The battery's words.
