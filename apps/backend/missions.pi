@@ -18,7 +18,7 @@
 //    none, a place off the globe, `current` above 1) and an empty write is refused too (a count of 0 truncates with no guard: that is a clear).
 //  - `plan.setCurrent` is allowed in flight (the one thing of the plan that is): sent ONCE, `no-answer` is not known.
 import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
-import { MavAutopilot, MavLinkConnection, MavLinkError, MavMissionType, MavResult, MissionClient, MissionEntry, MissionError } from "padcom/pikoc-mavlink"
+import { MavLinkConnection, MavLinkError, MavMissionType, MavResult, MissionClient, MissionEntry, MissionError } from "padcom/pikoc-mavlink"
 import {
   ArmingResult,
   ArmingResultResult,
@@ -43,7 +43,8 @@ import {
 } from "./generated/app"
 import { nextMessageId, textsSince } from "./messages"
 import { firstMismatch, unchecked } from "./planverify"
-import { armedState, connectedLink, link, refuseBusy, requireDisarmed } from "./session"
+import { armedState, connectedLink, link, refuseBusy, requireArduPilot, requireDisarmed } from "./session"
+import { ProgressThrottle } from "./util"
 
 /// The times of the operations (ms); a test may shorten them.
 class Waits {
@@ -69,8 +70,7 @@ const MAX_TEXTS: int = 20
 class Running {
   public communicator: Communicator? = null
   public abort: AbortController? = null
-  public followed: AbortSignal? = null
-  public progressAt: int = 0
+  public readonly progress: ProgressThrottle = new ProgressThrottle()
   /// Whether an item of the upload that runs has gone over (the vehicle asked for one and was answered): from then on the vehicle's plan is
   /// being rewritten, and a failure leaves a mixture.
   public sent: bool = false
@@ -81,6 +81,8 @@ const running = new Running()
 /// Registers the service's methods on `c`.
 export function register(c: Communicator): void {
   running.communicator = c
+  // The session ending stops the plan operation that runs.
+  link.whenAborted("missions", () => stopRunning())
   c.handle("plan.read", read)
   c.handle("plan.write", write)
   c.handle("plan.clear", clear)
@@ -110,9 +112,7 @@ function nameOf(kind: PlanKind): string {
 /// The connection, for an ArduPilot (the rules and the read-back here are ArduPilot's).
 function checkVehicle(): MavLinkConnection throws CommunicatorError {
   const conn = connectedLink()
-  if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
-    throw new CommunicatorError("UNSUPPORTED_VEHICLE", "the plan is read and written on an ArduPilot only")
-  }
+  requireArduPilot("the plan is read and written")
   return conn
 }
 
@@ -136,14 +136,8 @@ function begin(): AbortController {
   link.planning = true
   const own = new AbortController()
   running.abort = own
-  running.progressAt = 0
+  running.progress.reset()
   running.sent = false
-  // The session ending stops it: one listener on a session's signal, however many operations it has.
-  const signal = link.session.signal
-  if (running.followed != signal) {
-    running.followed = signal
-    signal.addEventListener("abort", () => stopRunning())
-  }
   return own
 }
 
@@ -178,11 +172,9 @@ function clientOf(conn: MavLinkConnection, own: AbortController): MissionClient 
 /// Sends the progress of `kind` in `phase` (at most every `waits.progressMs`; the last one, `done` of `total`, always).
 function progress(kind: PlanKind, phase: PlanProgressPhase, done: int, total: int): void {
   const c = running.communicator
-  const now = Date.now() as int
-  if (c == null || (running.progressAt != 0 && done < total && now - running.progressAt < waits.progressMs)) {
+  if (c == null || !running.progress.due(done, total, waits.progressMs)) {
     return
   }
-  running.progressAt = now
   const shown = if (total > 65535) 65535 else total
   const part = if (done > shown) shown else done
   c!.emit("plan.progress", encodePlanProgress(PlanProgress { kind: kind, phase: phase, done: part as u16, total: shown as u16 }))
@@ -264,11 +256,6 @@ function wireOf(items: PlanItem[], mission: bool): MissionEntry[] throws Communi
   return out
 }
 
-/// A MissionError as the refusal of a request that failed before anything was sent (INVALID_VALUE and the like).
-function refusalOf(e: MissionError): CommunicatorError {
-  return new CommunicatorError(if (e.code == "INVALID_VALUE") "INVALID_VALUE" else e.code, e.message)
-}
-
 // --- read --------------------------------------------------------------------------------------------------------------------------
 
 async function read(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
@@ -325,7 +312,7 @@ async function write(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throw
     result = await upload(conn, own, ask.kind, wire, mission)
   } catch (e: MissionError) {
     // (refused by the client before anything was sent: an item no vehicle should be given)
-    throw refusalOf(e)
+    throw new CommunicatorError(e.code, e.message)
   } finally {
     end()
   }
@@ -383,7 +370,7 @@ async function upload(conn: MavLinkConnection, own: AbortController, kind: PlanK
     }
     return out
   }
-  running.progressAt = 0
+  running.progress.reset()
   const check = clientOf(conn, own)
   check.progress = (done: int, total: int) => progress(kind, PlanProgressPhase.Verifying, done, total)
   let back: MissionEntry[] = []
@@ -455,7 +442,7 @@ async function clearAndCheck(conn: MavLinkConnection, own: AbortController, kind
     }
     return out
   }
-  running.progressAt = 0
+  running.progress.reset()
   let back: MissionEntry[] = []
   try {
     back = await clientOf(conn, own).download(type)

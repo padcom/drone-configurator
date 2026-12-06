@@ -63,16 +63,13 @@ import {
 } from "./generated/app"
 import { dataDirectory } from "./settings"
 import { armedState, connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
-import { crcOfFile, hex8 } from "./util"
+import { crcOfFile, hex8, ProgressThrottle } from "./util"
 
 /// Where ArduPilot keeps its logs on the vehicle.
 const LOG_DIRECTORY: string = "/logs"
 
 /// How many times a download chases a log that grows while it is fetched (each time it goes on from what it has).
 const CHASES: int = 4
-
-/// At most this often (ms) a `logs.progress` is sent for the log that is coming (the first and the last always).
-const PROGRESS_EVERY_MS: int = 100
 
 /// How long (ms) a vehicle that has no file transfer is taken to have none, before the file transfer is tried again.
 const NO_FTP_MS: int = 60000
@@ -87,6 +84,8 @@ const CRC_PHASE_MS: int = 20000
 export function register(c: Communicator): void {
   running.communicator = c
   link.parts.set("logs", running)
+  // The session ending stops the download or the listing that runs.
+  link.whenAborted("logs", () => running.stop("the session ended"))
   c.handle("logs.vehicle.list", listLogs)
   c.handle("logs.download", downloadLogs)
   c.handle("logs.cancel", cancelDownload)
@@ -118,10 +117,8 @@ class Running implements SessionPart {
   public noFtpUntil: int = 0
   /// Why it was stopped, when it was not by `logs.cancel`: "" or the words.
   public stoppedFor: string = ""
-  /// The session signal that is followed (once for each session, not once for each download).
-  public followed: AbortSignal? = null
   /// When progress was last sent (ms since 1970).
-  public progressAt: int = 0
+  public readonly progress: ProgressThrottle = new ProgressThrottle()
   /// A mark of the connection (the time it was first asked for, ms since 1970), for a vehicle that has no unique id: its folder.
   public mark: string = ""
   public markGeneration: int = -1
@@ -183,14 +180,6 @@ class Running implements SessionPart {
     crcs.set(`${id}:${size}`, crc)
   }
 
-  /// Makes the session ending stop the download that runs. One listener on a session's signal, however many downloads it has.
-  public follow(signal: AbortSignal): void {
-    if (followed == signal) {
-      return
-    }
-    followed = signal
-    signal.addEventListener("abort", () => stop("the session ended"))
-  }
 }
 
 const running = new Running()
@@ -482,7 +471,6 @@ async function listInFolder(conn: MavLinkConnection): Promise<Cbor?> throws Erro
   // The list can be stopped as a whole (`logs.cancel`, the vehicle arming, the session ending): the vehicle reads its card for the
   // CRCs it is asked for, and the card is for flying.
   const own = new AbortController()
-  running.follow(link.session.signal)
   running.asking = own
   try {
     return await listWith(conn, own)
@@ -741,12 +729,10 @@ function stopped(): Outcome {
 
 /// Progress of the log that comes, at most every `PROGRESS_EVERY_MS`; the total is the larger of the listing's size and what has come.
 function progressed(id: int, bytes: int, estimate: int, listed: int, resumedFrom: int): void {
-  const now = Date.now() as int
   const total = if (bytes > listed) bytes else if (estimate > listed) estimate else listed
-  if (running.progressAt != 0 && bytes < total && now - running.progressAt < PROGRESS_EVERY_MS) {
+  if (!running.progress.due(bytes, total)) {
     return
   }
-  running.progressAt = now
   say(id, LogsProgressState.Downloading, bytes, total, resumedFrom)
 }
 
@@ -847,10 +833,9 @@ async function downloadLogs(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?
   // its folder finds it busy, and is refused (two downloads would reset each other's FTP sessions, and the first to end would
   // clear the flag of the other).
   const own = new AbortController()
-  running.follow(link.session.signal)
   running.download = own
   running.stoppedFor = ""
-  running.progressAt = 0
+  running.progress.reset()
   link.logging = true
   const finished: u32[] = []
   let error = ""
@@ -954,7 +939,6 @@ async function eraseLogs(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> 
   refuse()
   // Claimed at once, like a listing; the vehicle arming stops it (it is `asking`), and the list is not read meanwhile.
   const own = new AbortController()
-  running.follow(link.session.signal)
   running.asking = own
   running.listing = true
   link.logging = true

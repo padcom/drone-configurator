@@ -17,7 +17,7 @@ import { Entry, IMPORTED, baseName, entryOf, importedKey, importedName } from ".
 import { claimReadWhenFree, releaseRead } from "./locallogs"
 import { dataDirectory } from "./settings"
 import { reportOf } from "./tlogdecoder"
-import { hex8 } from "./util"
+import { hex8, ProgressThrottle } from "./util"
 
 /// How much of a file is read at a time.
 const CHUNK: int = 1048576
@@ -27,9 +27,6 @@ export const LARGE_IMPORT_BYTES: int = 500000000
 
 /// The most that is imported: a recording of 8 GiB is not a recording of a flight.
 export const MAX_IMPORT_BYTES: int = 8589934592
-
-/// At most this often (ms) a `logs.local.progress` is sent (the last always).
-const PROGRESS_EVERY_MS: int = 100
 
 /// The most entries looked at in the folder of imports.
 const MAX_ENTRIES: int = 100000
@@ -190,7 +187,7 @@ async function streamCopy(path: string, part: string, name: string, total: int, 
   const to = await open(part, false, true, true, true)
   try {
     let bytes = 0
-    let told = 0
+    const throttle = new ProgressThrottle()
     while (true) {
       if (own.signal.aborted) {
         throw new CommunicatorError("ABORTED", "the import was stopped")
@@ -206,9 +203,7 @@ async function streamCopy(path: string, part: string, name: string, total: int, 
       }
       bytes += piece!.length
       checkRead(bytes, total, MAX_IMPORT_BYTES)
-      const now = Date.now() as int
-      if (now - told >= PROGRESS_EVERY_MS) {
-        told = now
+      if (throttle.due(bytes, total)) {
         say(name, bytes, total)
       }
     }

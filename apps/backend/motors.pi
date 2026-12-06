@@ -21,12 +21,11 @@ import {
   HoldResult,
   MAX_TEST_MOTORS,
   MAX_TEST_THROTTLE,
-  MavAutopilot,
   MavLinkConnection,
   MotorTest,
 } from "padcom/pikoc-mavlink"
 import { MotorTestState, MotorTestStateState, decodeMotorTestParams, encodeMotorTestState } from "./generated/app"
-import { connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
+import { connectedLink, link, refuseBusy, requireArduPilot, requireDisarmed, SessionPart } from "./session"
 
 /// The times of the test (ms). A test may shorten them.
 class Waits {
@@ -43,6 +42,11 @@ export const waits = new Waits()
 /// Registers the service's methods and subscription on `c`, and its part of the session.
 export function register(c: Communicator): void {
   link.parts.set("motors", current)
+  // The session ending ends the test that runs: the motor is told to stop at once.
+  link.whenAborted("motors", () => {
+    current.stopAtOnce()
+    current.release(current.serial, "LINK_LOST")
+  })
   c.handle("motors.hold", stillHeld)
   c.publish("motors.test", startTest)
 }
@@ -64,8 +68,6 @@ class Test implements SessionPart {
   /// When the page last said it holds (ms since 1970).
   public pingAt: int = 0
   public watchdog: int = 0
-  /// The session signal that is followed (once for each session, not once for each test).
-  public followed: AbortSignal? = null
 
   public attach(c: MavLinkConnection): void {
     conn = c
@@ -97,17 +99,6 @@ class Test implements SessionPart {
     own.abort()
   }
 
-  /// Makes the session ending end the test. One listener on a session's signal, however many tests it has.
-  public follow(signal: AbortSignal): void {
-    if (followed == signal) {
-      return
-    }
-    followed = signal
-    signal.addEventListener("abort", () => {
-      current.stopAtOnce()
-      current.release(current.serial, "LINK_LOST")
-    })
-  }
 
   /// A test begins. The test is claimed at once, before anything is awaited: a second subscription that comes now finds it busy.
   public begin(c: MavLinkConnection, motorNumber: int, s: Sink): int {
@@ -120,7 +111,6 @@ class Test implements SessionPart {
     own = new AbortController()
     pingAt = Date.now() as int
     test = new MotorTest(c, link.target(), { timeoutMs: waits.ackMs })
-    follow(link.session.signal)
     const mine = serial
     watchdog = setInterval(() => this.watch(mine), waits.watchMs)
     return mine
@@ -196,9 +186,7 @@ function refuse(motor: int, throttle: int): void throws CommunicatorError {
   if (throttle < 1 || throttle > MAX_TEST_THROTTLE) {
     throw new CommunicatorError("INVALID_VALUE", `a throttle of ${throttle} % is not 1 to ${MAX_TEST_THROTTLE} %`)
   }
-  if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
-    throw new CommunicatorError("UNSUPPORTED", "the motor test is made for an ArduPilot vehicle")
-  }
+  requireArduPilot("the motor test is")
   requireDisarmed("disarm it to test a motor")
   if (current.active) {
     throw new CommunicatorError("BUSY", "a motor test is already running")

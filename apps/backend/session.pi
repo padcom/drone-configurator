@@ -175,9 +175,21 @@ class Link {
 
   /// Stops the operations that are running (a parameter download, a write: a write is reported as not
   /// confirmed and never sent again), and lets new ones start. The link and the connection stay.
+  /// What each service stops when the session's operations end (`abortOperations`, and the session's end), by the service's name
+  /// (registering one again replaces it). Each is called whether or not that service has something running: it looks itself.
+  public stoppers: Map<string, () => void> = new Map<string, () => void>()
+
+  /// Registers what a service stops when the session's operations end.
+  public whenAborted(name: string, stop: () => void): void {
+    stoppers.set(name, stop)
+  }
+
   public abortOperations(): void {
     session.abort()
     session = new AbortController()
+    for (const stop of stoppers.values()) {
+      stop()
+    }
   }
 
   /// Closes a connection and stops a simulated vehicle (when there are such).
@@ -334,6 +346,13 @@ export function refuseBusy(except: string[] = []): void throws CommunicatorError
   const running = operationsUnderWay(except)
   if (running.length > 0) {
     throw new CommunicatorError("BUSY", `${running.join(", ")} ${if (running.length == 1) "is" else "are"} under way`)
+  }
+}
+
+/// Refuses what is made for ArduPilot only (`UNSUPPORTED_VEHICLE`): `what` says what it is, "the plan is read and written".
+export function requireArduPilot(what: string): void throws CommunicatorError {
+  if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
+    throw new CommunicatorError("UNSUPPORTED_VEHICLE", `${what} on an ArduPilot only`)
   }
 }
 

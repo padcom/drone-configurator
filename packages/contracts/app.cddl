@@ -240,7 +240,7 @@ services = {
   ; none has come for 1 s (a page that froze with the button down). `motor` is the number in the TEST ORDER (1 is A, 2 is B ...), not
   ; an output (the page draws the frame and says which is which); `throttle` is a percent, 1 to 20 (more is refused with
   ; `INVALID_VALUE`, here and in the pikoc-mavlink helper). A test that may not begin ENDS the subscription at once, with the reason
-  ; as the end's error code (nothing is sent to the vehicle): `NOT_CONNECTED`, `UNSUPPORTED` (not an ArduPilot), `STATE_UNKNOWN` (no
+  ; as the end's error code (nothing is sent to the vehicle): `NOT_CONNECTED`, `UNSUPPORTED_VEHICLE` (not an ArduPilot), `STATE_UNKNOWN` (no
   ; heartbeat for 3 s: counts as armed), `ARMED` (the vehicle is armed: ArduPilot would take the test all the same), `BUSY` (a test, a
   ; calibration, a reboot, a parameter or log operation runs) and `INVALID_VALUE`. Events: `running` when it begins (the vehicle may not
   ; have taken it: see the outputs, and `stopped`), `stopped` when it ends, once, with why; the subscription ends after it.

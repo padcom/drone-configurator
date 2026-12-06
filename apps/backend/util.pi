@@ -51,3 +51,26 @@ export function clampInt(v: u64): int {
 export function flagOf(text: string?, fallback: bool): bool {
   if (text == "true") true else if (text == "false") false else fallback
 }
+
+/// How often progress is told to the page at most (ms): ten times a second.
+export const PROGRESS_EVERY_MS: int = 100
+
+/// Tells progress at most every `everyMs`: the first at once, and the last (`done` reaching `total`) always.
+export class ProgressThrottle {
+  private at: int = 0
+
+  /// Starts again: the next is told at once.
+  public reset(): void {
+    at = 0
+  }
+
+  /// Whether to tell now (and, if so, from now on the next waits).
+  public due(done: int, total: int, everyMs: int = PROGRESS_EVERY_MS): bool {
+    const now = Date.now() as int
+    if (at != 0 && done < total && now - at < everyMs) {
+      return false
+    }
+    at = now
+    return true
+  }
+}

@@ -36,13 +36,10 @@ import { copyNumbers } from "./logs"
 import { RECORDED, liveRecording, recordingNameOf, recordingsFolder } from "./recording"
 import { dataDirectory } from "./settings"
 import { TlogDecoder } from "./tlogdecoder"
-import { hex8 } from "./util"
+import { hex8, ProgressThrottle } from "./util"
 
 /// How much of a log is read at a time.
 const READ_CHUNK: int = 1048576
-
-/// At most this often (ms) a `logs.local.progress` is sent (the last always).
-const PROGRESS_EVERY_MS: int = 100
 
 /// What a recording's firmware is called when only its heartbeat says it is an ArduPilot copter (ArduCopter/GCS_MAVLink_Copter.cpp
 /// frame_type and AP_Motors: MAV_TYPE_QUADROTOR 2, COAXIAL 3, HELICOPTER 4, HEXAROTOR 13, OCTOROTOR 14, TRICOPTER 15, DODECAROTOR 29,
@@ -593,7 +590,7 @@ async function readLog(key: string, own: AbortController): Promise<Cbor?> throws
 /// Feeds the file to the reader and the CRC, a chunk at a time, telling how far it got.
 async function readThrough(key: string, file: File, total: int, own: AbortController, crc: Crc32, decoder: LogReader, scan: Taker, flusher: Flusher?): Promise<void> throws Error {
   let bytes = 0
-  let told = 0
+  const throttle = new ProgressThrottle()
   while (true) {
     if (own.signal.aborted) {
       throw new CommunicatorError("ABORTED", "the read was stopped")
@@ -615,9 +612,7 @@ async function readThrough(key: string, file: File, total: int, own: AbortContro
     if (flusher != null) {
       await flusher!.flush()
     }
-    const now = Date.now() as int
-    if (now - told >= PROGRESS_EVERY_MS) {
-      told = now
+    if (throttle.due(bytes, total)) {
       say(key, bytes, total)
     }
   }

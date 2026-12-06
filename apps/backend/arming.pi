@@ -40,7 +40,7 @@
 //    with it: they are why an arm was refused.
 import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
-import { ControlResult, MavAutopilot, MavLinkError, MavResult, ParamRead, VehicleControl } from "padcom/pikoc-mavlink"
+import { ControlResult, MavLinkError, MavResult, ParamRead, VehicleControl } from "padcom/pikoc-mavlink"
 import {
   ArmingResult,
   ArmingResultResult,
@@ -56,7 +56,17 @@ import {
 import { FenceFacts, checkChangeAltitude, checkFence, checkHomeHere, checkReposition, checkSetSpeed, distanceM } from "./guided"
 import { nextMessageId, textsSince } from "./messages"
 import { numberOf } from "./paramvalue"
-import { connectedLink, heartbeatArmedState, holdArmed, holdArmedFor, link, rebootExpected, refuseBusy, releaseArmed } from "./session"
+import {
+  connectedLink,
+  heartbeatArmedState,
+  holdArmed,
+  holdArmedFor,
+  link,
+  rebootExpected,
+  refuseBusy,
+  releaseArmed,
+  requireArduPilot,
+} from "./session"
 import { flightNow, forgetHome } from "./telemetry"
 import { modesOfVehicle } from "./vehicleinfo"
 
@@ -179,9 +189,7 @@ function checkAllowed(what: int, safety: bool): void throws CommunicatorError {
 
 /// The refusal of a takeoff to `altitude`, or nothing: an ArduPilot, and an altitude of 2 to 120 m (a number).
 function checkTakeoff(altitude: f64): void throws CommunicatorError {
-  if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
-    throw new CommunicatorError("UNSUPPORTED_VEHICLE", "a takeoff is asked of an ArduPilot only")
-  }
+  requireArduPilot("a takeoff is asked")
   if (!(altitude >= TAKEOFF_MIN_M) || altitude > TAKEOFF_MAX_M) {
     throw new CommunicatorError("INVALID_VALUE", `a takeoff altitude is ${TAKEOFF_MIN_M} to ${TAKEOFF_MAX_M} m above home, not ${altitude}`)
   }
@@ -286,9 +294,7 @@ function isSafetyMode(mode: int): bool {
 
 /// The refusal of a mode change, or nothing: the vehicle must be an ArduPilot and `mode` one of its kind's modes.
 function checkMode(mode: int): void throws CommunicatorError {
-  if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
-    throw new CommunicatorError("UNSUPPORTED_VEHICLE", "flight modes are changed only on an ArduPilot")
-  }
+  requireArduPilot("flight modes are changed")
   for (const m of modesOfVehicle().modes) {
     if (m.number as int == mode) {
       return
@@ -338,9 +344,7 @@ function resultName(result: int): string {
 /// Refuses a guided command (nothing is sent) that its rules (guided.pi) or the vehicle's state do not allow, and says where it goes: a change
 /// of altitude keeps the place the backend itself heard (fresh). `plan` holds what is to be sent.
 function checkGuidedCommand(what: int, plan: Plan, ask: GuidedAsk): void throws CommunicatorError {
-  if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
-    throw new CommunicatorError("UNSUPPORTED_VEHICLE", "guided control is for an ArduPilot only")
-  }
+  requireArduPilot("guided control is")
   if (!knownArmedState() && what != HOME_HERE) {
     throw new CommunicatorError("NOT_ARMED", "the vehicle is not armed")
   }

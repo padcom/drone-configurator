@@ -57,11 +57,14 @@ import {
   SessionPart,
 } from "./session"
 import { refuseUntunable } from "./tuning"
+import { ProgressThrottle } from "./util"
 
 /// Registers the service's methods on `c`, and its part of the session.
 export function register(c: Communicator): void {
   announced.communicator = c
   link.parts.set("params", announced)
+  // The session ending stops the download that runs.
+  link.whenAborted("params", () => announced.stopDownload())
   c.handle("params.list", listParams)
   c.handle("params.cancel", cancelDownload)
   c.handle("params.write", writeParam)
@@ -86,9 +89,6 @@ export function progressCounts(received: int, total: int, fromFile: bool): int[]
   return [shown, top]
 }
 
-/// At most this often (ms) a `params.progress` is sent while a download runs.
-const PROGRESS_EVERY_MS: int = 100
-
 /// The vehicle's reckoning of the size of its parameter file: this many bytes a parameter (so progress by file is in parameters).
 const BYTES_A_PARAM: int = 12
 
@@ -106,19 +106,7 @@ class Announced implements SessionPart {
   /// The download that runs, so that `params.cancel` can stop it (and nothing else: the session goes on).
   public download: AbortController? = null
   /// When progress was last sent (ms since 1970).
-  public progressAt: int = 0
-  /// The session signal that is followed (once for each session, not once for each download).
-  public followed: AbortSignal? = null
-
-  /// Makes the session ending stop the download that runs. One listener on a session's signal, however many downloads it has.
-  public follow(signal: AbortSignal): void {
-    if (followed == signal) {
-      return
-    }
-    followed = signal
-    signal.addEventListener("abort", () => stopDownload())
-  }
-
+  public readonly progress: ProgressThrottle = new ProgressThrottle()
   /// Stops the download that runs, if any.
   public stopDownload(): void {
     const d = download
@@ -139,11 +127,9 @@ class Announced implements SessionPart {
     const counts = progressCounts(received, total, fromFile)
     const all = counts[1]
     const c = communicator
-    const now = Date.now() as int
-    if (c == null || all <= 0 || (progressAt != 0 && counts[0] < all && now - progressAt < PROGRESS_EVERY_MS)) {
+    if (c == null || all <= 0 || !progress.due(counts[0], all)) {
       return
     }
-    progressAt = now
     const source = if (fromFile) ParamsProgressSource.Ftp else ParamsProgressSource.List
     c!.emit("params.progress", encodeParamsProgress(ParamsProgress { received: counts[0] as u16, total: all as u16, source: source }))
   }
@@ -361,9 +347,8 @@ async function listParams(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> 
   refuseWhileBusy()
   // The download has a controller of its own, so that cancelling it does not end the session; the session ending stops it.
   const own = new AbortController()
-  announced.follow(link.session.signal)
   announced.download = own
-  announced.progressAt = 0
+  announced.progress.reset()
   announced.pending.clear()
   link.listing = true
   let out: ParamList
@@ -632,7 +617,6 @@ async function listDefaults(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor
     throw new CommunicatorError("UNSUPPORTED", "the vehicle has no MAVLink FTP, and only its parameter file carries the defaults")
   }
   const own = new AbortController()
-  announced.follow(link.session.signal)
   announced.download = own
   link.listing = true
   try {
