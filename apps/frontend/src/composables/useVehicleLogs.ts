@@ -8,6 +8,7 @@ import { type BackendClient, describeError, toBackendError } from '@/backend/cli
 import type { Connection, LogsProgress, Telemetry, VehicleLog, VehicleLogs as Listing } from '@/generated/app'
 import { armedNow } from './useArmGrace'
 import { say } from '@/i18n/say'
+import { Generation } from './generation'
 import { type Blocked, blockedBy, notChecked, undownloadedIds } from '@/lib/logs/vehicleLogs'
 
 /** What the logs need from the rest of the interface. */
@@ -92,7 +93,7 @@ class VehicleLogs implements LogsModel {
   readonly source = ref<Listing['source']>('ftp')
   readonly blocked: ComputedRef<Blocked>
   /** Goes up with every reset: an answer that comes for an earlier vehicle is dropped. */
-  private epoch = 0
+  private readonly generation = new Generation()
   /** How many reads of the list are under way (of the current vehicle): `loading` is on while there are any. */
   private reading = 0
 
@@ -161,20 +162,20 @@ class VehicleLogs implements LogsModel {
     apply: (answer: T) => void,
     quietBusy: boolean,
   ): Promise<'ok' | 'failed' | 'busy' | 'stale'> {
-    const { epoch } = this
+    const current = this.generation.mark()
     let answer: T
 
     try {
       answer = await call()
     } catch (error) {
-      if (epoch !== this.epoch) {
+      if (!current()) {
         return 'stale'
       }
 
       return this.failed(error, quietBusy)
     }
 
-    if (epoch !== this.epoch) {
+    if (!current()) {
       return 'stale'
     }
     apply(answer)
@@ -185,12 +186,12 @@ class VehicleLogs implements LogsModel {
   async refresh(): Promise<void> {
     // What this read does it does only for the vehicle it began with: after a reset (a disconnect, another vehicle) it stops
     // quietly, with no more asking and no error for the next vehicle.
-    const { epoch } = this
+    const current = this.generation.mark()
     this.reading += 1
     this.loading.value = true
-    await this.listFrom(epoch, 0)
+    await this.listFrom(current, 0)
 
-    if (epoch === this.epoch) {
+    if (current()) {
       this.reading -= 1
       this.loading.value = this.reading > 0
     }
@@ -220,10 +221,10 @@ class VehicleLogs implements LogsModel {
    * Reads the list. A backend that is busy is asked again after a moment, without an error on the screen, for as long as it is
    * worth it; then the error is shown, in words.
    *
-   * @param epoch the vehicle this read began with
+   * @param current whether it is still current: the vehicle this read began with
    * @param tried how many times it was busy already
    */
-  private async listFrom(epoch: number, tried: number): Promise<void> {
+  private async listFrom(current: () => boolean, tried: number): Promise<void> {
     const how = await this.attempt(() => this.deps.client.call('logs.vehicle.list', null), ({ logs, canErase, source }) => {
       this.logs.value = logs
       this.canErase.value = canErase
@@ -232,18 +233,18 @@ class VehicleLogs implements LogsModel {
       this.listed.value = true
       this.error.value = null
     }, true)
-    if (how === 'busy' && epoch === this.epoch) {
-      await this.busyThen(epoch, tried)
+    if (how === 'busy' && current()) {
+      await this.busyThen(current, tried)
     }
   }
 
   /**
    * The backend was busy: ask again after a moment if that is worth it and the vehicle is still the same, else say so in words.
    *
-   * @param epoch the vehicle this read began with
+   * @param current whether it is still current: the vehicle this read began with
    * @param tried how many times it was busy already
    */
-  private async busyThen(epoch: number, tried: number): Promise<void> {
+  private async busyThen(current: () => boolean, tried: number): Promise<void> {
     if (!this.worthAsking(tried)) {
       this.error.value = say('logs.vehicle.busy')
 
@@ -253,8 +254,8 @@ class VehicleLogs implements LogsModel {
       setTimeout(resolve, this.deps.retryMs ?? LIST_RETRY_MS)
     })
 
-    if (epoch === this.epoch) {
-      await this.listFrom(epoch, tried + 1)
+    if (current()) {
+      await this.listFrom(current, tried + 1)
     }
   }
 
@@ -381,7 +382,7 @@ class VehicleLogs implements LogsModel {
   }
 
   reset(): void {
-    this.epoch += 1
+    this.generation.next()
     this.loading.value = false
     this.reading = 0
     this.unavailable.value = false

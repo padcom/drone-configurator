@@ -7,6 +7,7 @@ import { type ComputedRef, type Ref, type ShallowRef, computed, shallowRef, watc
 import { type BackendClient, toBackendError } from '@/backend/client'
 import type { CalibrationKind, CalibrationResult, CalibrationState, Connection, Telemetry } from '@/generated/app'
 import { armedNow } from './useArmGrace'
+import { Generation } from './generation'
 import { vehicleBlock } from '@/lib/app/armed'
 
 /** Why no calibration can start now: no vehicle, an armed one, or one whose armed state is not known (it counts as armed). */
@@ -86,7 +87,7 @@ class Calibration implements CalibrationModel {
   readonly running: ComputedRef<boolean>
   readonly blocked: ComputedRef<CalibrationBlock>
   /** Goes up with every reset: an answer for an earlier vehicle is dropped. */
-  private epoch = 0
+  private readonly generation = new Generation()
 
   /**
    * Makes the model, and listens to what the backend tells of the calibration.
@@ -117,11 +118,11 @@ class Calibration implements CalibrationModel {
   /**
    * Keeps what a call answered, when it is for this vehicle.
    *
-   * @param epoch the vehicle the call was made for
+   * @param current whether it is still current: the vehicle the call was made for
    * @param answer the state it answered
    */
-  private answered(epoch: number, answer: CalibrationState): void {
-    if (epoch === this.epoch) {
+  private answered(current: () => boolean, answer: CalibrationState): void {
+    if (current()) {
       this.state.value = answer
     }
   }
@@ -129,11 +130,11 @@ class Calibration implements CalibrationModel {
   /**
    * Keeps a refusal as code and words, when it is for this vehicle.
    *
-   * @param epoch the vehicle the call was made for
+   * @param current whether it is still current: the vehicle the call was made for
    * @param error what the call threw
    */
-  private refused(epoch: number, error: unknown): void {
-    if (epoch === this.epoch) {
+  private refused(current: () => boolean, error: unknown): void {
+    if (current()) {
       const { code, message } = toBackendError(error)
       this.errorCode.value = code
       this.errorMessage.value = message
@@ -146,17 +147,17 @@ class Calibration implements CalibrationModel {
    * @param call makes the call
    */
   private async ask(call: () => Promise<CalibrationState>): Promise<void> {
-    const { epoch } = this
+    const current = this.generation.mark()
     this.calling.value = true
     this.errorCode.value = null
     this.errorMessage.value = null
 
     try {
-      this.answered(epoch, await call())
+      this.answered(current, await call())
     } catch (error) {
-      this.refused(epoch, error)
+      this.refused(current, error)
     } finally {
-      this.calling.value = this.epoch === epoch ? false : this.calling.value
+      this.calling.value = current() ? false : this.calling.value
     }
   }
 
@@ -185,7 +186,7 @@ class Calibration implements CalibrationModel {
   }
 
   reset(): void {
-    this.epoch += 1
+    this.generation.next()
     this.state.value = IDLE
     this.errorCode.value = null
     this.errorMessage.value = null

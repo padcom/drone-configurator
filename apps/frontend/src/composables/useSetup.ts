@@ -3,6 +3,7 @@
 // an answer that comes for a vehicle that is gone is dropped. A failure is said in words and leaves the page without the answer.
 import { type ShallowRef, shallowRef } from 'vue'
 import { type BackendClient, describeError } from '@/backend/client'
+import { Generation } from './generation'
 import type { VehicleDetails, VehicleModes } from '@/generated/app'
 
 /** What the setup needs from the rest of the interface. */
@@ -36,7 +37,7 @@ class Setup implements SetupModel {
   readonly error = shallowRef<string | null>(null)
   readonly loadingDetails = shallowRef(false)
   /** Goes up with every reset: an answer for an earlier vehicle is dropped. */
-  private epoch = 0
+  private readonly generation = new Generation()
   private loadingModes = false
 
   /**
@@ -54,14 +55,14 @@ class Setup implements SetupModel {
    * @param apply uses the answer
    */
   private async read<T>(call: () => Promise<T>, apply: (answer: T) => void): Promise<void> {
-    const { epoch } = this
+    const current = this.generation.mark()
     try {
       const answer = await call()
-      if (epoch === this.epoch) {
+      if (current()) {
         apply(answer)
       }
     } catch (error) {
-      if (epoch === this.epoch) {
+      if (current()) {
         this.error.value = describeError(error)
       }
     }
@@ -71,14 +72,14 @@ class Setup implements SetupModel {
     if (this.loadingDetails.value) {
       return
     }
-    const { epoch } = this
+    const current = this.generation.mark()
     this.loadingDetails.value = true
     await this.read(() => this.deps.client.call('vehicle.info', null), details => {
       this.details.value = details
       this.error.value = null
     })
 
-    if (epoch === this.epoch) {
+    if (current()) {
       this.loadingDetails.value = false
     }
   }
@@ -87,19 +88,19 @@ class Setup implements SetupModel {
     if (this.modes.value !== null || this.loadingModes) {
       return
     }
-    const { epoch } = this
+    const current = this.generation.mark()
     this.loadingModes = true
     await this.read(() => this.deps.client.call('vehicle.modes', null), modes => {
       this.modes.value = modes
     })
 
-    if (epoch === this.epoch) {
+    if (current()) {
       this.loadingModes = false
     }
   }
 
   reset(): void {
-    this.epoch += 1
+    this.generation.next()
     this.details.value = null
     this.modes.value = null
     this.error.value = null

@@ -9,6 +9,7 @@ import { refusalOf, tuneParam } from '@/lib/tune/table'
 import { isCalibration } from '@/lib/params/calibrationParams'
 import type { Connection, Param, ParamWrite } from '@/generated/app'
 import { canonical, notConfirmedText, showNumber, typedValue } from '@/lib/params/paramValue'
+import { Generation } from './generation'
 import type { ParamsModel } from './useParams'
 
 /** One change collected to be written. */
@@ -256,7 +257,7 @@ class Staged implements StagedModel {
   readonly writing = shallowRef(false)
   readonly readBack = shallowRef(0)
   /** Goes up when the changes are forgotten, so that a run that was under way knows it is over. */
-  private epoch = 0
+  private readonly generation = new Generation()
   /** Gives back the lock the run holds, while it holds it. */
   private release: (() => void) | null = null
 
@@ -584,7 +585,7 @@ class Staged implements StagedModel {
     // A run that is under way is over: it writes no more, adds no late result, and gives the lock back at once. (The lock is
     // free while a write that was already sent may still be answering: its answer is dropped, and the next session starts
     // by listing the parameters again.)
-    this.epoch += 1
+    this.generation.next()
     this.release?.()
     this.release = null
     this.writing.value = false
@@ -643,19 +644,19 @@ class Staged implements StagedModel {
    * Writes the changes one after the other, until one is not confirmed.
    *
    * @param changes the changes still to write
-   * @param epoch the run these belong to
+   * @param current whether it is still current: the run these belong to
    */
-  private async writeFrom(changes: StagedChange[], epoch: number): Promise<void> {
+  private async writeFrom(changes: StagedChange[], current: () => boolean): Promise<void> {
     const [change, ...rest] = changes
-    if (change === undefined || epoch !== this.epoch) {
+    if (change === undefined || !current()) {
       return
     }
     if (this.changes.value.some(staged => staged.id === change.id)) {
-      await this.writeStaged(change, rest, epoch)
+      await this.writeStaged(change, rest, current)
     } else {
       // Taken out while the question was open (the vehicle has its value now): left out, and the run goes on with the rest.
       this.skipped += 1
-      await this.writeFrom(rest, epoch)
+      await this.writeFrom(rest, current)
     }
   }
 
@@ -664,18 +665,18 @@ class Staged implements StagedModel {
    *
    * @param change the change
    * @param rest the changes after it
-   * @param epoch the run these belong to
+   * @param current whether it is still current: the run these belong to
    */
-  private async writeStaged(change: StagedChange, rest: StagedChange[], epoch: number): Promise<void> {
+  private async writeStaged(change: StagedChange, rest: StagedChange[], current: () => boolean): Promise<void> {
     const result = await this.writeOne(change)
-    if (epoch !== this.epoch) {
+    if (!current()) {
       return
     }
     if (result.outcome === 'verified') {
       // Done: it leaves the list, and the next one is written.
       this.changes.value = this.changes.value.filter(staged => staged.id !== change.id)
       this.readBack.value += 1
-      await this.writeFrom(rest, epoch)
+      await this.writeFrom(rest, current)
     } else {
       this.results.value = [...this.results.value, result]
     }
@@ -761,12 +762,12 @@ class Staged implements StagedModel {
    * did not arm (logging settings only).
    *
    * @param yes the user's answer
-   * @param epoch the run the question was asked in
+   * @param current whether it is still current: the run the question was asked in
    * @param todo the changes
    * @returns true to write
    */
-  private stillYes(yes: boolean, epoch: number, todo: StagedChange[]): boolean {
-    return yes && epoch === this.epoch && !this.refusesChanges(todo) && !this.armedSinceAsked(todo)
+  private stillYes(yes: boolean, current: () => boolean, todo: StagedChange[]): boolean {
+    return yes && current() && !this.refusesChanges(todo) && !this.armedSinceAsked(todo)
   }
 
   /**
@@ -826,13 +827,13 @@ class Staged implements StagedModel {
     if (!this.startable(todo)) {
       return
     }
-    const { epoch } = this
+    const current = this.generation.mark()
     // The lock is taken after the answer: the question is a modal dialog, and a button turned off behind it would lose the
     // focus that the dialog gives back.
     const yes = await this.ask(this.withCurrentValues(todo))
     // The vehicle may have armed while the question was open.
-    if (this.stillYes(yes, epoch, todo)) {
-      await this.writeLocked(todo, epoch)
+    if (this.stillYes(yes, current, todo)) {
+      await this.writeLocked(todo, current)
     } else {
       this.sayWhyNot(yes, todo)
     }
@@ -855,9 +856,9 @@ class Staged implements StagedModel {
    * Writes while no other write (a single one, a snapshot) is under way, and gives the lock back however it ends.
    *
    * @param todo the changes not written yet
-   * @param epoch the run
+   * @param current whether it is still current: the run
    */
-  private async writeLocked(todo: StagedChange[], epoch: number): Promise<void> {
+  private async writeLocked(todo: StagedChange[], current: () => boolean): Promise<void> {
     const release = this.deps.parameters.lock.take()
     if (!release) {
       return
@@ -865,7 +866,7 @@ class Staged implements StagedModel {
     this.release = release
 
     try {
-      await this.writeConfirmed(todo, epoch)
+      await this.writeConfirmed(todo, current)
     } finally {
       release()
     }
@@ -875,19 +876,19 @@ class Staged implements StagedModel {
    * Writes the changes the user said yes to. What the vehicle already read back stays read back; the rest is tried again.
    *
    * @param todo the changes not written yet
-   * @param epoch the run
+   * @param current whether it is still current: the run
    */
-  private async writeConfirmed(todo: StagedChange[], epoch: number): Promise<void> {
+  private async writeConfirmed(todo: StagedChange[], current: () => boolean): Promise<void> {
     this.writing.value = true
     this.results.value = []
     this.readBack.value = 0
     this.skipped = 0
 
     try {
-      await this.writeFrom(todo, epoch)
+      await this.writeFrom(todo, current)
     } finally {
       // After a reset the run is over already, and `writing` may belong to a newer one.
-      if (epoch === this.epoch) {
+      if (current()) {
         this.writing.value = false
         this.finish(todo.length)
       }
