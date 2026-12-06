@@ -458,7 +458,7 @@ export function stepFrom(points: readonly ChartPoint[], from: number, steps: num
 }
 
 /** A series as the readout sees it: its name and its points. */
-export interface Named {
+export interface NamedSeries {
   /**
    *
    */
@@ -564,7 +564,7 @@ function rangeOrValue(point: ChartPoint, writing: Writing): string {
  * @param writing how to write it
  * @returns the text
  */
-export function readoutOf(series: readonly Named[], x: number, writing: Writing): string {
+export function readoutOf(series: readonly NamedSeries[], x: number, writing: Writing): string {
   const parts = series.map(line => {
     const point = pointAt(line.points, x)
 

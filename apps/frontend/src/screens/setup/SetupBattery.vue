@@ -98,7 +98,7 @@ const panels = BATTERY_PREFIXES.map((_prefix, i) => useParamPanel(batteryParams(
 const tab = ref(0)
 const panel = computed(() => panels[tab.value] ?? panels[0]!)
 const ids = computed(() => batteryParams(tab.value))
-const monitors = MONITORS.map(monitor => ({ value: monitor.value, label: t(`setup.monitor.${monitor.name}`) }))
+const monitors = MONITORS.map(monitor => ({ value: monitor.value, label: t(`setup.monitor.${monitor.key}`) }))
 const battery = computed(() => handle.fields.telemetry.value?.battery)
 const groupVoltage = computed(() => battery.value?.voltage)
 const flatVoltage = computed(() => handle.fields.telemetry.value?.batteryVoltage)

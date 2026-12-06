@@ -66,7 +66,7 @@ export function shownValue(facts: FieldFacts): number | undefined {
 }
 
 /** How a conflict is settled: the draft is kept over the vehicle's new value, or the vehicle's value is taken. */
-export type Choice = 'keep' | 'take'
+export type KeepOrTake = 'keep' | 'take'
 
 /**
  * The draft and its basis once a conflict is settled. Keeping the draft makes the vehicle's new value its basis (the person has
@@ -76,6 +76,6 @@ export type Choice = 'keep' | 'take'
  * @param facts what the field knows
  * @returns the draft and its basis
  */
-export function settled(choice: Choice, facts: FieldFacts): Pick<FieldFacts, 'draft' | 'basis'> {
+export function settled(choice: KeepOrTake, facts: FieldFacts): Pick<FieldFacts, 'draft' | 'basis'> {
   return choice === 'keep' ? { draft: facts.draft, basis: facts.vehicle } : { draft: null, basis: undefined }
 }

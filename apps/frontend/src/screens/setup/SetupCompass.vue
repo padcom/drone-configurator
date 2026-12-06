@@ -114,7 +114,8 @@ import {
   shown,
 } from '@/lib/setup/calibration'
 import { decodeDeviceId, hexOf } from '@/lib/setup/deviceId'
-import { ORIENTATIONS, nameIn } from '@/lib/setup/frame'
+import { nameOf } from '@/lib/params/enumField'
+import { ORIENTATIONS } from '@/lib/setup/frame'
 
 const { t, te } = useI18n()
 const uid = useId()
@@ -164,7 +165,7 @@ function statusName(name: string): string {
  * @returns its name, `None` for 0, or the number
  */
 function orientationName(value: number): string {
-  return value === 0 ? t('setup.compass.noRotation') : nameIn(ORIENTATIONS, value) ?? String(value)
+  return value === 0 ? t('setup.compass.noRotation') : nameOf(ORIENTATIONS, value) ?? String(value)
 }
 
 /**

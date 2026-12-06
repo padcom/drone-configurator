@@ -1,21 +1,22 @@
 import { expect, it } from 'vitest'
 import { decodeDeviceId, deviceRows, hexOf } from './deviceId'
-import { FRAME_CLASSES, FRAME_TYPES, ORIENTATIONS, layoutOf, nameIn, optionsOf, pointOf } from './frame'
+import { FRAME_CLASSES, FRAME_TYPES, ORIENTATIONS, layoutOf, optionsOf, pointOf } from './frame'
+import { nameOf } from '@/lib/params/enumField'
 import { BAUDS, PROTOCOLS, idsOf, inUse, mayCutLink, portParams, portsOn } from './serial'
 
 it('names the frame classes, types and orientations of ArduPilot\'s lists, and nothing it does not list', () => {
-  expect(nameIn(FRAME_CLASSES, 1)).toBe('Quad')
-  expect(nameIn(FRAME_CLASSES, 14)).toBe('Deca')
-  expect(nameIn(FRAME_CLASSES, 99)).toBeUndefined()
-  expect(nameIn(FRAME_TYPES, 1)).toBe('X')
-  expect(nameIn(FRAME_TYPES, 18)).toBe('BetaFlightXReversed')
-  expect(nameIn(ORIENTATIONS, 8)).toBe('Roll180')
-  expect(nameIn(ORIENTATIONS, 24)).toBe('Pitch90')
-  expect(nameIn(ORIENTATIONS, 38)).toBe('Yaw293Pitch68Roll180')
-  expect(nameIn(ORIENTATIONS, 40)).toBe('Pitch315Roll90')
-  expect(nameIn(ORIENTATIONS, 41)).toBeUndefined()
-  expect(nameIn(ORIENTATIONS, 43)).toBe('Roll315')
-  expect(nameIn(ORIENTATIONS, 102)).toBe('Custom 2')
+  expect(nameOf(FRAME_CLASSES, 1)).toBe('Quad')
+  expect(nameOf(FRAME_CLASSES, 14)).toBe('Deca')
+  expect(nameOf(FRAME_CLASSES, 99)).toBeUndefined()
+  expect(nameOf(FRAME_TYPES, 1)).toBe('X')
+  expect(nameOf(FRAME_TYPES, 18)).toBe('BetaFlightXReversed')
+  expect(nameOf(ORIENTATIONS, 8)).toBe('Roll180')
+  expect(nameOf(ORIENTATIONS, 24)).toBe('Pitch90')
+  expect(nameOf(ORIENTATIONS, 38)).toBe('Yaw293Pitch68Roll180')
+  expect(nameOf(ORIENTATIONS, 40)).toBe('Pitch315Roll90')
+  expect(nameOf(ORIENTATIONS, 41)).toBeUndefined()
+  expect(nameOf(ORIENTATIONS, 43)).toBe('Roll315')
+  expect(nameOf(ORIENTATIONS, 102)).toBe('Custom 2')
 })
 
 it('draws the layouts that ArduPilot spells out, motor by motor, and no other', () => {
@@ -51,12 +52,12 @@ it('gives the options of a list, with one of the interface\'s own in front when 
 })
 
 it('names the serial protocols and speeds of ArduPilot\'s lists', () => {
-  expect(nameIn(PROTOCOLS, 2)).toBe('MAVLink2')
-  expect(nameIn(PROTOCOLS, 5)).toBe('GPS')
-  expect(nameIn(PROTOCOLS, 50)).toBe('IOMCU')
-  expect(nameIn(PROTOCOLS, 6)).toBeUndefined()
-  expect(nameIn(BAUDS, 57)).toBe('57600')
-  expect(nameIn(BAUDS, 1500)).toBe('1.5 Mbaud')
+  expect(nameOf(PROTOCOLS, 2)).toBe('MAVLink2')
+  expect(nameOf(PROTOCOLS, 5)).toBe('GPS')
+  expect(nameOf(PROTOCOLS, 50)).toBe('IOMCU')
+  expect(nameOf(PROTOCOLS, 6)).toBeUndefined()
+  expect(nameOf(BAUDS, 57)).toBe('57600')
+  expect(nameOf(BAUDS, 1500)).toBe('1.5 Mbaud')
 })
 
 it('finds the ports a vehicle has, counts the ones in use, and lists their parameters', () => {

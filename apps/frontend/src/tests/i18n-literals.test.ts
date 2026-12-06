@@ -49,7 +49,7 @@ const ALLOWED: [string, string][] = [
   // The names ArduPilot gives the values of the hover learning and the bits of AutoTune's axes (`@Values` and `@Bitmask`).
   ...HOVER_LEARN.map((one): [string, string] => ['lib/tune/autotune.ts', one.label]),
   // The names ArduPilot gives the values of GPS_AUTO_SWITCH and GPS_AUTO_CONFIG (`@Values` of AP_GPS.cpp).
-  ...[...GPS_AUTO_SWITCH, ...GPS_AUTO_CONFIG].map((one): [string, string] => ['lib/setup/devices.ts', one.name]),
+  ...[...GPS_AUTO_SWITCH, ...GPS_AUTO_CONFIG].map((one): [string, string] => ['lib/setup/devices.ts', one.label]),
   ...[
     'Frsky SPort',
     'Alexmos Gimbal Serial',

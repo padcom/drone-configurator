@@ -120,52 +120,52 @@ export function gpsWrites(names: GpsParams): string[] {
 
 /** GPSn_TYPE (AP_GPS_Params.cpp `TYPE`; 3, 4 and 12 are not in the list). */
 export const GPS_TYPES: readonly Named[] = [
-  { value: 0, name: 'None' },
-  { value: 1, name: 'AUTO' },
-  { value: 2, name: 'uBlox' },
-  { value: 5, name: 'NMEA' },
-  { value: 6, name: 'SiRF' },
-  { value: 7, name: 'HIL' },
-  { value: 8, name: 'SwiftNav' },
-  { value: 9, name: 'DroneCAN' },
-  { value: 10, name: 'Septentrio(SBF)' },
-  { value: 11, name: 'Trimble(GSOF)' },
-  { value: 13, name: 'ERB' },
-  { value: 14, name: 'MAVLink' },
-  { value: 15, name: 'NOVA' },
-  { value: 16, name: 'HemisphereNMEA' },
-  { value: 17, name: 'uBlox-MovingBaseline-Base' },
-  { value: 18, name: 'uBlox-MovingBaseline-Rover' },
-  { value: 19, name: 'MSP' },
-  { value: 20, name: 'AllyStar' },
-  { value: 21, name: 'ExternalAHRS' },
-  { value: 22, name: 'DroneCAN-MovingBaseline-Base' },
-  { value: 23, name: 'DroneCAN-MovingBaseline-Rover' },
-  { value: 24, name: 'UnicoreNMEA' },
-  { value: 25, name: 'UnicoreMovingBaselineNMEA' },
-  { value: 26, name: 'Septentrio-DualAntenna(SBF)' },
+  { value: 0, label: 'None' },
+  { value: 1, label: 'AUTO' },
+  { value: 2, label: 'uBlox' },
+  { value: 5, label: 'NMEA' },
+  { value: 6, label: 'SiRF' },
+  { value: 7, label: 'HIL' },
+  { value: 8, label: 'SwiftNav' },
+  { value: 9, label: 'DroneCAN' },
+  { value: 10, label: 'Septentrio(SBF)' },
+  { value: 11, label: 'Trimble(GSOF)' },
+  { value: 13, label: 'ERB' },
+  { value: 14, label: 'MAVLink' },
+  { value: 15, label: 'NOVA' },
+  { value: 16, label: 'HemisphereNMEA' },
+  { value: 17, label: 'uBlox-MovingBaseline-Base' },
+  { value: 18, label: 'uBlox-MovingBaseline-Rover' },
+  { value: 19, label: 'MSP' },
+  { value: 20, label: 'AllyStar' },
+  { value: 21, label: 'ExternalAHRS' },
+  { value: 22, label: 'DroneCAN-MovingBaseline-Base' },
+  { value: 23, label: 'DroneCAN-MovingBaseline-Rover' },
+  { value: 24, label: 'UnicoreNMEA' },
+  { value: 25, label: 'UnicoreMovingBaselineNMEA' },
+  { value: 26, label: 'Septentrio-DualAntenna(SBF)' },
 ]
 
 /** GPS_AUTO_SWITCH (AP_GPS.cpp `_AUTO_SWITCH`). */
 export const GPS_AUTO_SWITCH: readonly Named[] = [
-  { value: 0, name: 'Use primary' },
-  { value: 1, name: 'UseBest' },
-  { value: 2, name: 'Blend' },
-  { value: 4, name: 'Use primary if 3D fix or better' },
+  { value: 0, label: 'Use primary' },
+  { value: 1, label: 'UseBest' },
+  { value: 2, label: 'Blend' },
+  { value: 4, label: 'Use primary if 3D fix or better' },
 ]
 
 /** GPS_PRIMARY (AP_GPS.cpp `_PRIMARY`). */
 export const GPS_PRIMARY: readonly Named[] = [
-  { value: 0, name: 'FirstGPS' },
-  { value: 1, name: 'SecondGPS' },
+  { value: 0, label: 'FirstGPS' },
+  { value: 1, label: 'SecondGPS' },
 ]
 
 /** GPS_AUTO_CONFIG (AP_GPS.cpp `_AUTO_CONFIG`). */
 export const GPS_AUTO_CONFIG: readonly Named[] = [
-  { value: 0, name: 'Disables automatic configuration' },
-  { value: 1, name: 'Enable automatic configuration for Serial GPSes only' },
-  { value: 2, name: 'Enable automatic configuration for DroneCAN as well' },
-  { value: 3, name: 'Clear all configurations not set by ardupilot (UBlox only)' },
+  { value: 0, label: 'Disables automatic configuration' },
+  { value: 1, label: 'Enable automatic configuration for Serial GPSes only' },
+  { value: 2, label: 'Enable automatic configuration for DroneCAN as well' },
+  { value: 3, label: 'Clear all configurations not set by ardupilot (UBlox only)' },
 ]
 
 /** The GPS types that are a DroneCAN node. */

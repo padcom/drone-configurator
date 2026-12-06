@@ -3,29 +3,15 @@
 // vocabulary, the same in every language), and the one check that rests on a log: whether the notch, as it is chosen, covers the
 // peaks that a log's spectrum shows.
 import type { SpectrumPeak } from '@/generated/app'
+import type { BitOption } from '@/lib/params/bitmask'
+import type { EnumOption } from '@/lib/params/enumField'
 import { type NotchSetting, notchBands } from '@/lib/logs/spectrum'
 
-/** A named choice and the number the vehicle stores for it. */
-export interface Choice {
-  /** The number the vehicle stores. */
-  value: number
-  /** ArduPilot's name of it. */
-  label: string
-}
-
-/** A named bit of a mask. */
-export interface NamedBit {
-  /** The bit (0 is the lowest). */
-  bit: number
-  /** ArduPilot's name of it. */
-  name: string
-}
-
 /** INS_HNTCH_ENABLE. */
-export const NOTCH_ENABLE: Choice[] = [{ value: 0, label: 'Disabled' }, { value: 1, label: 'Enabled' }]
+export const NOTCH_ENABLE: EnumOption[] = [{ value: 0, label: 'Disabled' }, { value: 1, label: 'Enabled' }]
 
 /** INS_HNTCH_MODE: how the centre follows what makes the noise. */
-export const NOTCH_MODES: Choice[] = [
+export const NOTCH_MODES: EnumOption[] = [
   { value: 0, label: 'Fixed' },
   { value: 1, label: 'Throttle' },
   { value: 2, label: 'RPM Sensor' },
@@ -35,7 +21,7 @@ export const NOTCH_MODES: Choice[] = [
 ]
 
 /** INS_HNTCH_OPTS: the bits ArduPilot names (bit 0 first). */
-export const NOTCH_OPTIONS: NamedBit[] = [
+export const NOTCH_OPTIONS: BitOption[] = [
   'Double notch',
   'Multi-Source',
   'Update at loop rate',

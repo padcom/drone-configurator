@@ -50,13 +50,15 @@ import { useTunePanel } from '@/composables/useTunePanel'
 import { useFormat } from '@/i18n/useFormat'
 import { notchBands } from '@/lib/logs/spectrum'
 import {
-  type Choice, NOTCH_ENABLE, NOTCH_HARMONICS, NOTCH_MODES, NOTCH_OPTIONS, type NamedBit, notchMissesPeaks, peakFrequencies,
+  NOTCH_ENABLE, NOTCH_HARMONICS, NOTCH_MODES, NOTCH_OPTIONS, notchMissesPeaks, peakFrequencies,
 } from '@/lib/tune/filters'
+import type { BitOption } from '@/lib/params/bitmask'
+import type { EnumOption } from '@/lib/params/enumField'
 import { TUNE_PARAMS, type TuneGroup, type TuneParam, tuneGroup } from '@/lib/tune/table'
 
 const GROUPS: TuneGroup[] = ['gyro', 'notch']
-const CHOICES: Record<string, Choice[]> = { INS_HNTCH_ENABLE: NOTCH_ENABLE, INS_HNTCH_MODE: NOTCH_MODES }
-const HARMONICS: NamedBit[] = Array.from({ length: NOTCH_HARMONICS }, (_, bit) => ({ bit, name: '' }))
+const CHOICES: Record<string, EnumOption[]> = { INS_HNTCH_ENABLE: NOTCH_ENABLE, INS_HNTCH_MODE: NOTCH_MODES }
+const HARMONICS: BitOption[] = Array.from({ length: NOTCH_HARMONICS }, (_, bit) => ({ bit, name: '' }))
 
 const { t } = useI18n()
 const uid = useId()
@@ -83,8 +85,8 @@ function present(group: TuneGroup): TuneParam[] {
  * @param id the parameter
  * @returns the harmonics (1st to 16th) or the options
  */
-function bitsOf(id: string): NamedBit[] {
-  const harmonic = ({ bit }: NamedBit): NamedBit => ({ bit, name: t('tune.filters.harmonic', { n: bit + 1 }) })
+function bitsOf(id: string): BitOption[] {
+  const harmonic = ({ bit }: BitOption): BitOption => ({ bit, name: t('tune.filters.harmonic', { n: bit + 1 }) })
 
   return id === 'INS_HNTCH_OPTS' ? NOTCH_OPTIONS : HARMONICS.map(harmonic)
 }

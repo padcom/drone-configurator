@@ -88,7 +88,7 @@ export function chosen(rows: EnumOption[], active: number, query: string | null)
  * @param value the number
  * @returns its name, or undefined when it has none
  */
-export function nameOf(options: EnumOption[], value: number): string | undefined {
+export function nameOf(options: readonly EnumOption[], value: number): string | undefined {
   return options.find(o => o.value === value)?.label
 }
 

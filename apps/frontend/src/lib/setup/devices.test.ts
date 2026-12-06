@@ -53,8 +53,8 @@ it('takes the GPS parameters under the names the vehicle has: GPS1_ since 4.6, G
 })
 
 it('names DroneCAN 9, as ArduPilot does', () => {
-  expect(GPS_TYPES.find(type => type.value === 9)?.name).toBe('DroneCAN')
-  expect(GPS_TYPES.find(type => type.value === 1)?.name).toBe('AUTO')
+  expect(GPS_TYPES.find(type => type.value === 9)?.label).toBe('DroneCAN')
+  expect(GPS_TYPES.find(type => type.value === 1)?.label).toBe('AUTO')
 })
 
 it('says where a GPS unit is: off, a DroneCAN node, the n-th serial port set to GPS, or a link of its own', () => {

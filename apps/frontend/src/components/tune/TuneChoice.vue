@@ -31,7 +31,7 @@ import PanelField from '@/components/fields/PanelField.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import type { ParamPanel } from '@/composables/useParamPanel'
 import { showNumber } from '@/lib/params/paramValue'
-import type { Choice } from '@/lib/tune/filters'
+import type { EnumOption } from '@/lib/params/enumField'
 import type { TuneParam } from '@/lib/tune/table'
 
 const props = defineProps<{
@@ -40,7 +40,7 @@ const props = defineProps<{
   /** The table's entry. */
   param: TuneParam
   /** The names of the values. */
-  options: Choice[]
+  options: EnumOption[]
   /** The page's parameters. */
   panel: ParamPanel
 }>()

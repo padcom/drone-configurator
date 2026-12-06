@@ -4,56 +4,48 @@
 // the motor layouts of libraries/AP_Motors/AP_MotorsMatrix.cpp (quad lines 582 to 602, hexa 781 to 806, octa 860 to 890): the
 // angle of each motor from the front, clockwise, which way it spins and its number in the motor test. Only layouts that file
 // spells out as angles are drawn; the others say that there is no drawing, never a guess.
+import type { EnumOption } from '@/lib/params/enumField'
 
-/** A value of a parameter and its name. */
-export interface Named {
-  /**
-   *
-   */
-  value: number
-  /**
-   *
-   */
-  name: string
-}
+/** A value of the vehicle's and ArduPilot's name of it: the one shape of every such list (the kit's EnumField takes it as is). */
+export type Named = EnumOption
 
 /** FRAME_CLASS (the name of 0, "Undefined", is a message of the interface). */
 export const FRAME_CLASSES: readonly Named[] = [
-  { value: 1, name: 'Quad' },
-  { value: 2, name: 'Hexa' },
-  { value: 3, name: 'Octa' },
-  { value: 4, name: 'OctaQuad' },
-  { value: 5, name: 'Y6' },
-  { value: 6, name: 'Heli' },
-  { value: 7, name: 'Tri' },
-  { value: 8, name: 'SingleCopter' },
-  { value: 9, name: 'CoaxCopter' },
-  { value: 10, name: 'BiCopter' },
-  { value: 11, name: 'Heli_Dual' },
-  { value: 12, name: 'DodecaHexa' },
-  { value: 13, name: 'HeliQuad' },
-  { value: 14, name: 'Deca' },
-  { value: 15, name: 'Scripting Matrix' },
-  { value: 16, name: '6DoF Scripting' },
-  { value: 17, name: 'Dynamic Scripting Matrix' },
+  { value: 1, label: 'Quad' },
+  { value: 2, label: 'Hexa' },
+  { value: 3, label: 'Octa' },
+  { value: 4, label: 'OctaQuad' },
+  { value: 5, label: 'Y6' },
+  { value: 6, label: 'Heli' },
+  { value: 7, label: 'Tri' },
+  { value: 8, label: 'SingleCopter' },
+  { value: 9, label: 'CoaxCopter' },
+  { value: 10, label: 'BiCopter' },
+  { value: 11, label: 'Heli_Dual' },
+  { value: 12, label: 'DodecaHexa' },
+  { value: 13, label: 'HeliQuad' },
+  { value: 14, label: 'Deca' },
+  { value: 15, label: 'Scripting Matrix' },
+  { value: 16, label: '6DoF Scripting' },
+  { value: 17, label: 'Dynamic Scripting Matrix' },
 ]
 
 /** FRAME_TYPE. */
 export const FRAME_TYPES: readonly Named[] = [
-  { value: 0, name: 'Plus' },
-  { value: 1, name: 'X' },
-  { value: 2, name: 'V' },
-  { value: 3, name: 'H' },
-  { value: 4, name: 'V-Tail' },
-  { value: 5, name: 'A-Tail' },
-  { value: 10, name: 'Y6B' },
-  { value: 11, name: 'Y6F' },
-  { value: 12, name: 'BetaFlightX' },
-  { value: 13, name: 'DJIX' },
-  { value: 14, name: 'ClockwiseX' },
-  { value: 15, name: 'I' },
-  { value: 18, name: 'BetaFlightXReversed' },
-  { value: 19, name: 'Y4' },
+  { value: 0, label: 'Plus' },
+  { value: 1, label: 'X' },
+  { value: 2, label: 'V' },
+  { value: 3, label: 'H' },
+  { value: 4, label: 'V-Tail' },
+  { value: 5, label: 'A-Tail' },
+  { value: 10, label: 'Y6B' },
+  { value: 11, label: 'Y6F' },
+  { value: 12, label: 'BetaFlightX' },
+  { value: 13, label: 'DJIX' },
+  { value: 14, label: 'ClockwiseX' },
+  { value: 15, label: 'I' },
+  { value: 18, label: 'BetaFlightXReversed' },
+  { value: 19, label: 'Y4' },
 ]
 
 /** AHRS_ORIENTATION: how the board sits, as ArduPilot names the rotations (None is a message of the interface). */
@@ -98,12 +90,12 @@ export const ORIENTATIONS: readonly Named[] = [
   'Yaw293Pitch68Roll180',
   'Pitch315',
   'Pitch315Roll90',
-].map((name, i) => ({ value: i + 1, name })).concat([
-  { value: 42, name: 'Roll45' },
-  { value: 43, name: 'Roll315' },
-  { value: 100, name: 'Custom 4.1 and older' },
-  { value: 101, name: 'Custom 1' },
-  { value: 102, name: 'Custom 2' },
+].map((label, i) => ({ value: i + 1, label })).concat([
+  { value: 42, label: 'Roll45' },
+  { value: 43, label: 'Roll315' },
+  { value: 100, label: 'Custom 4.1 and older' },
+  { value: 101, label: 'Custom 1' },
+  { value: 102, label: 'Custom 2' },
 ])
 
 /** One motor of a layout: where it is (degrees clockwise from the front), which way it spins, and its motor-test number. */
@@ -213,19 +205,6 @@ export const FRAME_PARAMS: readonly string[] = ['FRAME_CLASS', 'FRAME_TYPE', 'AH
  * @param first.label the words for it
  * @returns the options
  */
-export function optionsOf(list: readonly Named[], first?: { value: number, label: string }): { value: number, label: string }[] {
-  const named = list.map(item => ({ value: item.value, label: item.name }))
-
-  return first === undefined ? named : [first, ...named]
-}
-
-/**
- * The name of a value in a list.
- *
- * @param list the list
- * @param value the value
- * @returns the name, or undefined for a value that is not in it
- */
-export function nameIn(list: readonly Named[], value: number): string | undefined {
-  return list.find(item => item.value === value)?.name
+export function optionsOf(list: readonly Named[], first?: EnumOption): EnumOption[] {
+  return first === undefined ? [...list] : [first, ...list]
 }

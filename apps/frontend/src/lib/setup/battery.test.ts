@@ -42,8 +42,8 @@ it('rounds a float the vehicle holds to the three decimals a multiplier has', ()
 })
 
 it('has a name for each monitor choice, once', () => {
-  const names = MONITORS.map(monitor => monitor.name)
+  const names = MONITORS.map(monitor => monitor.key)
 
   expect(new Set(names).size).toBe(names.length)
-  expect(MONITORS.find(monitor => monitor.value === 4)?.name).toBe('analogVoltageCurrent')
+  expect(MONITORS.find(monitor => monitor.value === 4)?.key).toBe('analogVoltageCurrent')
 })

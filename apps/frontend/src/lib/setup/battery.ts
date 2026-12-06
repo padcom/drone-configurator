@@ -17,17 +17,17 @@ export const VOLTAGE_MONITORS: readonly number[] = [3, 4]
 /** The monitors that use `BATT_AMP_PERVLT` (analog voltage and current, and analog current only). */
 export const CURRENT_MONITORS: readonly number[] = [4, 31]
 
-/** The monitor choices that have a name here: the value, and the name of its words (`setup.monitor.<name>`). */
-export const MONITORS: readonly { value: number, name: string }[] = [
-  { value: 0, name: 'disabled' },
-  { value: 3, name: 'analogVoltage' },
-  { value: 4, name: 'analogVoltageCurrent' },
-  { value: 7, name: 'smbus' },
-  { value: 8, name: 'dronecan' },
-  { value: 9, name: 'esc' },
-  { value: 10, name: 'sum' },
-  { value: 25, name: 'syntheticCurrent' },
-  { value: 31, name: 'analogCurrent' },
+/** The monitor choices that have a name here: the value, and the key of its words (`setup.monitor.<key>`). */
+export const MONITORS: readonly { value: number, key: string }[] = [
+  { value: 0, key: 'disabled' },
+  { value: 3, key: 'analogVoltage' },
+  { value: 4, key: 'analogVoltageCurrent' },
+  { value: 7, key: 'smbus' },
+  { value: 8, key: 'dronecan' },
+  { value: 9, key: 'esc' },
+  { value: 10, key: 'sum' },
+  { value: 25, key: 'syntheticCurrent' },
+  { value: 31, key: 'analogCurrent' },
 ]
 
 /**

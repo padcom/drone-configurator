@@ -41,8 +41,7 @@ import { useConfigurator } from '@/composables/useConfigurator'
 import type { ParamPanel } from '@/composables/useParamPanel'
 import { statusOf } from '@/lib/params/fieldState'
 import { showNumber } from '@/lib/params/paramValue'
-import { isSet, withBit } from '@/lib/params/bitmask'
-import type { NamedBit } from '@/lib/tune/filters'
+import { type BitOption, isSet, withBit } from '@/lib/params/bitmask'
 import type { TuneParam } from '@/lib/tune/table'
 
 const props = defineProps<{
@@ -51,7 +50,7 @@ const props = defineProps<{
   /** The table's entry. */
   param: TuneParam
   /** The named bits, the lowest first. */
-  bits: NamedBit[]
+  bits: BitOption[]
   /** The page's parameters. */
   panel: ParamPanel
   /** A line that says what to know before changing it, if there is one. */

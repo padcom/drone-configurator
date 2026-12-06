@@ -14,12 +14,12 @@ export type Action
 export type FailsafeKind = 'batteryLow' | 'batteryCritical' | 'radio' | 'gcs' | 'ekf'
 
 /** A value of a parameter and the action it stands for. */
-interface Choice {
+interface FailsafeChoice {
   value: number
   action: Action
 }
 
-const BATTERY: readonly Choice[] = [
+const BATTERY: readonly FailsafeChoice[] = [
   { value: 0, action: 'nothing' },
   { value: 1, action: 'land' },
   { value: 2, action: 'rtl' },
@@ -30,7 +30,7 @@ const BATTERY: readonly Choice[] = [
   { value: 7, action: 'brakeOrLand' },
 ]
 
-const RADIO: readonly Choice[] = [
+const RADIO: readonly FailsafeChoice[] = [
   { value: 0, action: 'disabled' },
   { value: 1, action: 'rtl' },
   { value: 3, action: 'land' },
@@ -40,7 +40,7 @@ const RADIO: readonly Choice[] = [
   { value: 7, action: 'brakeOrLand' },
 ]
 
-const GCS: readonly Choice[] = [
+const GCS: readonly FailsafeChoice[] = [
   { value: 0, action: 'disabled' },
   { value: 1, action: 'rtl' },
   { value: 3, action: 'smartRtlOrRtl' },
@@ -50,7 +50,7 @@ const GCS: readonly Choice[] = [
   { value: 7, action: 'brakeOrLand' },
 ]
 
-const EKF: readonly Choice[] = [
+const EKF: readonly FailsafeChoice[] = [
   { value: 0, action: 'nothing' },
   { value: 1, action: 'landIfPosition' },
   { value: 2, action: 'altHold' },
@@ -66,7 +66,7 @@ export interface FailsafeParams {
 }
 
 /** The failsafes, in the order of the page: what each writes, and what it can be set to. */
-export const FAILSAFES: Readonly<Record<FailsafeKind, FailsafeParams & { choices: readonly Choice[] }>> = {
+export const FAILSAFES: Readonly<Record<FailsafeKind, FailsafeParams & { choices: readonly FailsafeChoice[] }>> = {
   batteryLow: { action: 'BATT_FS_LOW_ACT', threshold: 'BATT_LOW_VOLT', choices: BATTERY },
   batteryCritical: { action: 'BATT_FS_CRT_ACT', threshold: 'BATT_CRT_VOLT', choices: BATTERY },
   radio: { action: 'FS_THR_ENABLE', choices: RADIO },
