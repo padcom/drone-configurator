@@ -5,7 +5,9 @@
 // series the log lacks, a part of the time without samples, and a review that does not exist are said to be absent.
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type BackendClient, describeError, toBackendError } from '@/backend/client'
+import { LocalLogPass } from './localLogPass'
 import type {
+  LogsLocalProgress,
   LocalLog, LocalLogSummary, LogsImported, LogsLocalSeries, ModeChange, ReviewFinding, SeriesAsk,
 } from '@/generated/app'
 import type { ChartPoint } from '@/lib/charts/chart'
@@ -143,20 +145,14 @@ function importedOf(answer: LogsImported): ImportedLog | null {
 }
 
 /** The Flights model. */
-class Flights implements FlightsModel {
+class Flights extends LocalLogPass<Phase> implements FlightsModel {
   readonly logs = shallowRef<LocalLog[]>([])
   readonly listed = ref(false)
   readonly loading = ref(false)
-  readonly open = ref<string | null>(null)
-  readonly phase = ref<Phase>('idle')
-  readonly progress = shallowRef<{ bytes: number, total: number } | null>(null)
-  readonly summary = shallowRef<LocalLogSummary | null>(null)
   readonly modes = shallowRef<ModeChange[]>([])
   readonly series = shallowRef<Record<string, DrawnSeries>>({})
   readonly review = shallowRef<ReviewFinding[] | null>(null)
   readonly reviewMissing = ref<'not-verified' | null>(null)
-  readonly stopped = ref(false)
-  readonly error = shallowRef<string | null>(null)
   readonly importing = ref(false)
   readonly imported = shallowRef<ImportedLog | null>(null)
   readonly importStopped = ref(false)
@@ -167,12 +163,26 @@ class Flights implements FlightsModel {
    * @param deps the client
    */
   constructor(private readonly deps: FlightsDeps) {
-    deps.client.onEvent('logs.local.progress', progress => {
-      const reading = progress.key === this.open.value && this.phase.value === 'reading'
-      if (reading || this.importing.value) {
-        this.progress.value = { bytes: asNumber(progress.bytes), total: asNumber(progress.total) }
-      }
-    })
+    super(deps.client, ['reading', 'loading'])
+  }
+
+  /**
+   * Whether a progress event is shown: the open log's while it is read (not while its charts are asked for), or an import's.
+   *
+   * @param progress the event
+   * @returns true when it is
+   */
+  protected counts(progress: LogsLocalProgress): boolean {
+    return (progress.key === this.open.value && this.phase.value === 'reading') || this.importing.value
+  }
+
+  /**
+   * Whether a log is being read or imported, or what is drawn of it is being asked for.
+   *
+   * @returns true while it is
+   */
+  protected busy(): boolean {
+    return this.importing.value || super.busy()
   }
 
   async refresh(): Promise<void> {
@@ -190,18 +200,9 @@ class Flights implements FlightsModel {
     }
   }
 
-  /**
-   * Whether a log is being read or imported, or what is drawn of it is being asked for.
-   *
-   * @returns true while it is
-   */
-  private isBusy(): boolean {
-    return this.importing.value || this.phase.value === 'reading' || this.phase.value === 'loading'
-  }
-
   async importFile(): Promise<void> {
     // The backend does one read at a time (BUSY).
-    if (this.isBusy()) {
+    if (this.busy()) {
       return
     }
     this.close()
@@ -279,13 +280,9 @@ class Flights implements FlightsModel {
 
   async select(key: string): Promise<void> {
     // The backend does one read at a time (BUSY): while a log is read, or its charts and review are asked for, none is opened.
-    if (this.isBusy()) {
+    if (!this.begin(key)) {
       return
     }
-    this.close()
-    this.stopped.value = false
-    this.open.value = key
-    this.phase.value = 'reading'
 
     try {
       const summary = await this.deps.client.call('logs.local.read', { key })
@@ -364,40 +361,16 @@ class Flights implements FlightsModel {
   }
 
   /**
-   * A call for the open log failed: stopping it by hand is not an error, anything else is shown.
+   * What a Stop asks the backend: an import that waits for a read names no log (it stops the import), a read its log.
    *
-   * @param key the log it was for
-   * @param error what it threw
+   * @returns the request
    */
-  private failed(key: string, error: unknown): void {
-    if (this.open.value !== key) {
-      return
-    }
-    this.progress.value = null
-
-    if (toBackendError(error).code === 'ABORTED') {
-      this.close()
-      this.stopped.value = true
-
-      return
-    }
-    this.phase.value = 'failed'
-    this.error.value = describeError(error)
+  protected cancelRequest(): { key?: string } {
+    return this.importing.value ? {} : super.cancelRequest()
   }
 
-  async cancel(): Promise<void> {
-    try {
-      await this.deps.client.call('logs.local.cancel', this.importing.value ? {} : { key: this.open.value ?? '' })
-    } catch (error) {
-      this.error.value = describeError(error)
-    }
-  }
-
-  close(): void {
-    this.open.value = null
-    this.phase.value = 'idle'
-    this.progress.value = null
-    this.summary.value = null
+  /** Forgets what the page found of the log that was open. */
+  protected reset(): void {
     this.modes.value = []
     this.series.value = {}
     this.review.value = null

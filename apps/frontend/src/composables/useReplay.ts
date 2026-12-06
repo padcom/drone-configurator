@@ -3,7 +3,8 @@
 // time, with progress and a way to stop). A log that is not verified is not looked into; a log with no position says so and why
 // (nothing is drawn, never a line at 0, 0). The moment of the replay is not here: it is the page's (the clock of the screen).
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
-import { type BackendClient, describeError, toBackendError } from '@/backend/client'
+import { type BackendClient, toBackendError } from '@/backend/client'
+import { LocalLogPass } from './localLogPass'
 import { say } from '@/i18n/say'
 import type { LocalLogSummary, ModeChange } from '@/generated/app'
 import type { ChartPoint } from '@/lib/charts/chart'
@@ -59,18 +60,12 @@ export interface ReplayModel {
 }
 
 /** The Replay model. */
-class Replay implements ReplayModel {
-  readonly open = ref<string | null>(null)
-  readonly phase = ref<ReplayPhase>('idle')
-  readonly progress = shallowRef<{ bytes: number, total: number } | null>(null)
-  readonly summary = shallowRef<LocalLogSummary | null>(null)
+class Replay extends LocalLogPass<ReplayPhase> implements ReplayModel {
   readonly track = shallowRef<ReplayTrack | null>(null)
   readonly jumps = shallowRef<Jump[]>([])
   readonly modes = shallowRef<ModeChange[]>([])
   readonly series = shallowRef<Record<string, ChartPoint[]>>({})
   readonly noneWhy = ref<string | null>(null)
-  readonly stopped = ref(false)
-  readonly error = shallowRef<string | null>(null)
 
   /**
    * Makes the model, and listens to the progress of passes.
@@ -78,21 +73,13 @@ class Replay implements ReplayModel {
    * @param deps the client
    */
   constructor(private readonly deps: ReplayDeps) {
-    deps.client.onEvent('logs.local.progress', progress => {
-      if (progress.key === this.open.value && ['reading', 'loading'].includes(this.phase.value)) {
-        this.progress.value = { bytes: asNumber(progress.bytes), total: asNumber(progress.total) }
-      }
-    })
+    super(deps.client, ['reading', 'loading'])
   }
 
   async choose(key: string): Promise<void> {
-    if (['reading', 'loading'].includes(this.phase.value)) {
+    if (!this.begin(key)) {
       return
     }
-    this.close()
-    this.stopped.value = false
-    this.open.value = key
-    this.phase.value = 'reading'
 
     try {
       const summary = await this.deps.client.call('logs.local.read', { key })
@@ -200,41 +187,8 @@ class Replay implements ReplayModel {
     }
   }
 
-  /**
-   * A call for the open log failed: stopping it by hand is not an error, anything else is shown.
-   *
-   * @param key the log it was for
-   * @param error what it threw
-   */
-  private failed(key: string, error: unknown): void {
-    if (this.open.value !== key) {
-      return
-    }
-    this.progress.value = null
-
-    if (toBackendError(error).code === 'ABORTED') {
-      this.close()
-      this.stopped.value = true
-
-      return
-    }
-    this.phase.value = 'failed'
-    this.error.value = describeError(error)
-  }
-
-  async cancel(): Promise<void> {
-    try {
-      await this.deps.client.call('logs.local.cancel', { key: this.open.value ?? '' })
-    } catch (error) {
-      this.error.value = describeError(error)
-    }
-  }
-
-  close(): void {
-    this.open.value = null
-    this.phase.value = 'idle'
-    this.progress.value = null
-    this.summary.value = null
+  /** Forgets what the page found of the log that was open. */
+  protected reset(): void {
     this.track.value = null
     this.jumps.value = []
     this.modes.value = []

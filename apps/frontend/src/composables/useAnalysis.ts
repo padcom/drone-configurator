@@ -6,7 +6,8 @@
 // with no step that holds says so, and what a window shows is what the log holds. One pass at a time, with progress and a way
 // to stop.
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
-import { type BackendClient, describeError, toBackendError } from '@/backend/client'
+import type { BackendClient } from '@/backend/client'
+import { LocalLogPass } from './localLogPass'
 import type { LocalLogSummary, LogsLocalSeries, SeriesResult } from '@/generated/app'
 import {
   type Candidate, type Cut, type LogStep, candidatesOf, loggedRate, ratePointsOf, rankedSteps, stepOfWindow,
@@ -137,19 +138,13 @@ function stepOf(answer: LogsLocalSeries, fields: { desired: string, actual: stri
 }
 
 /** The Analysis model. */
-class Analysis implements AnalysisModel {
-  readonly open = ref<string | null>(null)
-  readonly phase = ref<AnalysisPhase>('idle')
+class Analysis extends LocalLogPass<AnalysisPhase> implements AnalysisModel {
   readonly axis = ref<Axis>('roll')
-  readonly summary = shallowRef<LocalLogSummary | null>(null)
   readonly rateHz = ref<number | null>(null)
   readonly steps = shallowRef<LogStep[]>([])
   readonly chosen = ref(0)
   readonly reason = ref<NoneReason | null>(null)
-  readonly progress = shallowRef<{ bytes: number, total: number } | null>(null)
   readonly measured = ref<{ done: number, of: number } | null>(null)
-  readonly stopped = ref(false)
-  readonly error = shallowRef<string | null>(null)
   /** Stop was pressed: the pass ends before its next request, whether or not the backend had one to cancel. */
   private stopping = false
 
@@ -159,29 +154,13 @@ class Analysis implements AnalysisModel {
    * @param deps the client
    */
   constructor(private readonly deps: AnalysisDeps) {
-    deps.client.onEvent('logs.local.progress', progress => {
-      if (progress.key === this.open.value && ['reading', 'finding', 'measuring'].includes(this.phase.value)) {
-        this.progress.value = { bytes: asNumber(progress.bytes), total: asNumber(progress.total) }
-      }
-    })
-  }
-
-  /**
-   * Whether a pass is under way.
-   *
-   * @returns true while the log is read or looked at
-   */
-  private busy(): boolean {
-    return ['reading', 'finding', 'measuring'].includes(this.phase.value)
+    super(deps.client, ['reading', 'finding', 'measuring'])
   }
 
   async choose(key: string): Promise<void> {
-    if (this.busy()) {
+    if (!this.begin(key)) {
       return
     }
-    this.close()
-    this.open.value = key
-    this.phase.value = 'reading'
 
     try {
       this.summary.value = await this.deps.client.call('logs.local.read', { key })
@@ -340,29 +319,6 @@ class Analysis implements AnalysisModel {
     }
   }
 
-  /**
-   * A call for the open log failed: stopping it by hand is not an error, anything else is shown.
-   *
-   * @param key the log it was for
-   * @param error what it threw
-   */
-  private failed(key: string, error: unknown): void {
-    if (this.open.value !== key) {
-      return
-    }
-    this.progress.value = null
-    this.measured.value = null
-
-    if (toBackendError(error).code === 'ABORTED') {
-      this.close()
-      this.stopped.value = true
-
-      return
-    }
-    this.phase.value = 'failed'
-    this.error.value = describeError(error)
-  }
-
   async cancel(): Promise<void> {
     if (!this.busy()) {
       return
@@ -371,22 +327,25 @@ class Analysis implements AnalysisModel {
     // nothing for the backend to cancel, and that is not an error.
     this.stopping = true
 
-    try {
-      await this.deps.client.call('logs.local.cancel', { key: this.open.value ?? '' })
-    } catch {
-      // (the pass ends by the flag)
-    }
+    await super.cancel()
   }
 
-  close(): void {
-    this.open.value = null
-    this.phase.value = 'idle'
-    this.summary.value = null
+  /** A Stop between two requests has nothing to cancel in the backend, and that is no error: the pass ends by the flag. */
+  protected cancelFailed(): void {
+    // (the pass ends by the flag)
+  }
+
+  /** A pass that failed has measured nothing that is shown. */
+  protected forgetPartial(): void {
+    this.measured.value = null
+  }
+
+  /** Forgets what the page found of the log that was open. */
+  protected reset(): void {
     this.rateHz.value = null
     this.steps.value = []
     this.chosen.value = 0
     this.reason.value = null
-    this.progress.value = null
     this.measured.value = null
     this.stopped.value = false
     this.stopping = false
