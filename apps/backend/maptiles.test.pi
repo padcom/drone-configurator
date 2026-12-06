@@ -26,8 +26,9 @@ import {
   encodeSettingsPatch,
 } from "./generated/app"
 import { TileMeta, textOfMeta } from "./mapcache"
-import { activeRequests, cacheForTests, capForTests, clockForTests, keepMsOf, reachText, restartForTests } from "./maptiles"
+import { activeRequests, cacheForTests, capForTests, keepMsOf, reachText, restartForTests } from "./maptiles"
 import { restartForTests as restartSettings, useDirectoryForTests } from "./settings"
+import { clockAtForTests } from "./clock"
 import { Frontend, start } from "./testing"
 
 /// What the fake tile server does, and what it saw.
@@ -441,12 +442,12 @@ async function leavesTheBackoffWhenItsTimeIsOverByTheTimer(): Promise<void> thro
 async function leavesTheBackoffAtTheNextCheckByTheClockAndOnAChangeOfSettings(): Promise<void> throws Error {
   const r = await rig(10000, 0, 60000)
   const start = Date.now() as int
-  clockForTests(start)
+  clockAtForTests(start)
   fake.status = 500
   expect(codeOf(await tileEnvelope(r, 1, 0, 0))).toBe("UNAVAILABLE")
   expect(heardStates(r)).toEqual(["backing-off"])
   // A minute and a half later (the clock, not the timer): the next check leaves it, once.
-  clockForTests(start + 90000)
+  clockAtForTests(start + 90000)
   await sourcesOf(r)
   expect(heardStates(r)).toEqual(["backing-off", "online"])
   // The next trouble backs off for longer; a change of settings leaves it: offline says offline, and on again it is backing off again.
@@ -459,10 +460,10 @@ async function leavesTheBackoffAtTheNextCheckByTheClockAndOnAChangeOfSettings():
   await setting(r, "map.enabled", "false")
   await sourcesOf(r)
   await setting(r, "map.enabled", "true")
-  clockForTests(start + 90000 + 130000)
+  clockAtForTests(start + 90000 + 130000)
   await sourcesOf(r)
   expect(heardStates(r)).toEqual(["backing-off", "online", "backing-off", "offline", "backing-off", "disabled", "online"])
-  clockForTests(-1)
+  clockAtForTests(-1)
   await done(r)
 }
 

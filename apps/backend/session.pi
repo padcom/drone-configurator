@@ -21,6 +21,7 @@ import {
 import { Connection, ConnectionState, ConnectRequest, VehicleInfo, encodeConnection } from "./generated/app"
 import { Beats } from "./heartbeat"
 import { paramCache } from "./paramcache"
+import { now } from "./clock"
 
 /// A service that listens to the vehicle while a session is up. `attach` is called once the
 /// autopilot is identified (`link.sysid` and `link.compid` say which one to listen to), `detach`
@@ -295,7 +296,7 @@ export const REBOOT_UNSURE_MS: int = 10000
 /// did not answer (for a few seconds: the command may have arrived).
 export function rebootExpected(): bool {
   const window = if (link.rebootUnsure) REBOOT_UNSURE_MS else REBOOT_WINDOW_MS
-  return link.rebootAt > 0 && (Date.now() as int) - link.rebootAt < window
+  return link.rebootAt > 0 && now() - link.rebootAt < window
 }
 
 // --- the operations on the vehicle that must not meet ------------------------------------------------------------------------------------
@@ -361,7 +362,7 @@ export function requireArduPilot(what: string): void throws CommunicatorError {
 export function requireDisarmed(toDo: string): void throws CommunicatorError {
   const armed = armedState()
   if (armed == null) {
-    const why = if ((Date.now() as int) < link.armHoldUntil) "an arm is in flight" else "no heartbeat for 3 s"
+    const why = if (now() < link.armHoldUntil) "an arm is in flight" else "no heartbeat for 3 s"
     throw new CommunicatorError("STATE_UNKNOWN", `the vehicle's state is unknown (${why})`)
   }
   if (armed!) {
@@ -375,7 +376,7 @@ export const ARMED_FRESH_MS: int = 3000
 /// Whether the autopilot is armed: true or false when its heartbeat is recent, null when there has been none, it is older than
 /// `ARMED_FRESH_MS`, or an arm is in flight (`holdArmed`): not known, which the callers treat as armed.
 export function armedState(): bool? {
-  if ((Date.now() as int) < link.armHoldUntil) {
+  if (now() < link.armHoldUntil) {
     return null
   }
   heartbeatArmedState()
@@ -383,7 +384,7 @@ export function armedState(): bool? {
 
 /// The same from the heartbeat alone (what the arming service itself looks at: it must not be held off by its own arm).
 export function heartbeatArmedState(): bool? {
-  if (link.heartbeatAt == 0 || (Date.now() as int) - link.heartbeatAt > ARMED_FRESH_MS) {
+  if (link.heartbeatAt == 0 || now() - link.heartbeatAt > ARMED_FRESH_MS) {
     return null
   }
   return link.armed
@@ -391,7 +392,7 @@ export function heartbeatArmedState(): bool? {
 
 /// An arm is in flight, or its answer is not known: for `ms` the armed state is not known (see `armHoldUntil`). It only ever grows.
 export function holdArmed(ms: int): void {
-  const until = (Date.now() as int) + ms
+  const until = now() + ms
   if (until > link.armHoldUntil) {
     link.armHoldUntil = until
   }
@@ -400,7 +401,7 @@ export function holdArmed(ms: int): void {
 /// The answer to the arm is known (or is not coming): the hold ends `ms` from now, whatever it was (it only grew until now: an arm
 /// that was accepted at once must not keep the state unknown for the time it would have waited for an answer).
 export function holdArmedFor(ms: int): void {
-  link.armHoldUntil = (Date.now() as int) + ms
+  link.armHoldUntil = now() + ms
 }
 
 /// The arm was refused: the vehicle did not arm, nothing is held any more.

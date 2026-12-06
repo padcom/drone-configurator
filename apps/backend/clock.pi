@@ -1,0 +1,26 @@
+// The time of the backend's rules (a heartbeat's age, a reboot's window, a cache's age): the real time, which a test can move
+// ahead or stand still, one way for every module (metadata and the map tiles each had their own).
+
+class Clock {
+  /// How far the clock runs ahead of the real time (ms).
+  public aheadMs: int = 0
+  /// Where the clock stands (ms since 1970), or -1 while it runs.
+  public atMs: int = -1
+}
+
+const clock = new Clock()
+
+/// The time now (ms since 1970).
+export function now(): int {
+  if (clock.atMs >= 0) clock.atMs else (Date.now() as int) + clock.aheadMs
+}
+
+/// For the tests: the clock runs `ms` ahead of the real time (0 puts it back).
+export function clockAheadForTests(ms: int): void {
+  clock.aheadMs = ms
+}
+
+/// For the tests: the clock stands at `ms` (-1 lets it run again).
+export function clockAtForTests(ms: int): void {
+  clock.atMs = ms
+}

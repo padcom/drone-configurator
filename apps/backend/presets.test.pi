@@ -25,7 +25,7 @@ import {
   encodePresetAsk,
   encodePresetsAsk,
 } from "./generated/app"
-import { clockForTests } from "./metadata"
+import { clockAheadForTests } from "./clock"
 import { fileUrl, isHash, isParamFileName, isPlainPath, isRef, listUrl, looksLikeParams, useServerForTests } from "./presets"
 import { restartForTests as restartSettings, useDirectoryForTests } from "./settings"
 import { Frontend, start } from "./testing"
@@ -140,7 +140,7 @@ async function rig(): Promise<Rig> throws Error {
   await mkdir(root, true)
   useDirectoryForTests(root)
   restartSettings()
-  clockForTests(0)
+  clockAheadForTests(0)
   fake.hits = []
   fake.mode = "ok"
   fake.tags = ["Copter-4.6.2"]
@@ -152,7 +152,7 @@ async function rig(): Promise<Rig> throws Error {
 async function done(r: Rig): Promise<void> throws Error {
   await r.server.shutdown()
   useServerForTests(null)
-  clockForTests(0)
+  clockAheadForTests(0)
   await remove(r.root, true)
 }
 
@@ -243,7 +243,7 @@ async function listsAtTheVehiclesTagOnceAndKeepsItForGood(): Promise<void> throw
   expect(fake.accept).toBe("application/vnd.github+json")
   expect(fake.userAgent.startsWith("DroneConfigurator/")).toBe(true)
   // A tag never changes: a year later it is still the disk's, without asking GitHub.
-  clockForTests(365 * 86400000)
+  clockAheadForTests(365 * 86400000)
   const again = await list(r, copter("4.6.2"))
   expect(again.fromCache).toBe(true)
   expect(again.stale).toBe(false)
@@ -277,10 +277,10 @@ async function usesMasterAndSaysWhyWithoutTheVehiclesTag(): Promise<void> throws
 async function asksForMastersAgainAfterSevenDaysAndIsStaleWhenGitHubIsGone(): Promise<void> throws Error {
   const r = await rig()
   await list(r, copter(null))
-  clockForTests(6 * 86400000)
+  clockAheadForTests(6 * 86400000)
   expect((await list(r, copter(null))).fromCache).toBe(true)
   expect(fake.hits.length).toBe(1)
-  clockForTests(8 * 86400000)
+  clockAheadForTests(8 * 86400000)
   fake.mode = "down"
   const stale = await list(r, copter(null))
   expect(stale.fromCache).toBe(true)

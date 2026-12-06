@@ -34,6 +34,7 @@ import { CachedTile, TileCache, TileMeta } from "./mapcache"
 import { CUSTOM_ID, OSM_ID, Source, customSource, hostOf, openStreetMap, templateProblem, tileProblem, urlOf } from "./mapsource"
 import { cacheDirectory, settingsAreDefaults, uiValue } from "./settings"
 import { flagOf } from "./util"
+import { now } from "./clock"
 
 /// The version of the app in the User-Agent (the version of the project).
 const APP_VERSION: string = "0.1.0"
@@ -104,8 +105,6 @@ class State {
   public backoffMs: int = 0
   /// Why the backend is staying away from the server.
   public backoffReason: string = ""
-  /// For tests: this time (milliseconds since 1970) in place of the clock, or -1.
-  public clock: int = -1
   /// Goes up when the state is forgotten, so that a timer that was set before it does nothing.
   public epoch: int = 0
   /// The last state sent in `map.status` (the map starts online: that is not news).
@@ -143,7 +142,6 @@ export function restartForTests(timeoutMs: int, spacingMs: int, backoffFirstMs: 
   state.backoffUntil = 0
   state.backoffMs = 0
   state.backoffReason = ""
-  state.clock = -1
   state.epoch += 1
   state.waitMs = waitMs
   state.said = "online"
@@ -153,11 +151,6 @@ export function restartForTests(timeoutMs: int, spacingMs: int, backoffFirstMs: 
   state.spacingMs = spacingMs
   state.backoffFirstMs = backoffFirstMs
   state.capBytes = -1
-}
-
-/// For tests: the time in milliseconds since 1970 that the backend sees, in place of the clock; -1 gives the clock back.
-export function clockForTests(ms: int): void {
-  state.clock = ms
 }
 
 /// For tests: a cap of the cache in bytes, in place of the setting's.
@@ -173,10 +166,6 @@ export function activeRequests(): int {
 /// For tests: the cache, once something made it.
 export function cacheForTests(): TileCache? {
   return state.cache
-}
-
-function now(): int {
-  if (state.clock >= 0) state.clock else Date.now() as int
 }
 
 /// Sends the state of the map's tiles, when it is not the one that was sent last.

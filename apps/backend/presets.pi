@@ -39,11 +39,11 @@ import {
   connectedVehicle,
   downloadText,
   isVersion,
-  now,
   readCached,
   versionedFolder,
   writeEntry,
 } from "./metadata"
+import { now } from "./clock"
 
 /// GitHub's API for ArduPilot's repository, and its raw files.
 const API_BASE: string = "https://api.github.com/repos/ArduPilot/ardupilot/"

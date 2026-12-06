@@ -36,6 +36,7 @@ import { USER_AGENT } from "./maptiles"
 import { connectedLink, link, vehicleVersion } from "./session"
 import { cacheDirectory } from "./settings"
 import { releaseOf, versionText } from "./vehicleinfo"
+import { now } from "./clock"
 
 /// ArduPilot's server of parameter definitions.
 const DEFAULT_SERVER: string = "https://autotest.ardupilot.org/Parameters/"
@@ -58,7 +59,6 @@ const CONNECT_MS: int = 10000
 /// What can be changed by the tests: the server, the clock, and the size and the time of a part.
 class Config {
   public server: string? = null
-  public clockOffsetMs: int = 0
   public partBytes: int = PART_BYTES
   public partMs: int = PART_MS
   /// Where `metadata.progress` goes (set by `register`).
@@ -76,16 +76,6 @@ const config = new Config()
 /// For tests: the server to ask (null: the default, or the environment's).
 export function useServerForTests(url: string?): void {
   config.server = url
-}
-
-/// For tests: moves the clock `ms` ahead (a cached latest file goes stale).
-export function clockForTests(ms: int): void {
-  config.clockOffsetMs = ms
-}
-
-/// The time now (ms), as the cache sees it (the tests move it).
-export function now(): int {
-  return (Date.now() as int) + config.clockOffsetMs
 }
 
 /// The server's address, ending in `/`.

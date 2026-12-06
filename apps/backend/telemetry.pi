@@ -21,6 +21,7 @@ import {
 import { ConnectionState, HomeGroup, PositionGroup, PrearmGroup, Telemetry, decodeTelemetryParams, encodeTelemetry } from "./generated/app"
 import { Groups, Wish, wishes } from "./groups"
 import { SessionPart, link } from "./session"
+import { now } from "./clock"
 
 /// Registers the service's subscription on `c`, and its part of the session.
 export function register(c: Communicator): void {
@@ -153,7 +154,7 @@ class Heard implements SessionPart {
       heardHeartbeat = true
       // The session keeps the armed state too (reboot.pi decides on it): the telemetry is not what is asked.
       link.armed = armed
-      link.heartbeatAt = lastHeartbeat
+      link.heartbeatAt = now()
       systemStatus = m.systemStatus as int
     } else if (m instanceof SysStatus) {
       // UINT16_MAX: the vehicle doesn't know its voltage.

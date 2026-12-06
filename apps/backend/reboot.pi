@@ -16,6 +16,7 @@ import { delay } from "std/timers"
 import { CommandAck, CommandLong, MavCmd, MavLinkConnection, MavLinkError, MavResult, Received } from "padcom/pikoc-mavlink"
 import { RebootResult, RebootResultResult, encodeRebootResult } from "./generated/app"
 import { connectedLink, link, refuseBusy, requireDisarmed } from "./session"
+import { now } from "./clock"
 
 /// How long the waits are (ms); the tests shorten them.
 class Waits {
@@ -162,7 +163,7 @@ async function reboot(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> thr
   if (sameSession && (out.result == RebootResultResult.Accepted || out.result == RebootResultResult.NoAnswer)) {
     // Accepted: it is going to reboot. No answer: it may. Either way the link going quiet is a reboot, and a second request
     // is refused (for good once accepted, for a few seconds after silence).
-    link.rebootAt = Date.now() as int
+    link.rebootAt = now()
     link.rebootUnsure = out.result == RebootResultResult.NoAnswer
   }
   encodeRebootResult(out)

@@ -24,8 +24,9 @@ import {
   encodeConnectRequest,
   encodeMetadataAsk,
 } from "./generated/app"
-import { clockForTests, isVersion, isWhole, kindOfType, partsForTests, totalOfRange, urlOf, useServerForTests } from "./metadata"
+import { isVersion, isWhole, kindOfType, partsForTests, totalOfRange, urlOf, useServerForTests } from "./metadata"
 import { restartForTests as restartSettings, useDirectoryForTests } from "./settings"
+import { clockAheadForTests } from "./clock"
 import { Frontend, start } from "./testing"
 
 const XML_457: string = "<?xml version=\"1.0\"?>\n<paramfile>\n  <vehicles>\n    <parameters name=\"ArduCopter\">\n      <param humanName=\"RTL altitude\" name=\"ArduCopter:RTL_ALT\" documentation=\"Height to return at.\" user=\"Standard\">\n        <field name=\"Units\">cm</field>\n      </param>\n    </parameters>\n  </vehicles>\n</paramfile>\n"
@@ -136,7 +137,7 @@ async function rig(): Promise<Rig> throws Error {
   await mkdir(root, true)
   useDirectoryForTests(root)
   restartSettings()
-  clockForTests(0)
+  clockAheadForTests(0)
   fake.hits = []
   fake.mode = "ok"
   fake.ranges = false
@@ -156,7 +157,7 @@ async function done(r: Rig): Promise<void> throws Error {
   partsForTests(131072, 30000)
   await r.server.shutdown()
   useServerForTests(null)
-  clockForTests(0)
+  clockAheadForTests(0)
   await remove(r.root, true)
 }
 
@@ -192,7 +193,7 @@ async function takesTheExactVersionFromTheServerAndKeepsIt(): Promise<void> thro
   expect(fake.hits[0]).toBe("/versioned/Copter/stable-4.5.7/apm.pdef.xml")
   expect(fake.userAgent.startsWith("DroneConfigurator/")).toBe(true)
   // The next is the disk's, without asking the server, even a year later (a released version never changes).
-  clockForTests(365 * 86400000)
+  clockAheadForTests(365 * 86400000)
   const again = await fileFor(r, copter("4.5.7"))
   expect(again.fromCache).toBe(true)
   expect(again.exact).toBe(true)
@@ -251,7 +252,7 @@ async function usesWhatIsKeptWhenTheServerIsGone(): Promise<void> throws Error {
   expect(fresh.stale).toBe(false)
   expect(fake.hits.length).toBe(0)
   // After that it is asked for again, and the one kept is given, marked stale, while the server is down.
-  clockForTests(8 * 86400000)
+  clockAheadForTests(8 * 86400000)
   const stale = await fileFor(r, copter(null))
   expect(stale.fromCache).toBe(true)
   expect(stale.stale).toBe(true)
