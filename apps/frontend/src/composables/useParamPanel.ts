@@ -4,10 +4,11 @@
 // nothing else is written from it. A Setup write is GUARDED: it is refused while the vehicle is armed, or may be (unknown counts
 // as armed), by the queue here and by the backend, and the panel says why instead of failing.
 import { type ComputedRef, type ShallowRef, computed, shallowRef, watch } from 'vue'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from './useArmGrace'
 import type { FieldFacts, WriteState } from '@/lib/params/fieldState'
 import { type ValueType, canonical } from '@/lib/params/paramValue'
 import type { ConfiguratorHandle } from './useConfigurator'
+import { vehicleBlock } from '@/lib/app/armed'
 
 /** Why the panel cannot be written now, or null. */
 export type PanelBlock = 'offline' | 'loading' | 'armed' | 'unknown' | null
@@ -98,13 +99,11 @@ function listBlock(connected: boolean, list: string): PanelBlock {
  * @returns the reason, or null
  */
 function armedBlock(armed: boolean | undefined, tuning: boolean): PanelBlock {
-  if (armed === undefined) {
-    return 'unknown'
-  }
+  const block = vehicleBlock(true, armed)
 
   // The Tune screen is for a vehicle in flight too (the leader's decision Q7): armed blocks nothing there, only a state that is
   // not known.
-  return armed && !tuning ? 'armed' : null
+  return tuning && block === 'armed' ? null : block
 }
 
 /**
@@ -191,9 +190,9 @@ class Panel implements ParamPanel {
     this.blocked = computed(() => {
       const connected = fields.connection.value.state === 'connected'
 
-      return listBlock(connected, parameters.list.value) ?? armedBlock(armedOf(fields.telemetry.value), tuning)
+      return listBlock(connected, parameters.list.value) ?? armedBlock(armedNow(fields.telemetry.value), tuning)
     })
-    this.armed = computed(() => armedOf(fields.telemetry.value) === true)
+    this.armed = computed(() => armedNow(fields.telemetry.value) === true)
     this.writing = computed(() => staged.writing.value || parameters.lock.busy.value)
     // What was written needs a reboot to take effect: that is said until the link goes (the vehicle rebooted, or was
     // disconnected).

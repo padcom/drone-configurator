@@ -23,6 +23,7 @@ import { useCommandRunner } from '@/composables/useCommandRunner'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { checksOf } from '@/lib/fly/prearm'
 import type { MenuItem } from '@/lib/ui/menuKeys'
+import { type ArmedState, armedStateOf } from '@/lib/app/armed'
 
 /**
  * Which controls fit the state of the vehicle.
@@ -30,12 +31,8 @@ import type { MenuItem } from '@/lib/ui/menuKeys'
  * @param armed whether it is armed, or undefined when that is not known
  * @returns `disarmed` (none), or `armed` or `unknown` (disarm, and the stop)
  */
-function stateOf(armed: boolean | undefined): 'armed' | 'disarmed' | 'unknown' {
-  if (armed === undefined) {
-    return 'unknown'
-  }
-
-  return armed ? 'armed' : 'disarmed'
+function stateOf(armed: boolean | undefined): ArmedState {
+  return armedStateOf(armed)
 }
 
 const { t } = useI18n()

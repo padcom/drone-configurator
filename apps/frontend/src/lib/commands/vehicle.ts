@@ -5,6 +5,8 @@
 import type { Availability, Command, CommandContext, CommandOutcome, RebootResult, VehicleFacts } from './command'
 import type { SafetyOptions } from '@/lib/app/safety'
 import { refusalKeyOf, tellRefusal, tellResult } from './rebootReport'
+import { disarmedBlock } from '@/lib/app/armed'
+import { connectionBlocker, no, workBlocker } from './availability'
 
 /** The group of the commands that act on the vehicle. */
 export const VEHICLE_GROUP = 'palette.group.vehicle'
@@ -18,25 +20,13 @@ export interface RebootOutcome extends CommandOutcome {
 }
 
 /**
- * A reason a command may not run, as the palette shows it.
- *
- * @param reasonKey the message that says it
- * @returns the availability
- */
-const no = (reasonKey: string): Availability => ({ enabled: false, reasonKey })
-
-/**
  * The reason a vehicle that is not known to be disarmed may not be rebooted.
  *
  * @param armed whether it is armed, if that is known
  * @returns the message of the reason, or null when it is known to be disarmed
  */
 function armReason(armed: boolean | undefined): string | null {
-  if (armed === undefined) {
-    return 'palette.reason.stateUnknown'
-  }
-
-  return armed ? 'palette.reason.armed' : null
+  return disarmedBlock(armed, { unknown: 'palette.reason.stateUnknown', armed: 'palette.reason.armed' })
 }
 
 /**
@@ -47,12 +37,7 @@ function armReason(armed: boolean | undefined): string | null {
  * @returns the message of the reason, or null when nothing does
  */
 function blocker(vehicle: VehicleFacts): string | null {
-  if (vehicle.connection().state !== 'connected') {
-    return 'palette.reason.notConnected'
-  }
-  const busy = vehicle.busy()
-
-  return armReason(vehicle.armed()) ?? (busy === null ? null : `palette.reason.${busy}`)
+  return connectionBlocker(vehicle) ?? armReason(vehicle.armed()) ?? workBlocker(vehicle)
 }
 
 /** Restarts the flight controller. */

@@ -8,21 +8,11 @@
 // once; the backend
 // refuses before it sends what the vehicle must not be asked (`NOT_HOVERING`, `STALE_POSITION`, ...).
 import type { Availability, Command, CommandContext, CommandOutcome } from './command'
-import { connectionBlocker, namedVehicle, no, workBlocker } from './arming'
+import { connectionBlocker, namedVehicle, no, stateBlocker, workBlocker } from './availability'
 import { armingRefusalKeyOf, tellArming, tellArmingRefusal } from './armingReport'
 import { VEHICLE_GROUP } from './vehicle'
 import { homeHereBlock } from '@/lib/fly/guided'
 import type { SafetyOptions } from '@/lib/app/safety'
-
-/**
- * Whether the vehicle's state is known (armed or not: both may set home).
- *
- * @param ctx the context
- * @returns the reason, or null
- */
-function stateBlocker(ctx: CommandContext): string | null {
-  return ctx.vehicle.armed() === undefined ? 'palette.reason.stateUnknown' : null
-}
 
 /**
  * What the rules of guided control say is missing.

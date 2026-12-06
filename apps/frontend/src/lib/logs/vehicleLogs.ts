@@ -1,6 +1,7 @@
 // What the "On the vehicle" list works out from the logs and their progress. Pure, so that the rules of the safety register
 // (no download or erase while armed, or while it is not known that the vehicle is disarmed) are tested without a component.
 import type { LogsProgress, VehicleLog } from '@/generated/app'
+import { vehicleBlock } from '@/lib/app/armed'
 
 /** Why the vehicle's logs cannot be downloaded or erased now; null when they can. */
 export type Blocked = 'offline' | 'armed' | 'unknown' | 'busy' | 'reading' | null
@@ -18,11 +19,7 @@ export type LogState = 'new' | 'unchecked' | 'noChecksum' | 'downloaded' | 'queu
  * @returns the reason, or null for a vehicle that is known to be disarmed
  */
 function armedBlock(armed: boolean | undefined): Blocked {
-  if (armed === undefined) {
-    return 'unknown'
-  }
-
-  return armed ? 'armed' : null
+  return vehicleBlock(true, armed)
 }
 
 /**

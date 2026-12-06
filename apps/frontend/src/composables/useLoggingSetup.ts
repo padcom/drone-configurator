@@ -4,7 +4,7 @@
 // (or may be: an unknown state counts as armed).
 import { type ComputedRef, type ShallowRef, computed, shallowRef } from 'vue'
 import type { LocalLog, Param } from '@/generated/app'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from './useArmGrace'
 import {
   BATCH_COUNT,
   BATCH_INTERVAL,
@@ -109,7 +109,7 @@ class Logging implements LoggingModel {
    */
   constructor(private readonly deps: LoggingDeps) {
     this.available = computed(() => this.has(LOG_BITMASK))
-    this.armed = computed(() => armedOf(deps.telemetry()) !== false)
+    this.armed = computed(() => armedNow(deps.telemetry()) !== false)
     this.editable = computed(() => MASKS.every(id => !this.has(id) || isMask(this.vehicleValue(id))))
     this.named = computed(() => Object.keys(deps.metadata().get(LOG_BITMASK)?.bits ?? {}).length > 0)
     this.streams = computed(() => streamRows(deps.metadata(), this.vehicleValue(LOG_BITMASK))

@@ -3,6 +3,7 @@
 // page.
 import type { IconName } from '@/lib/ui/icons'
 import type { SigningStatus } from '@/generated/app'
+import { disarmedBlock } from '@/lib/app/armed'
 
 /** The state of the link's signing. */
 export type SigningState = SigningStatus['state']
@@ -60,11 +61,7 @@ export function signingLook(state: SigningState): SigningLook {
  * @returns the message's key, or null
  */
 function armedBlock(armed: boolean | undefined): string | null {
-  if (armed === undefined) {
-    return 'setup.signing.blocked.unknown'
-  }
-
-  return armed ? 'setup.signing.blocked.armed' : null
+  return disarmedBlock(armed, { unknown: 'setup.signing.blocked.unknown', armed: 'setup.signing.blocked.armed' })
 }
 
 /**

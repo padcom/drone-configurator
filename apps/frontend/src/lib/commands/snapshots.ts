@@ -6,14 +6,7 @@ import type { Availability, Command, CommandContext, CommandOutcome } from './co
 import { PARAMETERS_GROUP } from './metadata'
 import { PARAM_FILE_FORMATS, type ParamFileFormat } from '@/lib/params/paramFile'
 import { PRODUCT_SCREENS } from '@/screens/registry'
-
-/**
- * A reason a command may not run.
- *
- * @param reasonKey the message that says it
- * @returns the availability
- */
-const no = (reasonKey: string): Availability => ({ enabled: false, reasonKey })
+import { connectionBlocker, no } from './availability'
 
 /** Downloads the parameters from the vehicle again. */
 export class DownloadParameters implements Command {
@@ -38,8 +31,9 @@ export class DownloadParameters implements Command {
    * @returns whether it may, and if not why
    */
   isEnabled(ctx: CommandContext): Availability {
-    if (ctx.vehicle.connection().state !== 'connected') {
-      return no('palette.reason.notConnected')
+    const offline = connectionBlocker(ctx.vehicle)
+    if (offline !== null) {
+      return no(offline)
     }
     if (ctx.vehicle.busy() === 'downloading') {
       return no('palette.reason.downloading')
@@ -248,8 +242,9 @@ export class CompareWithDefaults implements Command {
    * @returns whether it may, and if not why
    */
   isEnabled(ctx: CommandContext): Availability {
-    if (ctx.vehicle.connection().state !== 'connected') {
-      return no('palette.reason.notConnected')
+    const offline = connectionBlocker(ctx.vehicle)
+    if (offline !== null) {
+      return no(offline)
     }
 
     return ctx.params.count() === 0 ? no('palette.reason.noParameters') : notWhileBusy(ctx)
@@ -297,8 +292,9 @@ export class ShowFramePresets implements Command {
    * @returns whether it may, and if not why
    */
   isEnabled(ctx: CommandContext): Availability {
-    if (ctx.vehicle.connection().state !== 'connected') {
-      return no('palette.reason.notConnected')
+    const offline = connectionBlocker(ctx.vehicle)
+    if (offline !== null) {
+      return no(offline)
     }
 
     return ctx.params.count() === 0 ? no('palette.reason.noParameters') : { enabled: true }

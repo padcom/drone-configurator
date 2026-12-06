@@ -5,8 +5,7 @@
 // complete list of
 // its parameters, not coming home or landing, and near a stop (it cancels what the vehicle flies to).
 import type { Availability, Command, CommandContext, CommandOutcome } from './command'
-import { connectionBlocker, no, workBlocker } from './arming'
-import { armedBlocker } from './goHere'
+import { connectionBlocker, flyingBlocker, no, workBlocker } from './availability'
 import { VEHICLE_GROUP } from './vehicle'
 import { changeAltitudeBlock } from '@/lib/fly/guided'
 
@@ -25,7 +24,7 @@ function guidedBlocker(ctx: CommandContext): string | null {
 // What stands in the way of a change of altitude, in the order the user should see it.
 const BLOCKERS: readonly ((ctx: CommandContext) => string | null)[] = [
   ctx => connectionBlocker(ctx.vehicle),
-  armedBlocker,
+  flyingBlocker,
   ctx => workBlocker(ctx.vehicle),
   guidedBlocker,
 ]

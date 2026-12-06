@@ -6,7 +6,8 @@
 import { type ComputedRef, type Ref, type ShallowRef, computed, shallowRef, watch } from 'vue'
 import { type BackendClient, toBackendError } from '@/backend/client'
 import type { CalibrationKind, CalibrationResult, CalibrationState, Connection, Telemetry } from '@/generated/app'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from './useArmGrace'
+import { vehicleBlock } from '@/lib/app/armed'
 
 /** Why no calibration can start now: no vehicle, an armed one, or one whose armed state is not known (it counts as armed). */
 export type CalibrationBlock = 'offline' | 'armed' | 'unknown' | null
@@ -72,14 +73,7 @@ const IDLE: CalibrationState = { state: 'idle', texts: [] }
  * @returns the reason, or null
  */
 function blockOf(connected: boolean, armed: boolean | undefined): CalibrationBlock {
-  if (!connected) {
-    return 'offline'
-  }
-  if (armed === undefined) {
-    return 'unknown'
-  }
-
-  return armed ? 'armed' : null
+  return vehicleBlock(connected, armed)
 }
 
 /** The calibration. */
@@ -102,7 +96,7 @@ class Calibration implements CalibrationModel {
   constructor(private readonly deps: CalibrationDeps) {
     this.result = computed(() => this.state.value.result ?? null)
     this.running = computed(() => ['starting', 'running', 'review'].includes(this.state.value.state))
-    this.blocked = computed(() => blockOf(deps.connection.value.state === 'connected', armedOf(deps.telemetry.value)))
+    this.blocked = computed(() => blockOf(deps.connection.value.state === 'connected', armedNow(deps.telemetry.value)))
     deps.client.onEvent('calibration.progress', state => {
       this.state.value = state
     })

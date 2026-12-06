@@ -6,26 +6,11 @@
 // (the default)
 // that says how far, how high and how fast, or a hold. The flow after the confirmation is goHereFlow.ts.
 import type { Availability, Command, CommandContext, CommandOutcome } from './command'
-import { connectionBlocker, namedVehicle, no, workBlocker } from './arming'
+import { connectionBlocker, flyingBlocker, namedVehicle, no, workBlocker } from './availability'
 import { goHere, planOf, samePlace } from './goHereFlow'
 import { VEHICLE_GROUP } from './vehicle'
 import { type GuidedPreferences, type Place, altitudeToKeep, distanceM, goHereBlock, speedOf } from '@/lib/fly/guided'
 import type { SafetyOptions } from '@/lib/app/safety'
-
-/**
- * Whether the vehicle's state is known and it is armed.
- *
- * @param ctx the context
- * @returns the reason, or null
- */
-export function armedBlocker(ctx: CommandContext): string | null {
-  const armed = ctx.vehicle.armed()
-  if (armed === undefined) {
-    return 'palette.reason.stateUnknown'
-  }
-
-  return armed ? null : 'palette.reason.notArmed'
-}
 
 /**
  * How far a place is from a position that may not be known: whole metres, 0 when it is not.
@@ -77,7 +62,7 @@ function guidedBlocker(ctx: CommandContext): string | null {
 // What stands in the way of a Go here, in the order the user should see it.
 const BLOCKERS: readonly ((ctx: CommandContext) => string | null)[] = [
   ctx => connectionBlocker(ctx.vehicle),
-  armedBlocker,
+  flyingBlocker,
   ctx => workBlocker(ctx.vehicle),
   guidedBlocker,
 ]

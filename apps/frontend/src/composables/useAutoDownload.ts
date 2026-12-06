@@ -8,7 +8,7 @@
 // user starts goes on from; the app leaves no other).
 import { type Ref, type ShallowRef, shallowRef, watch } from 'vue'
 import type { Connection, Telemetry, VehicleLog } from '@/generated/app'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from './useArmGrace'
 import { say } from '@/i18n/say'
 import type { LogsModel } from './useVehicleLogs'
 import type { ToastInput } from './toasts'
@@ -100,7 +100,7 @@ class Landing {
   private mayGoOn(): boolean {
     const { connection, telemetry } = this.deps
 
-    return !this.cancelled && connection.value.state === 'connected' && armedOf(telemetry.value) === false && this.deps.enabled()
+    return !this.cancelled && connection.value.state === 'connected' && armedNow(telemetry.value) === false && this.deps.enabled()
   }
 
   /**
@@ -285,7 +285,7 @@ class Watcher {
 export function useAutoDownload(deps: AutoDownloadDeps): AutoDownload {
   const watcher = new Watcher(deps)
   // Immediately: a vehicle that is armed when the app looks is one that will land.
-  watch(() => armedOf(deps.telemetry.value), armed => watcher.changed(armed), { immediate: true })
+  watch(() => armedNow(deps.telemetry.value), armed => watcher.changed(armed), { immediate: true })
 
   return watcher
 }

@@ -6,7 +6,7 @@
 import { type ComputedRef, type Ref, type ShallowRef, computed, ref, shallowRef } from 'vue'
 import { type BackendClient, describeError, toBackendError } from '@/backend/client'
 import type { Connection, LogsProgress, Telemetry, VehicleLog, VehicleLogs as Listing } from '@/generated/app'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from './useArmGrace'
 import { say } from '@/i18n/say'
 import { type Blocked, blockedBy, notChecked, undownloadedIds } from '@/lib/logs/vehicleLogs'
 
@@ -104,7 +104,7 @@ class VehicleLogs implements LogsModel {
   constructor(private readonly deps: LogsDeps) {
     this.blocked = computed(() => blockedBy(
       this.deps.connection.value.state === 'connected',
-      armedOf(this.deps.telemetry.value),
+      armedNow(this.deps.telemetry.value),
       this.running.value,
       this.loading.value,
     ))

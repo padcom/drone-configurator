@@ -12,69 +12,7 @@ import type { ArmAnswer, Availability, Command, CommandContext, CommandOutcome, 
 import type { SafetyOptions } from '@/lib/app/safety'
 import { type ArmingKind, armingRefusalKeyOf, tellArming, tellArmingRefusal } from './armingReport'
 import { VEHICLE_GROUP } from './vehicle'
-
-/**
- * A reason a command may not run, as the palette shows it.
- *
- * @param reasonKey the message that says it
- * @param reasonParams what the message names
- * @returns the availability
- */
-export const no = (reasonKey: string, reasonParams?: Record<string, unknown>): Availability => (
-  { enabled: false, reasonKey, reasonParams }
-)
-
-/**
- * Whether there is a connected vehicle.
- *
- * @param vehicle the vehicle's facts
- * @returns the reason it may not be commanded, or null
- */
-export function connectionBlocker(vehicle: VehicleFacts): string | null {
-  return vehicle.connection().state === 'connected' ? null : 'palette.reason.notConnected'
-}
-
-/**
- * Whether the vehicle is in the state a command needs: known, and armed or disarmed as it says.
- *
- * @param armed what the vehicle's state is (undefined when it is not known)
- * @param needsArmed whether the command needs an armed vehicle
- * @returns the reason it may not run, or null
- */
-function armedBlocker(armed: boolean | undefined, needsArmed: boolean): string | null {
-  if (armed === undefined) {
-    return 'palette.reason.stateUnknown'
-  }
-  if (armed === needsArmed) {
-    return null
-  }
-
-  return needsArmed ? 'palette.reason.notArmed' : 'palette.reason.alreadyArmed'
-}
-
-/**
- * Whether parameter work stands in the way.
- *
- * @param vehicle the vehicle's facts
- * @returns the reason, or null
- */
-export function workBlocker(vehicle: VehicleFacts): string | null {
-  const busy = vehicle.busy()
-
-  return busy === null ? null : `palette.reason.${busy}`
-}
-
-/**
- * The vehicle as a question names it.
- *
- * @param ctx the context
- * @returns its name, or an empty string when none is connected
- */
-export function namedVehicle(ctx: CommandContext): string {
-  const info = ctx.vehicle.connection().vehicle
-
-  return info === undefined ? '' : ctx.say('topBar.vehicleValue', { ...info })
-}
+import { armedBlocker, connectionBlocker, namedVehicle, no, workBlocker } from './availability'
 
 /** What sends a command to the vehicle. */
 type Sender = () => ReturnType<VehicleFacts['arm']>

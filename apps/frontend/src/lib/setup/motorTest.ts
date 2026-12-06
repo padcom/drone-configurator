@@ -2,7 +2,7 @@
 // vehicle is never asked for more), why a test may not start, and the buttons of a frame (labelled by the TEST ORDER, A, B, C
 // ..., and put where the motor is on the frame, never named by an output). Nothing here talks to the vehicle.
 import type { Telemetry } from '@/generated/app'
-import { armedOf } from '@/lib/app/armed'
+import { armedOf, vehicleBlock } from '@/lib/app/armed'
 import { layoutOf, pointOf } from './frame'
 
 /** The most throttle (percent) a test is ever asked for: the backend refuses more, and so does the helper under it. */
@@ -75,11 +75,9 @@ export function clampThrottle(value: unknown): number {
  * @returns the reason, or null
  */
 function armedBlock(armed: boolean | undefined, testing: boolean): TestBlock {
-  if (armed === undefined) {
-    return 'unknown'
-  }
+  const block = vehicleBlock(true, armed)
 
-  return armed && !testing ? 'armed' : null
+  return testing && block === 'armed' ? null : block
 }
 
 /**

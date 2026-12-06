@@ -26,7 +26,7 @@ import { useRoute } from 'vue-router'
 import SectionNav from '@/components/ui/SectionNav.vue'
 import { useToasts } from '@/composables/toasts'
 import { useConfigurator } from '@/composables/useConfigurator'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from '@/composables/useArmGrace'
 import { SCREENS, sectionRouteName } from '@/screens/registry'
 
 const { t } = useI18n()
@@ -46,7 +46,7 @@ const tabs = computed(() => sections.map(section => ({
  * so the arming is told once, not again after each such moment.
  */
 const armed = ref(false)
-watch(() => armedOf(handle.fields.telemetry.value), now => {
+watch(() => armedNow(handle.fields.telemetry.value), now => {
   if (now !== undefined) {
     armed.value = now
   }

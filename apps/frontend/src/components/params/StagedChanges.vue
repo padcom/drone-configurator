@@ -49,7 +49,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '@/components/ui/Button.vue'
 import Icon from '@/components/ui/Icon.vue'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from '@/composables/useArmGrace'
 import { includesGuarded } from '@/lib/logs/loggingSetup'
 import { showNumber } from '@/lib/params/paramValue'
 import { linesFor, summaryOf } from '@/lib/params/stagedChanges'
@@ -67,7 +67,7 @@ const connected = computed(() => fields.connection.value.state === 'connected')
 const idle = computed(() => !parameters.lock.busy.value && parameters.list.value !== 'loading')
 // Logging settings (the Logging setup page queues them) are not written while the vehicle is armed or may be (unknown counts as
 // armed): more logging can fill its storage, and ArduPilot may refuse. The button says why instead of failing.
-const mayBeArmed = computed(() => armedOf(fields.telemetry.value) !== false)
+const mayBeArmed = computed(() => armedNow(fields.telemetry.value) !== false)
 const setupBlock = computed(() => pending.value.some(change => change.guarded === true) && mayBeArmed.value)
 const loggingBlock = computed(() => includesGuarded(pending.value.map(change => change.id)) && mayBeArmed.value)
 const armedBlock = computed(() => loggingBlock.value || setupBlock.value)

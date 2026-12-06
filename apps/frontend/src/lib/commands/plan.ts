@@ -2,20 +2,13 @@
 // is shown (offline: nothing here is sent to a vehicle), so they are offered on the Plan page only. Each is an edit of the
 // history (lib/plan/edit.ts): Undo takes back whatever any of them did, a deletion included, so none of them asks.
 import type { Availability, Command, CommandContext, CommandOutcome } from './command'
+import { no } from './availability'
 
 /** The group of the commands that edit the plan. */
 export const PLAN_GROUP = 'plan.group'
 
 /** The route of the Plan page. */
 const PLAN_PATH = '/plan'
-
-/**
- * A reason a command may not run, as the palette shows it.
- *
- * @param reasonKey the message that says it
- * @returns the availability
- */
-const no = (reasonKey: string): Availability => ({ enabled: false, reasonKey })
 
 /**
  * What stands in the way of every command here: the Plan page is not the one that is shown.

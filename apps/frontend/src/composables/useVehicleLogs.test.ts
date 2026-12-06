@@ -7,6 +7,7 @@ import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-bac
 import type { MockLogsOptions } from '@/mock/mock-logs'
 import { feed } from '@/testing/testing'
 import { useToasts } from './toasts'
+import { armMayBeOn, forgetArmGrace } from './useArmGrace'
 import { createConfigurator } from './useConfigurator'
 import { useVehicleLogs } from './useVehicleLogs'
 
@@ -69,6 +70,20 @@ it('downloads the selected logs and shows each one done, then lists them as down
   expect(Object.values(logs.progress.value).map(p => p.state)).toEqual(['done', 'done', 'done'])
   expect(logs.logs.value.every(log => log.downloaded)).toBe(true)
   expect(logs.selected.value).toEqual([])
+})
+
+it('does not send a download for a moment after an arm, as every other page does (the heartbeat is late)', async () => {
+  const handle = await listed()
+  const { logs } = handle
+  logs.selectNew()
+  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
+  armMayBeOn(60_000)
+  await logs.download()
+
+  expect(logs.blocked.value).toBe('unknown')
+  expect(logs.progress.value).toEqual({})
+  forgetArmGrace()
+  expect(logs.blocked.value).toBeNull()
 })
 
 it('does not send a download while the vehicle is armed, or not known to be disarmed', async () => {

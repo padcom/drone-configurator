@@ -73,7 +73,7 @@ import Button from '@/components/ui/Button.vue'
 import Select from '@/components/ui/Select.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from '@/composables/useArmGrace'
 import type { SerialBridgeDevice, SerialBridgeStart } from '@/generated/app'
 import {
   BRIDGE_BAUDS,
@@ -100,7 +100,7 @@ const localPort = ref<string>(DEFAULT_LOCAL_PORT)
 const port = computed(() => localPortOf(localPort.value))
 const held = computed(() => holdsPort(bridge.state.value))
 const releasing = computed(() => bridge.pending.value || current.value.state === 'releasing')
-const armed = computed(() => armedOf(handle.fields.telemetry.value))
+const armed = computed(() => armedNow(handle.fields.telemetry.value))
 
 /**
  * A port of the vehicle by its name.

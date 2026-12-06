@@ -63,7 +63,7 @@ import SecondPress from '@/components/ui/SecondPress.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import type { SpectrumPeak } from '@/generated/app'
 import { useFormat } from '@/i18n/useFormat'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from '@/composables/useArmGrace'
 import { sameKind, suggestNotch } from '@/lib/logs/spectrum'
 import { showNumber } from '@/lib/params/paramValue'
 
@@ -86,7 +86,7 @@ const uid = useId()
 const { parameters, staged, fields } = useConfigurator()
 
 const connected = computed(() => fields.connection.value.state === 'connected')
-const mayBeArmed = computed(() => armedOf(fields.telemetry.value) !== false)
+const mayBeArmed = computed(() => armedNow(fields.telemetry.value) !== false)
 
 /**
  * Whether the vehicle has a parameter.

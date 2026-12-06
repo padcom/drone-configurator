@@ -34,7 +34,7 @@ import { type FramePresetsModel, useFramePresets } from './useFramePresets'
 import { renameSource } from './renameSource'
 import { type StagedModel, endsSession, useStaged } from './useStaged'
 import { type Vehicle, useVehicle } from './useVehicle'
-import { armedOf } from '@/lib/app/armed'
+import { armedNow } from './useArmGrace'
 import { type FlightsModel, useFlights } from './useFlights'
 import { type BrowserModel, useLogBrowser } from './useLogBrowser'
 import { type ReplayModel, useReplay } from './useReplay'
@@ -294,8 +294,8 @@ function stagedFor(
     parameters,
     isConnected: () => vehicle.connection.value.state === 'connected',
     ...asks,
-    mayBeArmed: () => armedOf(vehicle.telemetry.value) !== false,
-    armedState: () => armedOf(vehicle.telemetry.value),
+    mayBeArmed: () => armedNow(vehicle.telemetry.value) !== false,
+    armedState: () => armedNow(vehicle.telemetry.value),
   })
   followVehicle(staged, parameters, vehicle)
 
@@ -530,7 +530,7 @@ function listen(client: BackendClient, vehicle: Vehicle, parameters: ParamsModel
  * @returns true if it may be armed
  */
 function mayBeArmed(vehicle: Vehicle): boolean {
-  return armedOf(vehicle.telemetry.value) !== false
+  return armedNow(vehicle.telemetry.value) !== false
 }
 
 /**

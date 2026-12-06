@@ -3,19 +3,9 @@
 // then the takeoff. It is offered only to a vehicle that is connected, whose state is known, that reports a 3D fix and an EKF
 // with its position, and that is on the ground. The backend checks again before it sends.
 import type { Availability, Command, CommandContext, CommandOutcome } from './command'
-import { connectionBlocker, no, workBlocker } from './arming'
+import { connectionBlocker, no, stateBlocker, workBlocker } from './availability'
 import { notReady } from '@/lib/fly/takeoff'
 import { VEHICLE_GROUP } from './vehicle'
-
-/**
- * Whether the vehicle's state is known (armed or not: both may take off).
- *
- * @param ctx the context
- * @returns the reason, or null
- */
-function stateBlocker(ctx: CommandContext): string | null {
-  return ctx.vehicle.armed() === undefined ? 'palette.reason.stateUnknown' : null
-}
 
 /**
  * Whether the vehicle says it is ready: a 3D fix, the EKF's position, on the ground.
