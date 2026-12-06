@@ -166,7 +166,7 @@ async function seriesOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor
       throw new CommunicatorError("BAD_REQUEST", "whereField and whereValue go together")
     }
   }
-  const own = claimRead()
+  const own = claimRead(ask.key)
   try {
     return await gather(ask.key, ask.series, ask.buckets as int, ask.fromUs, ask.toUs, own)
   } finally {

@@ -1376,6 +1376,31 @@ export function encodeLogsLocalRead(v: LogsLocalRead): Cbor {
   return Cbor.Dict(m)
 }
 
+export struct LogsLocalCancelAsk {
+  key?: string
+}
+
+export function decodeLogsLocalCancelAsk(v: Cbor, path: string): LogsLocalCancelAsk throws InvalidPayload {
+  const m = members(v, path, ["key"])
+  const cbor0 = m.get("key")
+  let opt0: string? = null
+  if (cbor0 != null) {
+    opt0 = text(cbor0, `${path}.key`)
+  }
+  return LogsLocalCancelAsk {
+    key: opt0,
+  }
+}
+
+export function encodeLogsLocalCancelAsk(v: LogsLocalCancelAsk): Cbor {
+  const m = new Map<string, Cbor>()
+  const opt0 = v.key
+  if (opt0 != null) {
+    m.set("key", Cbor.Text(opt0))
+  }
+  return Cbor.Dict(m)
+}
+
 export struct TlogReport {
   records: u32
   v1: u32

@@ -8,11 +8,13 @@ import { Cbor, Envelope } from "pikoc-desktop/communicator"
 import { DfEncoder, crc32Of } from "padcom/pikoc-mavlink"
 import {
   LocalLogs,
+  LogsLocalCancelAsk,
   LogsLocalRead,
   decodeLocalLogModes,
   decodeLocalLogSummary,
   decodeLocalLogs,
   decodeLogsLocalProgress,
+  encodeLogsLocalCancelAsk,
   encodeLogsLocalRead,
 } from "./generated/app"
 import { copyName } from "./logs"
@@ -331,6 +333,20 @@ function bigLog(): Uint8Array {
   e.bytes()
 }
 
+async function stopsOnlyTheReadOfTheKeyItNames(): Promise<void> throws Error {
+  const r = await rig()
+  const key = await put(r, "uid-a", 1, bigLog())
+  const asked = await r.f.send("logs.local.read", encodeLogsLocalRead(LogsLocalRead { key: key }))
+  await r.f.event("logs.local.progress")
+  // Another page stopping its own read (of another log) leaves this one alone: it ends as a read.
+  await r.f.call("logs.local.cancel", encodeLogsLocalCancelAsk(LogsLocalCancelAsk { key: "uid-b/other.BIN" }))
+  await r.f.event("logs.local.progress")
+  // The page whose read it is stops it.
+  await r.f.call("logs.local.cancel", encodeLogsLocalCancelAsk(LogsLocalCancelAsk { key: key }))
+  expect(codeOf(await r.f.reply(asked))).toBe("ABORTED")
+  await done(r)
+}
+
 async function stopsOnCancelAndRefusesASecondRead(): Promise<void> throws Error {
   const r = await rig()
   const key = await put(r, "uid-a", 1, bigLog())
@@ -364,4 +380,5 @@ describe("the logs on this computer", () => {
   it("reads a log cut in the middle of a message", readsALogCutInTheMiddleOfAMessage)
   it("does not verify a log that changes while it is read", doesNotVerifyALogThatChangesWhileItIsRead)
   it("stops a read on cancel, keeps nothing of it, and does only one read at a time", stopsOnCancelAndRefusesASecondRead)
+  it("stops only the read of the log a cancel names", stopsOnlyTheReadOfTheKeyItNames)
 })

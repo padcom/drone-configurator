@@ -115,7 +115,7 @@ export class Counter implements Taker {
 
 async function messagesOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const asked = decodeLogsLocalRead(payload ?? Cbor.Null, "$")
-  const own = claimRead()
+  const own = claimRead(asked.key)
   try {
     const file = await locate(asked.key)
     verifiedSummary(asked.key, file.facts)
@@ -206,7 +206,7 @@ class Latest implements Taker {
 
 async function atOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const asked = decodeLogsLocalAtAsk(payload ?? Cbor.Null, "$")
-  const own = claimRead()
+  const own = claimRead(asked.key)
   try {
     return await findAt(asked, own)
   } finally {

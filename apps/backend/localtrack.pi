@@ -403,7 +403,7 @@ async function trackOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?
   if (wanted < MIN_POINTS || wanted > MAX_POINTS) {
     throw new CommunicatorError("BAD_REQUEST", `from ${MIN_POINTS} to ${MAX_POINTS} points`)
   }
-  const own = claimRead()
+  const own = claimRead(ask.key)
   try {
     return await gather(ask, wanted, own)
   } finally {

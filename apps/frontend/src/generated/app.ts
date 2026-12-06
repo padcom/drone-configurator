@@ -279,6 +279,15 @@ function validateLogsLocalReadInto(value: any, path: string): boolean {
 /** The first problem with `value` as a logs-local-read, or null. */
 export const validateLogsLocalRead = (value: unknown) => run(validateLogsLocalReadInto, value)
 
+export type LogsLocalCancelAsk = { "key"?: string }
+
+function validateLogsLocalCancelAskInto(value: any, path: string): boolean {
+  return map(value, path, ["key"]) && (value["key"] === undefined || nested(value["key"], `${path}.key`, (value, path) => typeof value === 'string' || fail(path, 'text')))
+}
+
+/** The first problem with `value` as a logs-local-cancel-ask, or null. */
+export const validateLogsLocalCancelAsk = (value: unknown) => run(validateLogsLocalCancelAskInto, value)
+
 export type TlogReport = { "records": number, "v1": number, "v2": number, "signed": number, "crcFailures": number, "unknown": number, "jitter": number, "segments": number, "bytesSkipped": number | bigint, "bytesCut": number, "cutEnd": boolean, "dated": boolean, "firstUs"?: number | bigint, "lastUs"?: number | bigint, "vehicles"?: number, "sysid"?: number, "compid"?: number }
 
 function validateTlogReportInto(value: any, path: string): boolean {
@@ -1541,7 +1550,7 @@ export interface Services {
   "logs.import": { kind: 'method', request: LogsImportAsk, response: LogsImported }
   "logs.local.batches": { kind: 'method', request: LogsLocalRead, response: LocalLogBatches }
   "logs.local.spectrum": { kind: 'method', request: LogsLocalSpectrumAsk, response: LocalLogSpectrum }
-  "logs.local.cancel": { kind: 'method', request: null, response: null }
+  "logs.local.cancel": { kind: 'method', request: LogsLocalCancelAsk, response: null }
   "logs.local.progress": { kind: 'event', payload: LogsLocalProgress }
   "vehicle.reboot": { kind: 'method', request: null, response: RebootResult }
   "plan.read": { kind: 'method', request: PlanReadAsk, response: PlanReadResult }
@@ -1715,7 +1724,7 @@ const services: Record<string, Partial<Record<string, Check>>> = {
     response: (value: any, path: string) => validateLocalLogSpectrumInto(value, path),
   },
   "logs.local.cancel": {
-    request: (value: any, path: string) => value === null || fail(path, 'null'),
+    request: (value: any, path: string) => validateLogsLocalCancelAskInto(value, path),
     response: (value: any, path: string) => value === null || fail(path, 'null'),
   },
   "logs.local.progress": {

@@ -239,7 +239,7 @@ class Spectrum implements SpectrumModel {
 
   async cancel(): Promise<void> {
     try {
-      await this.deps.client.call('logs.local.cancel', null)
+      await this.deps.client.call('logs.local.cancel', { key: this.open.value ?? '' })
     } catch (error) {
       this.error.value = describeError(error)
     }

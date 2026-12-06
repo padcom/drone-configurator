@@ -120,6 +120,18 @@ it('stops on cancel without calling it an error, and closes the log', async () =
   expect(model.error.value).toBeNull()
 })
 
+it('goes on reading when another page stops its own read (one read at a time, each page stops only its own)', async () => {
+  const handle = createConfigurator(mockBackend({ telemetryMs: 600_000, localLogsStepMs: 100 }))
+  await handle.flights.refresh()
+  const opening = handle.flights.select(VERIFIED)
+  await vi.waitFor(() => expect(handle.flights.progress.value).not.toBeNull())
+  await handle.replay.cancel()
+  await opening
+
+  expect(handle.flights.phase.value).toBe('ready')
+  expect(handle.flights.stopped.value).toBe(false)
+})
+
 it('does not open another log while one is read or its charts are asked for, and says it was stopped', async () => {
   const model = await flights(60)
   const opening = model.select(VERIFIED)

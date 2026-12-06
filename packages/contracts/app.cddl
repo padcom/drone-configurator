@@ -62,6 +62,8 @@ services = {
   ; `logs.local.read` reads one log through, once and in order, whatever its size (a few kilobytes of it are in memory at any
   ; time), with `logs.local.progress` events (at most 10 a second), and answers with what is in it. It fails with `ABORTED` when
   ; `logs.local.cancel` stops it, with `BUSY` when another read runs, with `NOT_FOUND` for a log that is not in the list.
+  ; `logs.local.cancel` with a `key` stops only a read of that log (a page stops its own read, never another page's); without
+  ; one it stops an import that waits for a read, or else the read that runs.
   "logs.local.list": ["method", null, local-logs],
   "logs.local.read": ["method", logs-local-read, local-log-summary],
   "logs.local.modes": ["method", logs-local-read, local-log-modes],
@@ -115,7 +117,7 @@ services = {
   ; (never an empty spectrum shown as a measurement).
   "logs.local.batches": ["method", logs-local-read, local-log-batches],
   "logs.local.spectrum": ["method", logs-local-spectrum-ask, local-log-spectrum],
-  "logs.local.cancel": ["method", null, null],
+  "logs.local.cancel": ["method", logs-local-cancel-ask, null],
   "logs.local.progress": ["event", logs-local-progress],
   "vehicle.reboot": ["method", null, reboot-result],
   ; The mission, the geofence and the rally points ON THE VEHICLE (the Plan page; the plan being edited is the page's, the vehicle's is the
@@ -624,6 +626,8 @@ local-log = {
 local-logs = { logs: [* local-log], truncated: bool }
 
 logs-local-read = { key: tstr }
+
+logs-local-cancel-ask = { ? key: tstr }
 
 ; What the reader found in a recording (see pikoc-mavlink's TlogReport): frames given (`records`: of MAVLink 1 `v1`, of 2 `v2`, of
 ; which `signed` carry a signature that is NEVER verified here), frames with a wrong CRC and frames of messages the dialect does not

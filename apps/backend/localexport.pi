@@ -304,7 +304,7 @@ async function exportLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?>
   }
   // The file to replace is the one this backend offered, once: a path that is named by the page is never trusted.
   takeTheOffer(ask)
-  const own = claimRead()
+  const own = claimRead(ask.key)
   try {
     return await exportIt(ask, own)
   } finally {

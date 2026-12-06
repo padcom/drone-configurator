@@ -23,6 +23,7 @@ import {
   LocalLogs,
   LogsLocalProgress,
   ModeChange,
+  decodeLogsLocalCancelAsk,
   decodeLogsLocalRead,
   encodeLocalLogModes,
   encodeLocalLogSummary,
@@ -124,6 +125,8 @@ class State {
   public communicator: Communicator? = null
   /// The read that runs, so that `logs.local.cancel` can stop it.
   public reading: AbortController? = null
+  /// The key of the log that read is of ("" for an import, which has none yet).
+  public readingKey: string = ""
   /// An import that waits for the read that runs: `logs.local.cancel` stops this wait first, not the read it waits for.
   public waiting: AbortController? = null
   /// What the reads found, by the key of the log, at most `MAX_KNOWN` of them, and the modes of the last `MAX_KNOWN_MODES`.
@@ -395,7 +398,7 @@ class Scan implements Taker {
 
 async function readLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const asked = decodeLogsLocalRead(payload ?? Cbor.Null, "$")
-  const own = claimRead()
+  const own = claimRead(asked.key)
   try {
     return await readLog(asked.key, own)
   } finally {
@@ -405,12 +408,13 @@ async function readLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> t
 
 /// Claims the one read there can be at a time (`BUSY` when one runs). Claimed at once, before anything is awaited, so a second
 /// read that comes now is refused.
-export function claimRead(): AbortController throws CommunicatorError {
+export function claimRead(key: string): AbortController throws CommunicatorError {
   if (state.reading != null) {
     throw new CommunicatorError("BUSY", "a log is being read")
   }
   const own = new AbortController()
   state.reading = own
+  state.readingKey = key
   return own
 }
 
@@ -438,11 +442,12 @@ export async function claimReadWhenFree(): Promise<AbortController> throws Error
   if (wait.signal.aborted) {
     throw new CommunicatorError("ABORTED", "the import was stopped while it waited for another read")
   }
-  claimRead()
+  claimRead("")
 }
 
 export function releaseRead(): void {
   state.reading = null
+  state.readingKey = ""
 }
 
 /// What is taking the messages of a log while it is read.
@@ -697,7 +702,16 @@ async function modesOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?
 }
 
 /// Stops the read that runs, if any: it fails with ABORTED.
-async function cancelRead(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
+async function cancelRead(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
+  const key = if (payload == null) null else decodeLogsLocalCancelAsk(payload!, "$").key
+  // With a key, a page stops its own read and nothing else (another page's read of another log goes on).
+  if (key != null) {
+    const r = state.reading
+    if (r != null && state.readingKey == key!) {
+      r!.abort()
+    }
+    return null
+  }
   // An import that is waiting for a read is what Stop was meant for: it stops, and the read it waits for goes on.
   const waiting = state.waiting
   if (waiting != null) {

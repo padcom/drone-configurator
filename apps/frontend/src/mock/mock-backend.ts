@@ -427,7 +427,7 @@ class MockVehicle {
       case 'logs.local.export': return this.localLogs.export(e.p as ExportAsk, ok, fail)
       case 'logs.local.batches': return this.localLogs.batches((e.p as { key: string }).key, ok, fail)
       case 'logs.local.spectrum': return this.localLogs.spectrum(e.p as LogsLocalSpectrumAsk, ok, fail)
-      case 'logs.local.cancel': return this.localLogs.cancel(ok)
+      case 'logs.local.cancel': return this.localLogs.cancel((e.p as { key?: string } | null)?.key, ok)
       case 'map.sources': return this.map.sources(this.settings, ok)
       case 'map.clear': return this.map.clear(ok)
       case 'map.tile': return this.map.tile(this.settings, ok, fail)

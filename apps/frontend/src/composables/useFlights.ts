@@ -387,7 +387,7 @@ class Flights implements FlightsModel {
 
   async cancel(): Promise<void> {
     try {
-      await this.deps.client.call('logs.local.cancel', null)
+      await this.deps.client.call('logs.local.cancel', this.importing.value ? {} : { key: this.open.value ?? '' })
     } catch (error) {
       this.error.value = describeError(error)
     }

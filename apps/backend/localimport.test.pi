@@ -279,7 +279,7 @@ async function waitsForAReadThatRunsInsteadOfFailingBusy(): Promise<void> throws
     await writeBytes(join(r.out, "import.tlog"), recording(10))
     const first = await importIt(r)
     // A read holds the library (the message browser's pass over the log that was opened); the same file is chosen again meanwhile.
-    claimRead()
+    claimRead("")
     const asked = await r.f.send("logs.import", null)
     await delay(300)
     releaseRead()
@@ -299,7 +299,7 @@ async function stopDuringTheWaitStopsTheWaitNotTheRead(): Promise<void> throws E
   try {
     await writeBytes(join(r.out, "import.tlog"), recording(10))
     // A read holds the library; the import waits for it; Stop is pressed.
-    const reading = claimRead()
+    const reading = claimRead("")
     const asked = await r.f.send("logs.import", null)
     await delay(300)
     await r.f.call("logs.local.cancel")

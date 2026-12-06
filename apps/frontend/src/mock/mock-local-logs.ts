@@ -375,7 +375,7 @@ export class MockLocalLogs {
   /** The files the exports wrote. */
   readonly saved = new MockSaved()
   /** The read that is under way, to stop it. */
-  reading: { timer: ReturnType<typeof setInterval>, fail: Fail } | undefined
+  reading: { timer: ReturnType<typeof setInterval>, fail: Fail, key?: string } | undefined
 
   /**
    * Makes the library.
@@ -482,16 +482,18 @@ export class MockLocalLogs {
         ok(copy.summary)
       }
     }, this.stepMs)
-    this.reading = { timer, fail }
+    this.reading = { timer, fail, key }
   }
 
   /**
    * Stops the read that is under way: it fails with ABORTED.
    *
+   * @param key the log whose read is to stop; undefined for whatever runs
    * @param ok sends the (empty) answer
    */
-  cancel(ok: Reply): void {
-    if (this.reading) {
+  cancel(key: string | undefined, ok: Reply): void {
+    // With a key, only a read of that log stops (a page stops its own read, never another page's).
+    if (this.reading && [undefined, this.reading.key].includes(key)) {
       clearInterval(this.reading.timer)
       this.reading.fail('ABORTED', 'the read was stopped')
       this.reading = undefined

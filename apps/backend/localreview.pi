@@ -345,7 +345,7 @@ function battery(id: string, e: Extreme): ReviewFinding {
 
 async function reviewLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const asked = decodeLogsLocalRead(payload ?? Cbor.Null, "$")
-  const own = claimRead()
+  const own = claimRead(asked.key)
   try {
     return await review(asked.key, own)
   } finally {

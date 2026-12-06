@@ -421,7 +421,7 @@ class Collector {
 
 async function batchesOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const asked = decodeLogsLocalRead(payload ?? Cbor.Null, "$")
-  const own = claimRead()
+  const own = claimRead(asked.key)
   try {
     const file = await locate(asked.key)
     verifiedSummary(asked.key, file.facts)
@@ -521,7 +521,7 @@ function sourcesOf(taker: BatchTaker): BatchSource[] {
 async function spectrumOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const asked = decodeLogsLocalSpectrumAsk(payload ?? Cbor.Null, "$")
   const sensor = if (asked.sensor == BatchSensor.Accel) 0 else 1
-  const own = claimRead()
+  const own = claimRead(asked.key)
   try {
     const file = await locate(asked.key)
     verifiedSummary(asked.key, file.facts)

@@ -372,7 +372,7 @@ class Analysis implements AnalysisModel {
     this.stopping = true
 
     try {
-      await this.deps.client.call('logs.local.cancel', null)
+      await this.deps.client.call('logs.local.cancel', { key: this.open.value ?? '' })
     } catch {
       // (the pass ends by the flag)
     }
