@@ -4,6 +4,7 @@
 // NOTHING by itself: a test pushes the batches it wants the page to get (`push`), so that no curve is made up here either, and
 // reads how many streams began and whether one runs (the page must leave when the screen is left).
 import type { Envelope } from '@pikoc-desktop/protocol'
+import { type Routes } from './routes'
 import type { TuningBatch, TuningParams } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>
@@ -128,5 +129,16 @@ export class MockTuning {
   reset(): void {
     this.subscription = null
     this.asked = null
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'tuning.stream': e => this.subscribe(e),
+    }
   }
 }

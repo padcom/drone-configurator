@@ -4,6 +4,7 @@
 // and a test makes a program connect, bytes flow and the bridge end by itself (`control`). Every end gives the port back at
 // once (`released`).
 import type { Envelope } from '@pikoc-desktop/protocol'
+import { type Routes } from './routes'
 import type { SerialBridgeStart, SerialBridgeState } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>
@@ -216,5 +217,18 @@ export class MockSerialBridge {
    */
   private send(e: Outgoing): void {
     this.deps.send(e)
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'serial.bridge.start': (e, ok, fail) => this.start(e.p as SerialBridgeStart, ok, fail),
+      'serial.bridge.stop': (_e, ok) => this.stop(ok),
+      'serial.bridge.status': e => this.subscribe(e),
+    }
   }
 }

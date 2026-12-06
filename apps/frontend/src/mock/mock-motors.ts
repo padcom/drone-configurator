@@ -4,6 +4,7 @@
 // many tests began, what runs, how many "still held" came, and whether the test was ended (the page let go, or the "backend" did,
 // see `end`).
 import type { Envelope } from '@pikoc-desktop/protocol'
+import { type Routes } from './routes'
 import type { MotorTestParams, MotorTestState } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>
@@ -174,5 +175,17 @@ export class MockMotors {
   reset(): void {
     this.subscription = null
     this.current = null
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'motors.test': e => this.subscribe(e),
+      'motors.hold': (_e, ok, fail) => this.hold(ok, fail),
+    }
   }
 }

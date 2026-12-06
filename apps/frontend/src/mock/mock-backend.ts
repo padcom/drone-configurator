@@ -36,6 +36,7 @@ import { MockPresets, type MockPresetsOptions } from './mock-presets'
 import { MockSerialBridge, type MockSerialBridgeControl } from './mock-serial-bridge'
 import { type LinkStats, linkStatsAt } from './mock-link'
 import { STATE_UNKNOWN, disarmedRefusal } from './refusals'
+import type { Routes } from './routes'
 import { refusalOf, tuneParam } from '@/lib/tune/table'
 
 type Outgoing = Omit<Envelope, 'v'>
@@ -238,6 +239,8 @@ class MockVehicle {
   readonly signing: MockSigning
   /** ArduPilot's frame presets, made up. */
   readonly presets: MockPresets
+  /** The calls the services answer themselves, by method (each service's `routes()`). */
+  private readonly routes: Routes
 
   epoch = 1
   saved: { path: string, text: string } | null = null
@@ -265,6 +268,10 @@ class MockVehicle {
       heard: () => this.messages,
     })
     this.signing = new MockSigning(send, { connected: () => this.connection.state === 'connected', armed: () => this.armedState() })
+    this.routes = Object.assign(
+      {},
+      ...[this.arming, this.localLogs, this.map, this.signing, this.serialBridge, this.motors, this.tuning].map(service => service.routes()),
+    ) as Routes
     if (options.control) {
       options.control.signing = this.signing.control()
       options.control.motors = this.motors.control()
@@ -380,6 +387,10 @@ class MockVehicle {
     if (this.options.withoutLogs && e.n?.startsWith('logs.')) {
       return fail('UNKNOWN_METHOD', `no handler for ${e.n}`)
     }
+    const route = this.routes[e.n ?? '']
+    if (route !== undefined) {
+      return route(e, ok, fail)
+    }
     switch (e.n) {
       case 'vehicle.connect': return this.connect(e.p as ConnectRequest, ok)
       case 'vehicle.disconnect': return this.update({ state: 'disconnected' }, ok)
@@ -393,16 +404,6 @@ class MockVehicle {
       case 'params.write': return this.connected(fail) && this.write(e.p as ParamWrite, ok, fail)
       case 'params.defaults': return this.connected(fail) && ok({ defaults: this.defaults(), elapsedMs: 30 })
       case 'vehicle.reboot': return this.reboot(ok, fail)
-      case 'vehicle.arm': return this.arming.arm(ok, fail)
-      case 'vehicle.disarm': return this.arming.disarm(ok, fail)
-      case 'vehicle.emergencyStop': return this.arming.emergencyStop(ok, fail)
-      case 'vehicle.setMode': return this.arming.setMode(e.p as SetModeAsk, ok, fail)
-      case 'vehicle.prearm': return this.arming.prearm(ok, fail)
-      case 'vehicle.takeoff': return this.arming.takeoff(e.p as TakeoffAsk, ok, fail)
-      case 'vehicle.reposition': return this.arming.reposition(e.p as RepositionAsk, ok, fail)
-      case 'vehicle.setSpeed': return this.arming.setSpeed(e.p as SetSpeedAsk, ok, fail)
-      case 'vehicle.changeAltitude': return this.arming.changeAltitude(e.p as ChangeAltitudeAsk, ok, fail)
-      case 'vehicle.setHomeHere': return this.arming.setHomeHere(ok, fail)
       case 'vehicle.info': return this.connected(fail) && ok({ ...VEHICLE_DETAILS, sensors: [...VEHICLE_DETAILS.sensors] })
       case 'vehicle.modes': return this.connected(fail) && ok({ kind: 'copter', modes: COPTER_MODES })
       case 'calibration.start': return this.connected(fail) && this.calibration.start(e.p as CalibrationStart, ok, fail)
@@ -416,21 +417,7 @@ class MockVehicle {
       case 'logs.cancel': return this.logs.cancel(ok)
       case 'logs.erase': return this.connected(fail) && this.logs.erase(ok, fail)
       case 'logs.housekeeping': return ok({ removed: [], removedCount: 0, freed: 0, kept: 0, unverified: 0, overCap: false, partsRemoved: 0 })
-      case 'logs.local.list': return this.localLogs.list(ok)
-      case 'logs.import': return this.localLogs.importFile(ok)
-      case 'logs.local.read': return this.localLogs.read((e.p as { key: string }).key, ok, fail)
-      case 'logs.local.modes': return this.localLogs.modes((e.p as { key: string }).key, ok, fail)
-      case 'logs.local.review': return this.localLogs.review((e.p as { key: string }).key, ok, fail)
-      case 'logs.local.series': return this.localLogs.series(e.p as { key: string, series: SeriesAsk[], buckets: number }, ok, fail)
-      case 'logs.local.track': return this.localLogs.track((e.p as { key: string }).key, ok, fail)
-      case 'logs.local.messages': return this.localLogs.messages((e.p as { key: string }).key, ok, fail)
-      case 'logs.local.at': return this.localLogs.at(e.p as { key: string, message: string, timeUs: number }, ok, fail)
-      case 'logs.local.export': return this.localLogs.export(e.p as ExportAsk, ok, fail)
-      case 'logs.local.batches': return this.localLogs.batches((e.p as { key: string }).key, ok, fail)
-      case 'logs.local.spectrum': return this.localLogs.spectrum(e.p as LogsLocalSpectrumAsk, ok, fail)
-      case 'logs.local.cancel': return this.localLogs.cancel((e.p as { key?: string } | null)?.key, ok)
       case 'map.sources': return this.map.sources(this.settings, ok)
-      case 'map.clear': return this.map.clear(ok)
       case 'map.tile': return this.map.tile(this.settings, ok, fail)
       case 'map.cancel': return ok(null)
       case 'recording.state': return ok(this.recording.state(this.settings, this.connection))
@@ -439,15 +426,9 @@ class MockVehicle {
 
         return ok(this.recording.state(this.settings, this.connection))
       }
-      case 'motors.test': return this.motors.subscribe(e)
-      case 'motors.hold': return this.motors.hold(ok, fail)
-      case 'tuning.stream': return this.tuning.subscribe(e)
       case 'telemetry.stream': return this.telemetry(e)
       case 'link.stats': return this.linkStats(e)
       case 'vehicle.messages': return this.subscribeToMessages(e, fail)
-      case 'signing.status': return this.signing.subscribe(e.id!)
-      case 'signing.provision': return this.signing.provision(e.p as SigningProvision | null, ok, fail)
-      case 'signing.disable': return this.signing.disable(ok, fail)
       case 'forward.status':
         this.forwardSubscribers.add(e.id!)
         this.send({ k: 'response', id: e.id!, s: e.id! })
@@ -473,9 +454,6 @@ class MockVehicle {
       case 'presets.fetch': return this.presets.fetch(e.p as PresetAsk, ok, fail)
       case 'serial.ports': return ok({ ports: SERIAL_PORTS })
       case 'discovery.browse': return ok({ services: DISCOVERED })
-      case 'serial.bridge.start': return this.serialBridge.start(e.p as SerialBridgeStart, ok, fail)
-      case 'serial.bridge.stop': return this.serialBridge.stop(ok)
-      case 'serial.bridge.status': return this.serialBridge.subscribe(e)
       case 'settings.get': return ok(this.settingsState())
       case 'settings.set': {
         this.settings = patchSettings(this.settings, e.p as SettingsPatch)

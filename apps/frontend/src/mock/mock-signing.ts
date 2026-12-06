@@ -6,10 +6,10 @@
 // ignore SETUP_SIGNING.
 import type { Envelope } from '@pikoc-desktop/protocol'
 import { type Refusal, disarmedRefusal } from './refusals'
+import { type Routes, type Fail } from './routes'
 import type { SigningProvision, SigningStatus } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>
-type Fail = (code: string, message: string) => void
 /** A refusal: its code and its words. */
 
 /** The longest passphrase taken, as the backend. */
@@ -264,5 +264,18 @@ export class MockSigning {
     const foreign = this.vehicle !== null && !sameKey(this.vehicle, this.kept)
 
     return foreign ? ['NOT_CONFIRMED', 'the vehicle did not confirm that signing is off.'] : null
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'signing.status': e => this.subscribe(e.id!),
+      'signing.provision': (e, ok, fail) => this.provision(e.p as SigningProvision | null, ok, fail),
+      'signing.disable': (_e, ok, fail) => this.disable(ok, fail),
+    }
   }
 }

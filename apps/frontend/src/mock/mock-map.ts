@@ -3,12 +3,9 @@
 // says what it makes of them (an address that cannot be used, the host of one that can). Its one tile is a grey square, the same
 // for every place (what the map shows when the interface runs on the mock); it answers `DISABLED` and `OFFLINE_MISS` as the real
 // backend does for the same settings (the mock keeps no tiles, so offline mode has none to serve).
-import type { Envelope } from '@pikoc-desktop/protocol'
 import type { MapSource, MapSources, Settings } from '@/generated/app'
+import { type Routes, type Reply, type Fail } from './routes'
 import { MAP_CACHE_SIZES_MB, MAP_SOURCES, flagOf, pickOf } from '@/lib/map/mapPrefs'
-
-type Reply = (p: Envelope['p']) => void
-type Fail = (code: string, message: string) => void
 
 /** A 1x1 grey PNG: the mock's tile (it is stretched over the 256 px of the tile). */
 const GREY_PNG = Uint8Array.from(
@@ -125,5 +122,16 @@ export class MockMap {
   clear(ok: Reply): void {
     ok({ files: this.tiles, bytes: this.tiles * TILE_BYTES })
     this.tiles = 0
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'map.clear': (_e, ok) => this.clear(ok),
+    }
   }
 }

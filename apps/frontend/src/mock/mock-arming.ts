@@ -6,10 +6,10 @@
 import type { Envelope } from '@pikoc-desktop/protocol'
 import type { ArmingResult, ChangeAltitudeAsk, RepositionAsk, SetModeAsk, SetSpeedAsk, TakeoffAsk } from '@/generated/app'
 import { type Refusal, STATE_UNKNOWN } from './refusals'
+import { type Routes, type Fail } from './routes'
 import { COPTER_MODES } from './fixtures'
 
 type Ok = (p: Envelope['p']) => void
-type Fail = (code: string, message: string) => void
 
 /** What a test sets and reads. */
 export interface MockArmingControl {
@@ -440,6 +440,26 @@ export class MockArming {
       })
     } else {
       fail(...refusal)
+    }
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'vehicle.arm': (_e, ok, fail) => this.arm(ok, fail),
+      'vehicle.disarm': (_e, ok, fail) => this.disarm(ok, fail),
+      'vehicle.emergencyStop': (_e, ok, fail) => this.emergencyStop(ok, fail),
+      'vehicle.setMode': (e, ok, fail) => this.setMode(e.p as SetModeAsk, ok, fail),
+      'vehicle.prearm': (_e, ok, fail) => this.prearm(ok, fail),
+      'vehicle.takeoff': (e, ok, fail) => this.takeoff(e.p as TakeoffAsk, ok, fail),
+      'vehicle.reposition': (e, ok, fail) => this.reposition(e.p as RepositionAsk, ok, fail),
+      'vehicle.setSpeed': (e, ok, fail) => this.setSpeed(e.p as SetSpeedAsk, ok, fail),
+      'vehicle.changeAltitude': (e, ok, fail) => this.changeAltitude(e.p as ChangeAltitudeAsk, ok, fail),
+      'vehicle.setHomeHere': (_e, ok, fail) => this.setHomeHere(ok, fail),
     }
   }
 }

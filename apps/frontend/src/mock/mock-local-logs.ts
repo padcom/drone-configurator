@@ -10,10 +10,8 @@ import type {
 } from '@/generated/app'
 import { type ExportAsk, MOCK_MESSAGES, MockSaved, atAnswer } from './mock-local-browser'
 import { batchesOf, spectrumOf } from './mock-local-spectrum'
+import { type Routes, type Reply, type Fail } from './routes'
 import { refusalOfTrack, trackOf } from './mock-local-track'
-
-type Reply = (p: Envelope['p']) => void
-type Fail = (code: string, message: string) => void
 
 /** The first and last times of the mock flights (microseconds): two minutes. */
 const FIRST_US = 1_000_000
@@ -662,6 +660,29 @@ export class MockLocalLogs {
       fail('UNAVAILABLE', 'the log has no GPS position with a 3D fix, so there is no track to write')
     } else {
       setTimeout(() => ok(this.saved.save(ask)), this.stepMs)
+    }
+  }
+
+  /**
+   * The calls this service answers.
+   *
+   * @returns them, by method
+   */
+  routes(): Routes {
+    return {
+      'logs.local.list': (_e, ok) => this.list(ok),
+      'logs.import': (_e, ok) => this.importFile(ok),
+      'logs.local.read': (e, ok, fail) => this.read((e.p as { key: string }).key, ok, fail),
+      'logs.local.modes': (e, ok, fail) => this.modes((e.p as { key: string }).key, ok, fail),
+      'logs.local.review': (e, ok, fail) => this.review((e.p as { key: string }).key, ok, fail),
+      'logs.local.series': (e, ok, fail) => this.series(e.p as { key: string, series: SeriesAsk[], buckets: number }, ok, fail),
+      'logs.local.track': (e, ok, fail) => this.track((e.p as { key: string }).key, ok, fail),
+      'logs.local.messages': (e, ok, fail) => this.messages((e.p as { key: string }).key, ok, fail),
+      'logs.local.at': (e, ok, fail) => this.at(e.p as { key: string, message: string, timeUs: number }, ok, fail),
+      'logs.local.export': (e, ok, fail) => this.export(e.p as ExportAsk, ok, fail),
+      'logs.local.batches': (e, ok, fail) => this.batches((e.p as { key: string }).key, ok, fail),
+      'logs.local.spectrum': (e, ok, fail) => this.spectrum(e.p as LogsLocalSpectrumAsk, ok, fail),
+      'logs.local.cancel': (e, ok) => this.cancel((e.p as { key?: string } | null)?.key, ok),
     }
   }
 }
