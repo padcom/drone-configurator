@@ -16,6 +16,7 @@
 import { DfField, DfFormat, DfMessage, DfTables, MavLinkPacketField, MessageInfo, Registry, TlogReader, TlogRecord, defaultRegistry } from "padcom/pikoc-mavlink"
 import { TlogReport } from "./generated/app"
 import { LogReader } from "./logreader"
+import { nan } from "./util"
 
 /// The MAVLink messages that make the DataFlash-named ones: [the MAVLink message, the DataFlash one].
 export const DERIVED: string[][] = [
@@ -127,11 +128,6 @@ function charsAt(b: Uint8Array, at: int, n: int): string {
 /// A value the vehicle marks "unknown" (`unknown`: UINT16_MAX, a count of 255, INT32_MAX) is not a number: NaN.
 function known(v: f64, unknown: f64): f64 {
   if (v == unknown) nan() else v
-}
-
-/// Not a number: a value that is not there (every reader of the library takes it as a gap).
-function nan(): f64 {
-  return 0.0 / 0.0
 }
 
 /// A format of numbers: a `TimeUS` and then `labels`, each a number (`d`), with `units` (the same length; "" for none).

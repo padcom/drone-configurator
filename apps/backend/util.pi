@@ -1,0 +1,53 @@
+// Small helpers that many modules need and that belong to none of them: a 32-bit value in hex, the CRC-32 of a file, whether a
+// number is one, and the settings' flags. (They lived in the log service and were copied in a few others.)
+import { Crc32 } from "padcom/pikoc-mavlink"
+import { open } from "std/fs"
+
+/// Eight hex digits (lower case) of a 32-bit value.
+export function hex8(n: int): string {
+  const digits = "0123456789abcdef"
+  let out = ""
+  for (let i = 7; i >= 0; i--) {
+    const d = (n >> (i * 4)) & 15
+    out += digits.slice(d, d + 1)
+  }
+  return out
+}
+
+/// The CRC-32 of a file, read a megabyte at a time (the file is closed whatever happens).
+export async function crcOfFile(path: string): Promise<Crc32> throws Error {
+  const crc = new Crc32()
+  const f = await open(path)
+  try {
+    while (true) {
+      const piece = await f.read(1048576)
+      if (piece == null) {
+        break
+      }
+      crc.update(piece!)
+    }
+  } finally {
+    await f.close()
+  }
+  return crc
+}
+
+/// Whether a number is a number (not NaN, not infinite).
+export function isFinite(x: f64): bool {
+  return (x - x) == 0.0
+}
+
+/// A value that is not a number (NaN).
+export function nan(): f64 {
+  return 0.0 / 0.0
+}
+
+/// A u64 as an int, held to what an int can be.
+export function clampInt(v: u64): int {
+  if (v > (9000000000000000000 as u64)) 9000000000000000000 else v as int
+}
+
+/// A flag of the settings: the text "true" or "false", else `fallback`.
+export function flagOf(text: string?, fallback: bool): bool {
+  if (text == "true") true else if (text == "false") false else fallback
+}

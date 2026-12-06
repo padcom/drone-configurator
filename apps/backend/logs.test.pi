@@ -24,11 +24,12 @@ import {
   encodeConnectRequest,
   encodeLogsDownload,
 } from "./generated/app"
-import { copyName, copyNumbers, folderName, folderOf, forgetNoFtp, ftpUnusable, hex8, limitCrcQuestions, nameOfLog, numberOfLog, uncheckedName, uncheckedNumbers } from "./logs"
+import { copyName, copyNumbers, folderName, folderOf, forgetNoFtp, ftpUnusable, limitCrcQuestions, nameOfLog, numberOfLog, uncheckedName, uncheckedNumbers } from "./logs"
 import { changedSince } from "./logsfallback"
 import { link } from "./session"
 import { useDirectoryForTests } from "./settings"
 import { Frontend, start } from "./testing"
+import { hex8 } from "./util"
 
 const FIRST: string = "/logs/00000001.BIN"
 const SECOND: string = "/logs/00000002.BIN"

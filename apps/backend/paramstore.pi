@@ -12,9 +12,9 @@ import { join } from "std/path"
 import { pid } from "std/process"
 import { crc32Of } from "padcom/pikoc-mavlink"
 import { Param, ParamKind, ParamList, ParamListSource, SavedParams, SavedParamsSource, encodeSavedParams } from "./generated/app"
-import { hex8 } from "./logs"
 import { connectedLink, link } from "./session"
 import { cacheDirectory } from "./settings"
+import { hex8, isFinite } from "./util"
 
 /// The version of the file that this code writes and reads.
 const STORE_VERSION: int = 1
@@ -70,15 +70,10 @@ function folderIn(cacheDir: string): string {
   return join(cacheDir, "params")
 }
 
-/// Whether a number is a number (not NaN, not infinite).
-function finite(x: f64): bool {
-  return (x - x) == 0.0
-}
-
 /// Whether every value of a list can be written as a JSON number (a NaN or an infinity cannot).
 function allFinite(params: Param[]): bool {
   for (const p of params) {
-    if (!finite(p.value)) {
+    if (!isFinite(p.value)) {
       return false
     }
   }
@@ -122,7 +117,7 @@ export async function saveList(cacheDir: string, identity: string, list: ParamLi
 
 /// A parameter of the file as the contract has it, or null when it is not one.
 function paramOf(s: StoredParam, count: int): Param? {
-  if (s.id == "" || s.id.length > 16 || s.index < 0 || s.index >= count || s.type == "" || !finite(s.value)) {
+  if (s.id == "" || s.id.length > 16 || s.index < 0 || s.index >= count || s.type == "" || !isFinite(s.value)) {
     return null
   }
   const kind = if (s.real) ParamKind.Real else ParamKind.Int

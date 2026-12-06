@@ -17,6 +17,7 @@ import {
   encodeLogsLocalSeries,
 } from "./generated/app"
 import { Taker, claimRead, knownSummary, locate, releaseRead, streamLog } from "./locallogs"
+import { clampInt } from "./util"
 
 /// The most series in one request, and the most parts the time is cut in.
 const MAX_SERIES: int = 16
@@ -148,11 +149,6 @@ class Collector implements Taker {
       g.look(m, t, to)
     }
   }
-}
-
-/// A u64 as an int, held to what an int can be.
-function clampInt(v: u64): int {
-  if (v > (9000000000000000000 as u64)) 9000000000000000000 else v as int
 }
 
 async function seriesOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {

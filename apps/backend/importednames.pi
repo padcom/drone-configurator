@@ -1,7 +1,7 @@
 // The names of the recordings imported into the library (`<data>/logs/imported/NNNNNNNN-CCCCCCCC.tlog`): an eight-digit import
 // counter, and the CRC-32 (hex) of the content as it was when it was imported. The library tells them from a vehicle's logs
 // (`NNNNNNNN-CCCCCCCC.BIN` in the vehicle's own folder) by the folder, which no vehicle can have.
-import { hex8 } from "./logs"
+import { hex8 } from "./util"
 
 /// The folder of the imported recordings, next to the folders of the vehicles.
 export const IMPORTED: string = "imported"

@@ -6,7 +6,7 @@
 // plain http only to this computer (a tile server of the user's own, and the tests' fake one), never with a user name or password
 // in it. The host is the only part of a custom URL that is ever shown or logged: the rest of it may hold a key.
 import { crc32Of } from "padcom/pikoc-mavlink"
-import { hex8 } from "./logs"
+import { hex8 } from "./util"
 
 /// The deepest zoom of the raster tiles of the sources here (OpenStreetMap's own limit).
 export const MAX_ZOOM: int = 19

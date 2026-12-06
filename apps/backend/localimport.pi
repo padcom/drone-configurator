@@ -14,10 +14,10 @@ import { join } from "std/path"
 import { LogsImportAsk, LogsImported, LogsLocalProgress, decodeLogsImportAsk, encodeLogsImported, encodeLogsLocalProgress } from "./generated/app"
 import { fileChooser } from "./files"
 import { Entry, IMPORTED, baseName, entryOf, importedKey, importedName } from "./importednames"
-import { hex8 } from "./logs"
 import { claimReadWhenFree, releaseRead } from "./locallogs"
 import { dataDirectory } from "./settings"
 import { reportOf } from "./tlogdecoder"
+import { hex8 } from "./util"
 
 /// How much of a file is read at a time.
 const CHUNK: int = 1048576

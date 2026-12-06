@@ -63,6 +63,7 @@ import {
 } from "./generated/app"
 import { dataDirectory } from "./settings"
 import { armedState, connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
+import { crcOfFile, hex8 } from "./util"
 
 /// Where ArduPilot keeps its logs on the vehicle.
 const LOG_DIRECTORY: string = "/logs"
@@ -315,17 +316,6 @@ async function sizeOf(path: string): Promise<int> {
   } catch (e: Error) {
     -1
   }
-}
-
-/// Eight hex digits (lower case) of a 32-bit value.
-export function hex8(n: int): string {
-  const digits = "0123456789abcdef"
-  let out = ""
-  for (let i = 7; i >= 0; i--) {
-    const d = (n >> (i * 4)) & 15
-    out += digits.slice(d, d + 1)
-  }
-  return out
 }
 
 /// The name of the checked copy of log `id` whose CRC-32 is `crc`: `NNNNNNNN-CCCCCCCC.BIN`.
@@ -607,26 +597,6 @@ class PartFile implements FileSink, LogSink {
     crc.update(bytes)
     total += bytes.length
   }
-}
-
-/// The CRC-32 of the bytes of a file, read a piece at a time.
-export async function crcOfFile(path: string): Promise<Crc32> throws Error {
-  const crc = new Crc32()
-  const f = await open(path)
-  try {
-    while (true) {
-      const piece = await f.read(1048576)
-      if (piece == null) {
-        break
-      }
-      crc.update(piece!)
-    }
-  } catch (e: Error) {
-    await f.close()
-    throw e
-  }
-  await f.close()
-  return crc
 }
 
 /// How a log came: `done`, `stopped` (cancelled, the vehicle armed, the session ended: what came is kept), or `failed` with the

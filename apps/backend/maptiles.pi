@@ -33,6 +33,7 @@ import {
 import { CachedTile, TileCache, TileMeta } from "./mapcache"
 import { CUSTOM_ID, OSM_ID, Source, customSource, hostOf, openStreetMap, templateProblem, tileProblem, urlOf } from "./mapsource"
 import { cacheDirectory, settingsAreDefaults, uiValue } from "./settings"
+import { flagOf } from "./util"
 
 /// The version of the app in the User-Agent (the version of the project).
 const APP_VERSION: string = "0.1.0"
@@ -215,11 +216,6 @@ function settle(config: Config): void {
 
 function stateOf(text: string): MapState {
   if (text == "disabled") MapState.Disabled else if (text == "offline") MapState.Offline else if (text == "backing-off") MapState.BackingOff else MapState.Online
-}
-
-/// A setting as a bool: the text "true" or "false", else the default.
-function flagOf(text: string?, otherwise: bool): bool {
-  if (text == "true") true else if (text == "false") false else otherwise
 }
 
 /// What the settings say. A file that cannot be used gives the defaults (and `defaults` says so).

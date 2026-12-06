@@ -19,11 +19,7 @@
 //  - `current` of a `.waypoints` line is 0 or 1 (ArduPilot takes 2 and 3 for orders to a flying vehicle, so they are `BAD_LINE`).
 // What is written is read back as the same plan (`planfiles.test.pi`): the numbers are written in full, a NaN as `null` (`.plan`, as QGC does) or
 // `NaN` (`.waypoints`).
-
-/// Whether a number is a number (not NaN, not infinite).
-function isFinite(x: f64): bool {
-  return (x - x) == 0.0
-}
+import { isFinite } from "./util"
 
 /// The longest file taken (bytes of text), and the most of each part of a plan.
 export const MAX_FILE_BYTES: int = 1000000

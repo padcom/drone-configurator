@@ -28,6 +28,7 @@ import { Taker, claimRead, locate, releaseRead, streamLog, verifiedSummary } fro
 import { usable } from "./localmessages"
 import { factorOf } from "./localseries"
 import { LogReader } from "./logreader"
+import { clampInt, nan } from "./util"
 
 /// How many points a track has unless asked for fewer or more, and the most; each part of the time keeps up to 3.
 const DEFAULT_POINTS: int = 2000
@@ -262,11 +263,6 @@ class Positions implements Taker {
   }
 }
 
-/// Not a number: the height of a fix of a log that has none.
-function nan(): f64 {
-  return 0.0 / 0.0
-}
-
 function pointOf(fix: Fix): TrackPoint {
   const p = TrackPoint { timeUs: fix.t as u64, lat: fix.lat, lon: fix.lng }
   if (fix.alt == fix.alt) {
@@ -390,11 +386,6 @@ class Collector implements Taker {
     gps.take(m)
     marks.take(m)
   }
-}
-
-/// A u64 as an int, held to what an int can be.
-function clampInt(v: u64): int {
-  if (v > (9000000000000000000 as u64)) 9000000000000000000 else v as int
 }
 
 async function trackOfLocal(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {

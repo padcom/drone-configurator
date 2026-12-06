@@ -17,9 +17,10 @@ import {
   decodeLogsHousekeepingAsk,
   encodeLogsHousekept,
 } from "./generated/app"
-import { copyNumbers, crcOfFile, removalBlocked } from "./logs"
+import { copyNumbers, removalBlocked } from "./logs"
 import { IMPORTED } from "./importednames"
 import { dataDirectory } from "./settings"
+import { crcOfFile } from "./util"
 
 /// The newest copies of each vehicle that are never removed.
 export const KEEP_NEWEST: int = 3

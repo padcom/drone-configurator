@@ -32,10 +32,11 @@ import {
 } from "./generated/app"
 import { IMPORTED, entryOf, hexValue } from "./importednames"
 import { DataflashReader, LogReader } from "./logreader"
-import { copyNumbers, hex8 } from "./logs"
+import { copyNumbers } from "./logs"
 import { RECORDED, liveRecording, recordingNameOf, recordingsFolder } from "./recording"
 import { dataDirectory } from "./settings"
 import { TlogDecoder } from "./tlogdecoder"
+import { hex8 } from "./util"
 
 /// How much of a log is read at a time.
 const READ_CHUNK: int = 1048576

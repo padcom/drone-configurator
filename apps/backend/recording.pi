@@ -19,9 +19,9 @@ import { env } from "std/process"
 import { delay } from "std/timers"
 import { RecordingFailure, RecordingFailureCode, RecordingState, encodeRecordingState } from "./generated/app"
 import { hexValue } from "./importednames"
-import { hex8 } from "./logs"
 import { SessionPart, link } from "./session"
 import { dataDirectory, uiValue } from "./settings"
+import { crcOfFile, flagOf, hex8 } from "./util"
 
 /// The settings entries.
 export const ENABLED_KEY: string = "recording.enabled"
@@ -45,9 +45,6 @@ const MAX_LOOKED_AT: int = 100000
 
 /// How often (ms) a growing recording is announced, at most.
 const ANNOUNCE_EVERY_MS: int = 1000
-
-/// How much of a cut recording is read at a time, to close it.
-const CHUNK: int = 1048576
 
 /// The name of a recording, read: when it started, and its CRC-32 once it ended.
 export class RecordingName {
@@ -274,29 +271,11 @@ class Recording implements TlogSink {
       return
     }
     // A write that failed may have left part of its bytes: the CRC is that of the file as it is.
-    const sum = if (failed) await crcOfFile(path) else crc.crc
+    const sum = if (failed) (await crcOfFile(path)).crc else crc.crc
     const ended = finishedName(stem, sum)
     await rename(path, join(folder, ended))
     name = ended
   }
-}
-
-/// The CRC-32 of a file, read through.
-async function crcOfFile(path: string): Promise<int> throws Error {
-  const crc = new Crc32()
-  const f = await open(path)
-  try {
-    while (true) {
-      const piece = await f.read(CHUNK)
-      if (piece == null) {
-        break
-      }
-      crc.update(piece!)
-    }
-  } finally {
-    await f.close()
-  }
-  return crc.crc
 }
 
 /// The session's end ends the recording.
@@ -438,11 +417,6 @@ function announceSoon(): void {
 function fail(code: RecordingFailureCode, message: string): void {
   state.failure = RecordingFailure { code: code, message: message }
   announce()
-}
-
-/// A flag of the settings ("true"/"false"), or `fallback`.
-function flagOf(value: string?, fallback: bool): bool {
-  if (value == "true") true else if (value == "false") false else fallback
 }
 
 /// A whole number of the settings that is not negative, or `fallback`.
@@ -594,7 +568,7 @@ async function closeLeftovers(r: Recording): Promise<void> {
     }
     try {
       const from = join(r.folder, o.name)
-      const ended = finishedName(named!.stem, await crcOfFile(from))
+      const ended = finishedName(named!.stem, (await crcOfFile(from)).crc)
       await rename(from, join(r.folder, ended))
       o.name = ended
     } catch (e: Error) {

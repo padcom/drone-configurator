@@ -16,6 +16,7 @@
 //  - `current` and `seq` are not compared; for a fence and rally points `autocontinue` is not either (the vehicle keeps none); the home item
 //    (item 0 of a mission) is the vehicle's own and is not compared at all.
 import { MissionEntry } from "padcom/pikoc-mavlink"
+import { isFinite } from "./util"
 
 /// How a parameter is kept.
 const NONE: int = 0
@@ -72,14 +73,9 @@ function ruleOf(command: int): Rule? {
   }
 }
 
-/// Whether `v` is a number (not NaN, not infinite).
-function finite(v: f64): bool {
-  return (v - v) == 0.0
-}
-
 /// `v` with its fraction cut off (towards 0); a number that is not one is itself.
 function whole(v: f64): f64 {
-  if (!finite(v) || v > 2000000000.0 || v < -2000000000.0) {
+  if (!isFinite(v) || v > 2000000000.0 || v < -2000000000.0) {
     return v
   }
   return (v as int) as f64

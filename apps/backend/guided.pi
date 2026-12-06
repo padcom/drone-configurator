@@ -23,6 +23,7 @@
 import { CommunicatorError } from "pikoc-desktop/communicator"
 import { Flight } from "./telemetry"
 import { GuidedLimits } from "./generated/app"
+import { isFinite } from "./util"
 
 /// The lowest altitude of a guided command (m above home).
 export const MIN_ALTITUDE_M: f64 = 2.0
@@ -48,11 +49,6 @@ export const HOME_FRESH_MS: int = 15000
 
 /// Metres of a degree of latitude.
 const METRES_PER_DEGREE: f64 = 111320.0
-
-/// Whether a number is a number (not NaN, not infinite).
-export function isFinite(x: f64): bool {
-  return (x - x) == 0.0
-}
 
 /// How far two places are from each other (m), flat-earth, which is all a few kilometres need.
 export function distanceM(lat1: f64, lon1: f64, lat2: f64, lon2: f64): f64 {
