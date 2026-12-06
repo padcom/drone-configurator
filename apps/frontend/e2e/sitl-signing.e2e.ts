@@ -58,6 +58,8 @@ async function connect(): Promise<void> {
   await chooseConnection(window(), { transport, host, port: String(port) })
   await clickConnect(window())
   await window().waitForText('#connection', 'connected · system', WAIT_MS)
+  // What the vehicle's state stops is refused (with a toast) until it is known to be disarmed: the top bar offers to arm it then.
+  await window().waitFor(`document.querySelector('#state-arm') !== null`, 60_000)
 }
 
 /** Starts SITL and the app, and connects. */

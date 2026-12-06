@@ -45,6 +45,8 @@ async function connect(): Promise<void> {
   await chooseConnection(app, { transport: 'tcp', host: '127.0.0.1', port: String(vehicle.port) })
   await clickConnect(app)
   await app.waitForText('#connection', 'connected · system', WAIT_MS)
+  // What the vehicle's state stops is refused (with a toast) until it is known to be disarmed: the top bar offers to arm it then.
+  await app.waitFor(`document.querySelector('#state-arm') !== null`, 60_000)
 }
 
 beforeAll(async () => {
