@@ -1,15 +1,13 @@
 // The Motors page against the mock backend: the live outputs as a table that is only read, beside the motor test (its own
 // section, SetupMotorTest); the page writes no parameter (the ESCs' page does).
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
-import { createMemoryHistory } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import { createConfigurator } from '@/composables/useConfigurator'
 import { i18n, setLanguage } from '@/i18n/i18n'
-import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
+import { SETUP_PARAMS } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
-import { createAppRouter } from '@/router'
-import { feed } from '@/testing/testing'
+import { connectDisarmed, routerAt } from '@/testing/pageRig'
 import SetupMotors from './SetupMotors.vue'
 
 let mounted: VueWrapper | undefined
@@ -42,13 +40,8 @@ async function page(params = SETUP_PARAMS): Promise<Rig> {
 
     return Promise.resolve(true)
   })
-  control.armed?.(false)
-  await handle.vehicle.connect({ transport: 'simulator' })
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
-  await vi.waitFor(() => expect(handle.parameters.list.value).toBe('complete'))
-  const router = createAppRouter(createMemoryHistory(), () => 0)
-  await router.push('/setup/home')
-  await router.isReady()
+  await connectDisarmed(handle, control)
+  const router = await routerAt('/setup/home')
   mounted = mount(defineComponent({ render: () => h(SetupMotors) }), { global: { plugins: [i18n, router] } })
   await flushPromises()
 

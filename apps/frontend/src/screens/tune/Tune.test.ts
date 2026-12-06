@@ -15,6 +15,7 @@ import { createAppRouter } from '@/router'
 import { useToasts } from '@/composables/toasts'
 import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
+import { connectDisarmed } from '@/testing/pageRig'
 import Tune from '../Tune.vue'
 
 let mounted: VueWrapper | undefined
@@ -49,10 +50,7 @@ async function vehicleOf(more: MockOptions, params: Param[], ask: (question: str
 
     return Promise.resolve(true)
   })
-  control.armed?.(false)
-  await handle.vehicle.connect({ transport: 'simulator' })
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
-  await vi.waitFor(() => expect(handle.parameters.list.value).toBe('complete'))
+  await connectDisarmed(handle, control)
 
   return { handle, control }
 }

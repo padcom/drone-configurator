@@ -1,19 +1,18 @@
 // The Initial tune page against the mock backend: the size, the battery and the cells, the table of what each parameter is now
 // and what is suggested, "Use these values" choosing (not writing), and the one question that writes them, guarded like every
 // Setup page.
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
-import { createMemoryHistory } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import { createConfigurator } from '@/composables/useConfigurator'
 import type { Param } from '@/generated/app'
 import { i18n, setLanguage } from '@/i18n/i18n'
 import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
-import { createAppRouter } from '@/router'
 import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import { CENTI_DEGREE_IDS, INITIAL_TUNE_IDS } from '@/lib/setup/initialTune'
+import { connectDisarmed, routerAt } from '@/testing/pageRig'
 import SetupInitial from './SetupInitial.vue'
 
 let mounted: VueWrapper | undefined
@@ -54,13 +53,8 @@ async function page(values: Record<string, number> = {}, extra: Param[] = []): P
 
     return Promise.resolve(true)
   })
-  control.armed?.(false)
-  await handle.vehicle.connect({ transport: 'simulator' })
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
-  await vi.waitFor(() => expect(handle.parameters.list.value).toBe('complete'))
-  const router = createAppRouter(createMemoryHistory(), () => 0)
-  await router.push('/setup/initial')
-  await router.isReady()
+  await connectDisarmed(handle, control)
+  const router = await routerAt('/setup/initial')
   mounted = mount(defineComponent({ render: () => h(SetupInitial) }), { global: { plugins: [i18n, router] } })
   await flushPromises()
 

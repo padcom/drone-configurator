@@ -13,6 +13,7 @@ import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createAppRouter } from '@/router'
 import { feed } from '@/testing/testing'
+import { connectDisarmed } from '@/testing/pageRig'
 import Tune from '../Tune.vue'
 
 let mounted: VueWrapper | undefined
@@ -48,10 +49,7 @@ async function screen(path = '/tune/rate', more: MockOptions = {}) {
     mockBackend({ telemetryMs: 600_000, params: PARAMS, control, ...more }),
     () => Promise.resolve(true),
   )
-  control.armed?.(false)
-  await handle.vehicle.connect({ transport: 'simulator' })
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
-  await vi.waitFor(() => expect(handle.parameters.list.value).toBe('complete'))
+  await connectDisarmed(handle, control)
   const router = createAppRouter(createMemoryHistory(), () => 0)
   await router.push(path)
   await router.isReady()

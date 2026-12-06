@@ -2,9 +2,10 @@
 // by the backend; what the Parameters screen queues is not, and goes on as it did. And the vehicle's details and modes: read once
 // for the vehicle, forgotten with it.
 import { expect, it, vi } from 'vitest'
-import { telemetryAt, SETUP_PARAMS } from '@/mock/fixtures'
+import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, mockBackend } from '@/mock/mock-backend'
 import { feed } from '@/testing/testing'
+import { connectDisarmed } from '@/testing/pageRig'
 import { createConfigurator } from './useConfigurator'
 
 /**
@@ -20,10 +21,7 @@ async function connected() {
 
     return Promise.resolve(true)
   })
-  control.armed?.(false)
-  await handle.vehicle.connect({ transport: 'simulator' })
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
-  await vi.waitFor(() => expect(handle.parameters.list.value).toBe('complete'))
+  await connectDisarmed(handle, control)
 
   return { handle, control, asked }
 }

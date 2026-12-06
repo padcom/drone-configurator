@@ -4,18 +4,17 @@
 // the vehicle's own texts, and the end of a calibration whenever its page is left.
 import { afterEach, expect, it, vi } from 'vitest'
 import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
-import { createMemoryHistory } from 'vue-router'
 import type { Component } from 'vue'
 import { createConfigurator } from '@/composables/useConfigurator'
 import { i18n, setLanguage } from '@/i18n/i18n'
 import { SETUP_PARAMS, telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
-import { createAppRouter } from '@/router'
 import { clearToasts, endToast, withCalibrationToasts } from '@/testing/calibrationToasts'
 import { refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import { useToasts } from '@/composables/toasts'
 import SetupAccel from './SetupAccel.vue'
+import { connectDisarmed, routerAt } from '@/testing/pageRig'
 import SetupCompass from './SetupCompass.vue'
 
 let mounted: VueWrapper | undefined
@@ -55,13 +54,8 @@ async function page(component: Component, more: MockOptions = {}): Promise<Rig> 
     mockBackend({ telemetryMs: 600_000, params: WITH_ORDER, control, calibration: { intervalMs: 5 }, ...more }),
     () => Promise.resolve(true),
   )
-  control.armed?.(false)
-  await handle.vehicle.connect({ transport: 'simulator' })
-  feed(handle, { telemetry: { ...telemetryAt(0), armed: false } })
-  await vi.waitFor(() => expect(handle.parameters.list.value).toBe('complete'))
-  const router = createAppRouter(createMemoryHistory(), () => 0)
-  await router.push('/setup/home')
-  await router.isReady()
+  await connectDisarmed(handle, control)
+  const router = await routerAt('/setup/home')
   mounted = mount(withCalibrationToasts(component), { global: { plugins: [i18n, router] } })
   await flushPromises()
 
