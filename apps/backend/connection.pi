@@ -108,7 +108,7 @@ async function connectVehicle(payload: Cbor?, _ctx: RequestContext): Promise<Cbo
   beats.start()
   link.beats = beats
   let waited = 0
-  const waitMs = if (request.transport == ConnectRequestTransport.TcpServer) link.serverWaitMs else link.heartbeatWaitMs
+  const waitMs = if (request.transport == ConnectRequestTransport.TcpServer) link.policy.serverWaitMs else link.policy.heartbeatWaitMs
   while (waited <= waitMs) {
     if (link.generation != generation) {
       return encodeConnection(link.state)

@@ -150,7 +150,7 @@ async function tcpServer(): Promise<void> throws Error {
   const f = await start()
   const subscription = await f.subscribe("vehicle.connection")
   expect(await nextState(f) == ConnectionState.Disconnected).toBe(true)
-  link.silenceMs = 600
+  link.policy.silenceMs = 600
   const request = ConnectRequest { transport: ConnectRequestTransport.TcpServer, port: port as u16 }
   const pending = f.call("vehicle.connect", encodeConnectRequest(request))
   expect(await nextState(f) == ConnectionState.Connecting).toBe(true)
@@ -172,7 +172,7 @@ async function tcpServer(): Promise<void> throws Error {
   await second.stop()
   await f.unsubscribe(subscription)
   await f.call("vehicle.disconnect")
-  link.silenceMs = 5000
+  link.policy.silenceMs = 5000
 }
 
 /// TCP server that nobody connects to: it gives up after its own wait, says so, and lets the port go.

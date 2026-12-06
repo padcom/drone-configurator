@@ -144,8 +144,8 @@ async function resumesAnInterruptedDownload(): Promise<void> throws Error {
 /// a value another ground station changed while connected (announced) is the one given.
 async function reusesTheListAfterTheLinkCameBack(): Promise<void> throws Error {
   const asked = new Asked()
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
   const f = await connectedWithAList(asked)
   try {
     simulatorForTests()!.change("RTL_ALT", TypedParamValue.Int(2500, MavParamType.INT32))
@@ -160,16 +160,16 @@ async function reusesTheListAfterTheLinkCameBack(): Promise<void> throws Error {
     expect(l.params.filter((q: Param) => q.id == "RTL_ALT").map((q: Param) => q.value).join("")).toBe("2500")
   } finally {
     link.close()
-    link.silenceMs = 5000
-    link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+    link.policy.silenceMs = 5000
+    link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
   }
 }
 
 /// A reboot this session asked for may have changed the list: nothing heard before it is reused.
 async function forgetsTheListAfterAnAskedReboot(): Promise<void> throws Error {
   const asked = new Asked()
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
   const f = await connectedWithAList(asked)
   try {
     link.rebootAt = Date.now() as int
@@ -182,8 +182,8 @@ async function forgetsTheListAfterAnAskedReboot(): Promise<void> throws Error {
     expect(`${l.complete} ${l.params.length} ${l.reused == null} ${asked.whole()}`).toBe("true 12 true true")
   } finally {
     link.close()
-    link.silenceMs = 5000
-    link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+    link.policy.silenceMs = 5000
+    link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
   }
 }
 

@@ -32,14 +32,14 @@ async function waitForState(want: ConnectionState, ms: int): Promise<bool> throw
 /// Short settings: a vehicle silent for 2.5 s is gone (it sends a heartbeat each second), and the first try comes at
 /// once.
 function shortSettings(): void {
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
 }
 
 /// What a session has before the tests change it.
 function usualSettings(): void {
-  link.silenceMs = 5000
-  link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+  link.policy.silenceMs = 5000
+  link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
 }
 
 /// When the vehicle we are connected to last sent a heartbeat.
@@ -118,7 +118,7 @@ async function neverSendsAWriteAgain(): Promise<void> throws Error {
     while (lastBeat() == beat) {
       await delay(20)
     }
-    link.silenceMs = 1300
+    link.policy.silenceMs = 1300
     sim.down = true
     const w = ParamWrite { id: "NO_SUCH_PARAM", kind: ParamWriteKind.Int, type: "INT32", value: 1.0 }
     const started = Date.now() as int
@@ -142,7 +142,7 @@ function backsOff(): void {
     waits.push(`${delayBefore(n)}`)
   }
   expect(waits.join(" ")).toBe("1000 2000 4000 8000 10000 10000 10000")
-  link.retryDelaysMs = []
+  link.policy.retryDelaysMs = []
   expect(delayBefore(1)).toBe(1000)
   usualSettings()
 }
@@ -279,7 +279,7 @@ async function connectToHarbour(): Promise<Frontend> throws Error {
 /// board is back, the next try finds it.
 async function closesTheLinkOfATryThatHeardNothing(): Promise<void> throws Error {
   shortSettings()
-  link.heartbeatWaitMs = 300
+  link.policy.heartbeatWaitMs = 300
   try {
     await connectToHarbour()
     harbour.serving = false
@@ -301,7 +301,7 @@ async function closesTheLinkOfATryThatHeardNothing(): Promise<void> throws Error
   } finally {
     stopVehicles()
     link.close()
-    link.heartbeatWaitMs = 3000
+    link.policy.heartbeatWaitMs = 3000
     usualSettings()
     await closeHarbour()
   }
@@ -328,7 +328,7 @@ async function connectAgainEndsTheTries(): Promise<void> throws Error {
 /// A disconnect while a try is listening for the board ends it at once, and the link that try opened is closed.
 async function disconnectDuringATry(): Promise<void> throws Error {
   shortSettings()
-  link.heartbeatWaitMs = 5000
+  link.policy.heartbeatWaitMs = 5000
   try {
     const f = await connectToHarbour()
     harbour.serving = false
@@ -348,7 +348,7 @@ async function disconnectDuringATry(): Promise<void> throws Error {
   } finally {
     stopVehicles()
     link.close()
-    link.heartbeatWaitMs = 3000
+    link.policy.heartbeatWaitMs = 3000
     usualSettings()
     await closeHarbour()
   }

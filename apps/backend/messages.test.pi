@@ -279,8 +279,8 @@ async function waitForState(want: ConnectionState, ms: int): Promise<bool> throw
 /// A link that is lost and comes back to the same vehicle keeps the messages (the session is resumed, nothing attaches
 /// again).
 async function keepsThemWhenTheSessionResumes(): Promise<void> throws Error {
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
   await connected()
   try {
     takeForTests(said(6, "before the link dropped"))
@@ -293,16 +293,16 @@ async function keepsThemWhenTheSessionResumes(): Promise<void> throws Error {
     expect(readerForTests() != null).toBe(true)
   } finally {
     link.close()
-    link.silenceMs = 5000
-    link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+    link.policy.silenceMs = 5000
+    link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
   }
 }
 
 /// Another vehicle on the link is a new connection: the messages of the first are gone, and the reader listens to the
 /// new one.
 async function forgetsThemWhenAnotherVehicleComes(): Promise<void> throws Error {
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
   const ends = MemoryStream.pair()
   const other = new SimulatedAutopilot(ends[1], defaultSimParams(), 2, 1)
   await connected()
@@ -319,8 +319,8 @@ async function forgetsThemWhenAnotherVehicleComes(): Promise<void> throws Error 
   } finally {
     other.stop()
     link.close()
-    link.silenceMs = 5000
-    link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+    link.policy.silenceMs = 5000
+    link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
   }
 }
 

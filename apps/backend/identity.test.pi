@@ -115,8 +115,8 @@ async function waitForState(want: ConnectionState, ms: int): Promise<bool> throw
 
 /// The same vehicle comes back (resumed), and what is shown of it is what it says now.
 async function showsWhatTheVehicleSaysNow(): Promise<void> throws Error {
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
   try {
     const f = await start()
     await f.call("vehicle.connect", encodeConnectRequest(ConnectRequest { transport: ConnectRequestTransport.Simulator }))
@@ -129,8 +129,8 @@ async function showsWhatTheVehicleSaysNow(): Promise<void> throws Error {
     expect(`${link.state.resumed ?? false} ${link.state.vehicle!.type}`).toBe("true QUADROTOR")
   } finally {
     link.close()
-    link.silenceMs = 5000
-    link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+    link.policy.silenceMs = 5000
+    link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
   }
 }
 

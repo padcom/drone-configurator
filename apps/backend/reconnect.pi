@@ -2,9 +2,9 @@
 // tries to bring it back until the user disconnects or connects somewhere else.
 //
 // The link counts as lost when no link of the router is up any more (a socket or a port that closed), or when the
-// vehicle has not sent a heartbeat for `link.silenceMs` (a UDP socket never ends, and a vehicle may reboot). Then:
+// vehicle has not sent a heartbeat for `link.policy.silenceMs` (a UDP socket never ends, and a vehicle may reboot). Then:
 // the running operations are aborted (a write in flight is reported as not confirmed, and is never sent again), the
-// state is `reconnecting`, and the tries follow the waits of `link.retryDelaysMs`. A try opens the link again (TCP and
+// state is `reconnecting`, and the tries follow the waits of `link.policy.retryDelaysMs`. A try opens the link again (TCP and
 // serial; a UDP socket and the simulator are still there) and waits for a heartbeat. The vehicle that answers is the
 // same if its identity is: then the parameters on screen are still its (`resumed`), and the dashboard's download after it
 // reuses what the session heard and asks only for what it lacks (paramcache.pi, params.pi). Another vehicle is a new
@@ -31,7 +31,7 @@ const WATCH_MS: int = 250
 
 /// The wait before the n-th try (1, 2, ...): the n-th of the delays, or the last when there are fewer.
 export function delayBefore(attempt: int): int {
-  const delays = link.retryDelaysMs
+  const delays = link.policy.retryDelaysMs
   if (delays.length == 0) {
     return 1000
   }
@@ -64,7 +64,7 @@ function lostBecause(): string? {
   }
   for (const v of discovery!.vehicles()) {
     const silent = (Date.now() as int) - v.lastSeen
-    if (v.sysid == link.sysid && v.compid == link.compid && silent > link.silenceMs) {
+    if (v.sysid == link.sysid && v.compid == link.compid && silent > link.policy.silenceMs) {
       return `no heartbeat for ${silent / 1000} s`
     }
   }
@@ -127,7 +127,7 @@ async function reopen(generation: int): Promise<string?> {
 /// An autopilot (not a ground station) that has sent a heartbeat since `since`, if one does within the wait.
 async function heardSince(since: int, generation: int): Promise<Vehicle?> throws Error {
   let waited = 0
-  while (waited <= link.heartbeatWaitMs && link.generation == generation) {
+  while (waited <= link.policy.heartbeatWaitMs && link.generation == generation) {
     const discovery = link.discovery
     if (discovery != null) {
       for (const v of discovery!.vehicles()) {

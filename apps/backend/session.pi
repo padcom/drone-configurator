@@ -31,12 +31,33 @@ export interface SessionPart {
   detach(): void
 }
 
+/// How long the link waits, and for what: the times a test may shorten.
+class LinkPolicy {
+  /// How long `vehicle.connect` waits for an autopilot's heartbeat.
+  public heartbeatWaitMs: int = 3000
+  /// How long it waits when the backend listens on TCP (#197): the vehicle, or the forwarder, has to connect in first.
+  public serverWaitMs: int = 30000
+  /// A vehicle that has not been heard from for this long (ms) is gone, whatever the link says.
+  public silenceMs: int = 5000
+  /// The waits between tries to bring the link back (ms): the n-th try waits the n-th, the last one repeats.
+  public retryDelaysMs: int[] = [1000, 2000, 4000, 8000, 10000]
+  /// How long the connection stays open after the session ends while something must say goodbye (a motor test runs, a release is on
+  /// its way: see `sayingGoodbye`) (ms): the time for it to go out.
+  public closeGraceMs: int = 300
+}
+
+/// What the simulated vehicle of a "simulator" connection does: a test can turn its file transfer or its version off, and the
+/// signing key it holds outlives it (a "simulator" connection makes a new simulated vehicle each time, as a vehicle keeps its key).
+class SimulatorOptions {
+  public ftp: bool = true
+  public answersVersion: bool = true
+  public key: SigningKey? = null
+}
+
 /// The vehicle link.
 class Link {
   public conn: MavLinkConnection? = null
   public sim: SimulatedAutopilot? = null
-  /// Whether the simulated vehicle of a "simulator" connection has file transfer (a test can turn it off).
-  public simulatorFtp: bool = true
   public beats: Beats? = null
   public discovery: VehicleDiscovery? = null
   public state: Connection = Connection { state: ConnectionState.Disconnected }
@@ -49,11 +70,6 @@ class Link {
   /// The low 32 bits of the autopilot's capabilities (AUTOPILOT_VERSION), or -1 when it was never read (a missed packet is not
   /// "no file transfer": the download asks for it itself then).
   public capabilities: int = -1
-  /// Whether the simulated vehicle answers AUTOPILOT_VERSION (a test can turn it off).
-  public simulatorVersion: bool = true
-  /// The signing key the last simulated vehicle held when its session ended: the next one starts with it, as a vehicle keeps its key
-  /// in its storage (a "simulator" connection makes a new simulated vehicle each time).
-  public simulatorKey: SigningKey? = null
   /// Why file transfer was given up for the downloads that follow, for this vehicle on this connection: "" (not given up),
   /// "unsupported" (the vehicle has no parameter file: kept until the connection ends) or "timeout" (it did not answer: kept for
   /// the next download only, so the one after tries again). See params.pi.
@@ -92,11 +108,8 @@ class Link {
   /// Whether a reboot was asked for and its answer is awaited (reboot.pi): until then it may reboot at any moment.
   public rebootAsked: bool = false
   /// Messages that must still go out as the session ends and are on their way: the rates the tuning stream gives back (tuningstream.pi).
-  /// With the motor test's stop they are the things that must say goodbye: the connection stays open for `closeGraceMs` for them.
+  /// With the motor test's stop they are the things that must say goodbye: the connection stays open for `policy.closeGraceMs` for them.
   public farewells: int = 0
-  /// How long the connection stays open after the session ends while something must say goodbye (a motor test runs, a release is on
-  /// its way: see `sayingGoodbye`) (ms): the time for it to go out.
-  public closeGraceMs: int = 300
   /// When the vehicle accepted a reboot (ms since 1970; 0 = none): the link going quiet soon after is then a reboot, and
   /// says so (reconnect.pi). See `rebootExpected()`.
   public rebootAt: int = 0
@@ -106,10 +119,10 @@ class Link {
   public rebootUnsure: bool = false
   /// The services that listen to the vehicle, by name (registering one again replaces it).
   public parts: Map<string, SessionPart> = new Map<string, SessionPart>()
-  /// How long `vehicle.connect` waits for an autopilot's heartbeat.
-  public heartbeatWaitMs: int = 3000
-  /// How long it waits when the backend listens on TCP (#197): the vehicle, or the forwarder, has to connect in first.
-  public serverWaitMs: int = 30000
+  /// How long the link waits, and for what (see `LinkPolicy`).
+  public readonly policy: LinkPolicy = new LinkPolicy()
+  /// What a "simulator" connection's simulated vehicle does (see `SimulatorOptions`).
+  public readonly simulator: SimulatorOptions = new SimulatorOptions()
   /// Aborted when the session ends, or the link is lost: operations still running stop at once.
   public session: AbortController = new AbortController()
   /// What was asked for, kept so that a dropped link can be opened again (reconnect.pi).
@@ -131,10 +144,6 @@ class Link {
   /// `changesVehicleType`) since it connected or was last taken up: only then may the same board come back as another type.
   /// Cleared by a taking up, by the end of the session, and by a write of such a parameter that did not succeed.
   public typeMayChange: bool = false
-  /// A vehicle that has not been heard from for this long (ms) is gone, whatever the link says.
-  public silenceMs: int = 5000
-  /// The waits between tries to bring the link back (ms): the n-th try waits the n-th, the last one repeats.
-  public retryDelaysMs: int[] = [1000, 2000, 4000, 8000, 10000]
 
   /// The vehicle the session commands: the autopilot it took up.
   public target(): Target {
@@ -158,9 +167,9 @@ class Link {
 
   /// A simulated vehicle was made for a "simulator" connection: it gets the test's choices and the key the last one held.
   public adoptSimulator(s: SimulatedAutopilot): void {
-    s.ftp = simulatorFtp
-    s.answersVersion = simulatorVersion
-    const key = simulatorKey
+    s.ftp = simulator.ftp
+    s.answersVersion = simulator.answersVersion
+    const key = simulator.key
     if (key != null) {
       s.signing.setKey(key!, signingTimestamp(Date.now() as int))
     }
@@ -257,15 +266,15 @@ class Link {
     const s = sim
     if (s != null) {
       const held = s!.conn.signing
-      simulatorKey = if (held == null) null else held!.signingKey
+      simulator.key = if (held == null) null else held!.signingKey
     }
     if (sayingGoodbye()) {
       // Something must still be said: a motor test is under way (its stop was just sent, motors.pi), or the tuning stream's rates are
       // being given back (tuningstream.pi). The router drops a frame that was not on a link when it is closed (it takes the link's turn
-      // first, which is a tick later). So the connection stays open for `closeGraceMs` at least, and while releases are on their way
+      // first, which is a tick later). So the connection stays open for `policy.closeGraceMs` at least, and while releases are on their way
       // (they are tried again when the vehicle does not answer), for as long as they take, at most `FAREWELL_MAX_MS`.
       const since = Date.now() as int
-      const _later = setTimeout(() => this.closeWhenQuiet(c, s, since), closeGraceMs)
+      const _later = setTimeout(() => this.closeWhenQuiet(c, s, since), policy.closeGraceMs)
     } else {
       closeLater(c, s)
     }

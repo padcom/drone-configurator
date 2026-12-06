@@ -60,7 +60,7 @@ async function rig(): Promise<Rig> throws Error {
   await mkdir(root, true)
   useDirectoryForTests(root)
   forgetKeysForTests()
-  link.simulatorKey = null
+  link.simulator.key = null
   waits.answerMs = 400
   waits.retries = 2
   waits.beatMs = 2500
@@ -72,7 +72,7 @@ async function rig(): Promise<Rig> throws Error {
 async function done(r: Rig): Promise<void> throws Error {
   stopKeeping(r)
   await r.f.call("vehicle.disconnect")
-  link.simulatorKey = null
+  link.simulator.key = null
   await remove(r.root, true)
 }
 
@@ -266,7 +266,7 @@ async function saysSoWhenTheVehicleDoesNotSignWithTheKey(): Promise<void> throws
   const fingerprint = signingStatus().fingerprint
   await r.call("vehicle.disconnect")
   // Its signing was reset over USB: it no longer signs; the key is held, and the page is told it does not answer with it.
-  link.simulatorKey = null
+  link.simulator.key = null
   const reset = await connect(r)
   expect(reset.signing.enabled).toBe(false)
   expect(stateName(signingStatus().state)).toBe("no-answer")
@@ -274,7 +274,7 @@ async function saysSoWhenTheVehicleDoesNotSignWithTheKey(): Promise<void> throws
   expect(link.conn!.signing == null).toBe(true)
   await r.call("vehicle.disconnect")
   // Another station gave it a key this computer does not have.
-  link.simulatorKey = SigningKey.random()
+  link.simulator.key = SigningKey.random()
   await connect(r)
   expect(stateName(signingStatus().state)).toBe("no-answer")
   await done(r)
@@ -283,7 +283,7 @@ async function saysSoWhenTheVehicleDoesNotSignWithTheKey(): Promise<void> throws
 async function saysSoWhenTheVehicleSignsWithAnUnknownKey(): Promise<void> throws Error {
   const r = await rig()
   const other = SigningKey.random()
-  link.simulatorKey = other
+  link.simulator.key = other
   await connect(r)
   expect(stateName(signingStatus().state)).toBe("unknown-key")
   expect(signingStatus().fingerprint == null).toBe(true)

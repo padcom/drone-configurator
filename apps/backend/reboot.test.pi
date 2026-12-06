@@ -307,8 +307,8 @@ async function waitForState(want: ConnectionState, ms: int): Promise<bool> throw
 /// The vehicle that accepted goes quiet while it boots: the connection is `reconnecting` with the code REBOOTING, and when it
 /// is back it is the same vehicle (resumed) and a new reboot may be asked for.
 async function saysRebootingWhileItBoots(): Promise<void> throws Error {
-  link.silenceMs = 2500
-  link.retryDelaysMs = [100]
+  link.policy.silenceMs = 2500
+  link.policy.retryDelaysMs = [100]
   try {
     const f = await connected()
     const sim = simulatorForTests()!
@@ -324,8 +324,8 @@ async function saysRebootingWhileItBoots(): Promise<void> throws Error {
     expect(heard.frames.length).toBe(2)
   } finally {
     link.close()
-    link.silenceMs = 5000
-    link.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
+    link.policy.silenceMs = 5000
+    link.policy.retryDelaysMs = [1000, 2000, 4000, 8000, 10000]
   }
 }
 
