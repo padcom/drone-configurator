@@ -194,7 +194,7 @@ it('has no second battery to choose when the vehicle has none, and no live tiles
     { id: 'BATT2_AMP_PERVLT', kind: 'real', type: 'REAL32', value: 17, index: 903 },
   ])
   const other = await page(SetupBattery, { params: two })
-  await other.wrapper.get('#setup-battery-tab-2').trigger('click')
+  await other.wrapper.get('#setup-battery-tab-2').setValue(true)
   await flushPromises()
 
   expect(other.wrapper.find('.setup-tiles').exists()).toBe(false)

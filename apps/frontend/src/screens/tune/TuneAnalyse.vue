@@ -12,18 +12,13 @@
           <Select id="tune-analyse-log" v-model="logKey" :options="logOptions" />
         </label>
         <Button id="tune-analyse-run" :disabled="busy || logKey === ''" @click="run">{{ t('tune.analyse.run') }}</Button>
-        <div class="tune-axes" role="group" :aria-label="t('tune.analyse.axis')">
-          <Button
-            v-for="axis in AXIS_NAMES"
-            :id="`tune-analyse-axis-${axis}`"
-            :key="axis"
-            :aria-pressed="analysis.axis.value === axis ? 'true' : 'false'"
-            :disabled="busy"
-            @click="analysis.pick(axis)"
-          >
-            {{ t(`tune.axis.${axis}`) }}
-          </Button>
-        </div>
+        <SegmentedControl
+          :model-value="analysis.axis.value"
+          :label="t('tune.analyse.axis')"
+          :options="axes"
+          :disabled="busy"
+          @update:model-value="(axis: Axis | undefined) => axis && analysis.pick(axis)"
+        />
       </div>
 
       <p id="tune-analyse-status" class="visually-hidden" role="status">{{ statusText }}</p>
@@ -113,6 +108,7 @@ import { useI18n } from 'vue-i18n'
 import StepChart from '@/components/tune/StepChart.vue'
 import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import Select from '@/components/ui/Select.vue'
@@ -135,6 +131,7 @@ const IDS = {
 const AXIS_NAMES = Object.keys(AXES) as Axis[]
 
 const { t } = useI18n()
+const axes = AXIS_NAMES.map(axis => ({ value: axis, label: t(`tune.axis.${axis}`), id: `tune-analyse-axis-${axis}` }))
 const uid = useId()
 const format = useFormat()
 const { number } = format

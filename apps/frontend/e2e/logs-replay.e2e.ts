@@ -142,7 +142,7 @@ it('jumps to an event of the flight, the vehicle\'s own words as text', async ()
 
 it('plays: the clock runs on its own and the vehicle moves, and it stops when paused', async () => {
   await scrubTo(2)
-  await app.click('.replay-speed[data-speed="8"]')
+  await app.click('.replay-speeds [data-value="8"] input')
   const before = await vehicleLat()
   await app.click('#replay-play')
   await app.waitFor(`document.querySelector('#replay-play').innerText === 'Pause'`)

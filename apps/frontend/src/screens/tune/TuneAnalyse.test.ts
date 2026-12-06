@@ -96,20 +96,20 @@ it('draws another step when it is chosen', async () => {
 it('looks at another axis of the same log', async () => {
   const { wrapper, handle } = await screen()
   await analyse(wrapper, handle)
-  expect(wrapper.get('#tune-analyse-axis-roll').attributes('aria-pressed')).toBe('true')
+  expect((wrapper.get('#tune-analyse-axis-roll').element as HTMLInputElement).checked).toBe(true)
 
-  await wrapper.get('#tune-analyse-axis-pitch').trigger('click')
+  await wrapper.get('#tune-analyse-axis-pitch').setValue(true)
   await vi.waitFor(() => expect(handle.analysis.phase.value).toBe('ready'))
   await flushPromises()
 
-  expect(wrapper.get('#tune-analyse-axis-pitch').attributes('aria-pressed')).toBe('true')
+  expect((wrapper.get('#tune-analyse-axis-pitch').element as HTMLInputElement).checked).toBe(true)
   expect(sizes(wrapper)).toEqual(['30 °/s', '-30 °/s'])
 })
 
 it('says there is no suitable step when the axis has none (yaw of the mock flight is flat)', async () => {
   const { wrapper, handle } = await screen()
   await analyse(wrapper, handle)
-  await wrapper.get('#tune-analyse-axis-yaw').trigger('click')
+  await wrapper.get('#tune-analyse-axis-yaw').setValue(true)
   await vi.waitFor(() => expect(handle.analysis.phase.value).toBe('none'))
   await flushPromises()
 

@@ -3,18 +3,7 @@
     <div class="setup-main">
       <h3 :id="`${uid}-title`" class="visually-hidden">{{ t('setup.section.battery') }}</h3>
       <p class="muted">{{ t('setup.battery.summary') }}</p>
-      <div class="setup-tabs" role="group" :aria-label="t('setup.battery.which')">
-        <Button
-          v-for="(_prefix, i) in BATTERY_PREFIXES"
-          :id="`setup-battery-tab-${i + 1}`"
-          :key="i"
-          :aria-pressed="tab === i"
-          :disabled="panels[i]?.missing.value.length === 4"
-          @click="tab = i"
-        >
-          {{ t('setup.battery.tab', { n: i + 1 }) }}
-        </Button>
-      </div>
+      <SegmentedControl v-model="tab" :label="t('setup.battery.which')" :options="tabs" />
       <div v-if="tab === 0" class="setup-tiles">
         <div v-for="tile in tiles" :key="tile.id" class="setup-tile" :data-tile="tile.id">
           <span class="kit-section-label setup-label">{{ tile.label }}</span>
@@ -84,7 +73,7 @@ import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BatteryCalibration from '@/components/setup/BatteryCalibration.vue'
 import PanelAside from '@/components/setup/PanelAside.vue'
-import Button from '@/components/ui/Button.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import PanelField from '@/components/fields/PanelField.vue'
 import type { BatteryGroup } from '@/generated/app'
 import { useConfigurator } from '@/composables/useConfigurator'
@@ -97,6 +86,13 @@ const handle = useConfigurator()
 const panels = BATTERY_PREFIXES.map((_prefix, i) => useParamPanel(batteryParams(i), handle))
 const tab = ref(0)
 const panel = computed(() => panels[tab.value] ?? panels[0]!)
+// (a battery whose four parameters the vehicle lacks cannot be chosen)
+const tabs = computed(() => BATTERY_PREFIXES.map((_prefix, i) => ({
+  value: i,
+  label: t('setup.battery.tab', { n: i + 1 }),
+  id: `setup-battery-tab-${i + 1}`,
+  disabled: panels[i]?.missing.value.length === 4,
+})))
 const ids = computed(() => batteryParams(tab.value))
 const monitors = MONITORS.map(monitor => ({ value: monitor.value, label: t(`setup.monitor.${monitor.key}`) }))
 const battery = computed(() => handle.fields.telemetry.value?.battery)

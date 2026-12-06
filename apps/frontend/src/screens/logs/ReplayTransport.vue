@@ -19,18 +19,13 @@
       :aria-valuetext="clock"
       @input="scrub"
     >
-    <div class="replay-speeds" role="group" :aria-label="t('logs.replay.transport.speed')">
-      <Button
-        v-for="option in SPEEDS"
-        :key="option"
-        class="replay-speed"
-        :data-speed="option"
-        :aria-pressed="option === speed ? 'true' : 'false'"
-        @click="emit('speed', option)"
-      >
-        {{ t('logs.replay.transport.speedOption', { speed: option }) }}
-      </Button>
-    </div>
+    <SegmentedControl
+      class="replay-speeds"
+      :model-value="speed"
+      :label="t('logs.replay.transport.speed')"
+      :options="speeds"
+      @update:model-value="emit('speed', $event)"
+    />
   </section>
 </template>
 
@@ -41,6 +36,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '@/components/ui/Button.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import { clockOf } from '@/lib/logs/localLogs'
 import { SPEEDS } from '@/lib/logs/replay'
 
@@ -66,6 +62,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const clock = computed(() => t('logs.replay.transport.clock', { at: clockOf(props.time), total: clockOf(props.length) }))
+const speeds = SPEEDS.map(option => ({ value: option, label: t('logs.replay.transport.speedOption', { speed: option }) }))
 const playLabel = computed(() => t(props.playing ? 'logs.replay.transport.pause' : 'logs.replay.transport.play'))
 
 /**

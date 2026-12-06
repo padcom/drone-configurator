@@ -95,8 +95,8 @@ it('shows the table at once, and says to say the size and the cells where they a
   const { wrapper } = await page()
 
   expect(wrapper.find('#setup-initial-table').exists()).toBe(true)
-  expect(wrapper.findAll('[id^="setup-initial-chemistry-"]').map(button => button.text())).toEqual(['LiPo', 'LiPoHV', 'LiIon'])
-  expect(wrapper.get('#setup-initial-chemistry-LiPo').attributes('aria-pressed')).toBe('true')
+  expect(wrapper.findAll('[data-value^="Li"]').map(segment => segment.text())).toEqual(['LiPo', 'LiPoHV', 'LiIon'])
+  expect((wrapper.get('#setup-initial-chemistry-LiPo').element as HTMLInputElement).checked).toBe(true)
   expect(wrapper.get('[data-param="INS_GYRO_FILTER"] td:last-child').text()).toBe('say the propeller size')
   expect(wrapper.get('[data-param="MOT_BAT_VOLT_MAX"] td:last-child').text()).toBe('say the cells')
   // (what is fixed needs neither)
@@ -128,10 +128,10 @@ it('takes any size, and the kind of battery changes the voltages', async () => {
   expect(suggestedOf(rig, 'INS_GYRO_FILTER')).toBe('75')
   expect(suggestedOf(rig, 'ATC_ACC_P_MAX')).toBe('1686')
   expect(suggestedOf(rig, 'MOT_BAT_VOLT_MAX')).toBe('12.6')
-  await rig.wrapper.get('#setup-initial-chemistry-LiIon').trigger('click')
+  await rig.wrapper.get('#setup-initial-chemistry-LiIon').setValue(true)
   await flushPromises()
 
-  expect(rig.wrapper.get('#setup-initial-chemistry-LiIon').attributes('aria-pressed')).toBe('true')
+  expect((rig.wrapper.get('#setup-initial-chemistry-LiIon').element as HTMLInputElement).checked).toBe(true)
   expect(suggestedOf(rig, 'MOT_BAT_VOLT_MAX')).toBe('12.3')
   expect(suggestedOf(rig, 'MOT_BAT_VOLT_MIN')).toBe('8.4')
 })
@@ -278,7 +278,7 @@ it('puts the choices back when the cells or the battery change: the voltages of 
   await flushPromises()
 
   expect(rig.wrapper.findAll('.setup-writes li')).toHaveLength(0)
-  await rig.wrapper.get('#setup-initial-chemistry-LiPoHV').trigger('click')
+  await rig.wrapper.get('#setup-initial-chemistry-LiPoHV').setValue(true)
   await rig.wrapper.get('#setup-initial-use').trigger('click')
   await flushPromises()
   await rig.wrapper.get('#setup-initial-write').trigger('click')

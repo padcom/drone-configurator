@@ -345,8 +345,7 @@
   gap: var(--space-2);
 }
 
-.replay-buttons,
-.replay-speeds {
+.replay-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -360,12 +359,6 @@
 .replay-scrub {
   width: 100%;
   accent-color: var(--color-accent);
-}
-
-.replay-speed[aria-pressed='true'] {
-  font-weight: 700;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
 }
 
 .replay-tiles {

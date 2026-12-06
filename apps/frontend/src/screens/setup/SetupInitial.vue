@@ -13,17 +13,7 @@
         />
       </div>
       <p :id="`${uid}-size-help`" class="muted">{{ t('setup.initial.sizeHelp', { min: MIN_SIZE, max: MAX_SIZE }) }}</p>
-      <div class="setup-tabs" role="group" :aria-label="t('setup.initial.chemistry')">
-        <Button
-          v-for="kind in CHEMISTRIES"
-          :id="`setup-initial-chemistry-${kind.id}`"
-          :key="kind.id"
-          :aria-pressed="chemistry.id === kind.id"
-          @click="chemistry = kind"
-        >
-          {{ kind.id }}
-        </Button>
-      </div>
+      <SegmentedControl v-model="chemistryId" :label="t('setup.initial.chemistry')" :options="chemistryOptions" />
       <div class="setup-fields">
         <label for="setup-initial-cells">{{ t('setup.initial.cells') }}</label>
         <TextInput
@@ -74,6 +64,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PanelAside from '@/components/setup/PanelAside.vue'
 import Button from '@/components/ui/Button.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useParamPanel } from '@/composables/useParamPanel'
@@ -91,6 +82,13 @@ const panel = useParamPanel(INITIAL_TUNE_IDS, handle)
 const sizeText = ref('')
 const cellsText = ref('')
 const chemistry = ref<Chemistry>(CHEMISTRIES[0] as Chemistry)
+const chemistryOptions = CHEMISTRIES.map(kind => ({ value: kind.id, label: kind.id, id: `setup-initial-chemistry-${kind.id}` }))
+const chemistryId = computed({
+  get: () => chemistry.value.id,
+  set: (id: string) => {
+    chemistry.value = CHEMISTRIES.find(kind => kind.id === id) ?? chemistry.value
+  },
+})
 const size = computed(() => parseSize(sizeText.value))
 const cells = computed(() => parseCells(cellsText.value))
 const suggestions = computed(() => initialTune({ size: size.value, cells: cells.value, chemistry: chemistry.value }))
