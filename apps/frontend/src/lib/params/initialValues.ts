@@ -87,15 +87,3 @@ export function resetTargets(params: Param[], initial: Initial | null, skip: (id
 
   return wanted.map(param => ({ id: param.id, to: initial?.values.get(param.id) ?? param.value }))
 }
-
-/**
- * The time of a download as a clock shows it.
- *
- * @param ms milliseconds since the epoch
- * @returns hours, minutes and seconds in the local time, as 14:02:11
- */
-export function clockText(ms: number): string {
-  const time = new Date(ms)
-
-  return [time.getHours(), time.getMinutes(), time.getSeconds()].map(part => String(part).padStart(2, '0')).join(':')
-}

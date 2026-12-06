@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PARAMS } from '@/mock/fixtures'
-import { changedIds, clockText, initialOf } from './initialValues'
+import { changedIds, initialOf } from './initialValues'
+import { formatFor } from '@/i18n/useFormat'
 
 describe('the initial values', () => {
   it('are the value of every parameter at the download, with the time of it', () => {
@@ -37,7 +38,7 @@ describe('the parameters that changed from their initial value', () => {
 
 describe('the time of the download', () => {
   it('is hours, minutes and seconds in the local time, with the zeros', () => {
-    expect(clockText(new Date(2026, 10, 10, 9, 5, 3).getTime())).toBe('09:05:03')
-    expect(clockText(new Date(2026, 10, 10, 14, 2, 11).getTime())).toBe('14:02:11')
+    expect(formatFor('en').time(new Date(2026, 10, 10, 9, 5, 3))).toBe('09:05:03')
+    expect(formatFor('en').time(new Date(2026, 10, 10, 14, 2, 11))).toBe('14:02:11')
   })
 })

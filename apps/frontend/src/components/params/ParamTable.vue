@@ -130,7 +130,7 @@
     <p v-if="downloadText" id="download-status" class="list-status muted" :title="downloadText">{{ downloadText }}</p>
     <!-- When the initial values were taken, so that "changed" always says what it is changed from. -->
     <p v-if="fields.initial.value" id="initial-status" class="list-status muted">
-      {{ t('params.initial.footer', { time: clockText(fields.initial.value.at) }) }}
+      {{ t('params.initial.footer', { time: time(new Date(fields.initial.value.at)) }) }}
     </p>
     <!-- Queues the initial value of every parameter that has changed since: the question is asked when they are written. -->
     <Button
@@ -158,7 +158,8 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import { FAVOURITES_GROUP, RECENT_GROUP, effectiveGroup, isOwnGroup, splitName } from '@/lib/params/paramGroups'
 import { listStatusText, visibleParams } from '@/lib/params/paramList'
 import { isBookkeeping } from '@/lib/params/calibrationParams'
-import { clockText, initialIfChanged, resetTargets } from '@/lib/params/initialValues'
+import { initialIfChanged, resetTargets } from '@/lib/params/initialValues'
+import { useFormat } from '@/i18n/useFormat'
 import Icon from '@/components/ui/Icon.vue'
 import { useFavourites } from '@/composables/favourites'
 import { useModifiedFilter } from '@/composables/useModifiedFilter'
@@ -183,6 +184,7 @@ import { type Viewport, movedRow, pageRows, scrollToRow, windowOf } from '@/lib/
 // how many there are and how many are shown. A list with nothing to show says why (no parameters yet, or none that match)
 // and, for the second, offers the way out.
 const { t } = useI18n()
+const { time } = useFormat()
 const { parameters, fields, staged } = useConfigurator()
 const choice = useParamGroup()
 /** The height of a row, in px (the rows are all the same: the stylesheet gives them 44). */

@@ -136,7 +136,8 @@ const AXIS_NAMES = Object.keys(AXES) as Axis[]
 
 const { t } = useI18n()
 const uid = useId()
-const { number } = useFormat()
+const format = useFormat()
+const { number } = format
 const { analysis, flights, fields } = useConfigurator()
 
 /** The logs a flight can be read of: the library's dataflash logs, newest first. */
@@ -180,7 +181,7 @@ const rows = computed(() => analysis.steps.value.map(step => ({
   atUs: step.atUs,
   at: t('tune.analyse.second', { seconds: number(step.atUs / 1e6, 1) }),
   size: t('tune.analyse.rate', { value: number(step.size, 0) }),
-  texts: metricTexts(step.gapMs === null ? step.metrics : null),
+  texts: metricTexts(step.gapMs === null ? step.metrics : null, format),
 })))
 
 const statusText = computed(() => {

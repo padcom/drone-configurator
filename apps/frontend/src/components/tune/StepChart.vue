@@ -36,6 +36,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LineChart, { type LineSeries } from '@/components/charts/LineChart.vue'
+import { useFormat } from '@/i18n/useFormat'
 import { linesOf, metricTexts } from '@/lib/tune/responseView'
 import type { RatePoint, StepMetrics } from '@/lib/tune/stepResponse'
 
@@ -69,7 +70,8 @@ const series = computed((): LineSeries[] => [
   { id: 'actual', label: t('tune.chart.actual'), points: lines.value.actual, tone: 'accent' },
 ])
 // Old data is not measured as if it were current: the numbers are dashes while the chart says it is old.
-const texts = computed(() => metricTexts(props.stale ? null : props.metrics))
+const format = useFormat()
+const texts = computed(() => metricTexts(props.stale ? null : props.metrics, format))
 
 /** What the numbers were measured of, or why there are none. */
 const stepText = computed(() => {
