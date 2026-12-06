@@ -6,7 +6,7 @@
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type BackendClient, describeError, toBackendError } from '@/backend/client'
 import type { BatchSource, LocalLogSpectrum, LocalLogSummary } from '@/generated/app'
-import { asNumber } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 import { afterOf } from '@/lib/logs/stage'
 
 /** What the model needs. */

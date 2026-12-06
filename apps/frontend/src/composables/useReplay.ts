@@ -7,7 +7,8 @@ import { type BackendClient, describeError, toBackendError } from '@/backend/cli
 import { say } from '@/i18n/say'
 import type { LocalLogSummary, ModeChange } from '@/generated/app'
 import type { ChartPoint } from '@/lib/charts/chart'
-import { asNumber, pointsOf } from '@/lib/logs/localLogs'
+import { pointsOf } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 import { type Jump, type ReplayTrack, TILE_PARTS, jumpsOf, trackOf } from '@/lib/logs/replay'
 
 /** What the model needs. */

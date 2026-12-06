@@ -11,7 +11,7 @@ import type { LocalLogSummary, LogsLocalSeries, SeriesResult } from '@/generated
 import {
   type Candidate, type Cut, type LogStep, candidatesOf, loggedRate, ratePointsOf, rankedSteps, stepOfWindow,
 } from '@/lib/tune/flightSteps'
-import { asNumber } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 
 /** What the model needs. */
 export interface AnalysisDeps {

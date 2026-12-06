@@ -6,7 +6,8 @@ import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type BackendClient, describeError, toBackendError } from '@/backend/client'
 import type { AtRow, LocalLogAt, LogsLocalSeries, MessageType, SeriesResult } from '@/generated/app'
 import type { ChartPoint } from '@/lib/charts/chart'
-import { asNumber, pointsOf } from '@/lib/logs/localLogs'
+import { pointsOf } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 
 /** What the browser needs. */
 export interface BrowserDeps {

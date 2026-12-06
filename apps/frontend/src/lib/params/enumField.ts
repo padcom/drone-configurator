@@ -1,6 +1,7 @@
 // What an enum field needs to decide, apart from the DOM: which options match what was typed, whether the typed text is a
 // number that has no name, and where the arrow keys go. A vehicle's value is a number; the names are the interface's help.
 
+import { movedRow } from './rowWindow'
 import { plainNumber } from './paramValue'
 
 /** One value the vehicle can take, and its name. */
@@ -101,7 +102,8 @@ export function nameOf(options: EnumOption[], value: number): string | undefined
  * @returns the new row
  */
 export function moved(active: number, count: number, key: string, page = 1): number {
-  const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, PageDown: page, PageUp: -page }
+  const target = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(key) ? movedRow(key, active, count, page) : -1
 
-  return Math.min(count - 1, Math.max(0, active + (steps[key] ?? 0)))
+  // (the steps are the parameter list's: rowWindow.ts; another key leaves the highlight where it is)
+  return target === -1 ? Math.min(count - 1, Math.max(0, active)) : target
 }

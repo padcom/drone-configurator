@@ -10,7 +10,8 @@ import type {
 } from '@/generated/app'
 import type { ChartPoint } from '@/lib/charts/chart'
 import { pageLanguage, say } from '@/i18n/say'
-import { asNumber, pointsOf } from '@/lib/logs/localLogs'
+import { pointsOf } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 import { sizeText } from '@/lib/logs/vehicleLogs'
 
 /** What the Flights model needs. */

@@ -15,7 +15,8 @@
 //     pushed as BAT_CNT / 32 ISBD messages, no more often than one per LGIN ms.
 import { isSet, withBit as withMaskBit } from '@/lib/params/bitmask'
 import type { LocalLog, LocalLogSummary } from '@/generated/app'
-import { asNumber, lengthOf } from '@/lib/logs/localLogs'
+import { lengthOf } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 import { NOTCH } from '@/lib/logs/spectrum'
 import type { Metadata } from '@/lib/params/metadata'
 

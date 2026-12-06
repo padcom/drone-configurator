@@ -1,45 +1,10 @@
 // What the Flights view makes of the backend's local-log answers: seconds along a log, flight-mode spans, the points of a chart
 // from the thinned series, the tone of a review finding. Pure functions; nothing here invents a value (a part of the time with no
 // samples is a gap, a mode the log does not name by firmware is its number).
+import { copterLogName } from '@/lib/app/modes'
+import { asNumber } from '@/lib/app/wire'
 import type { ChartPoint } from '@/lib/charts/chart'
 import type { LocalLogSummary, LogsLocalSeries, ModeChange, ReviewFinding, SeriesResult } from '@/generated/app'
-
-/**
- * A number that the contract gave as a number or a bigint (64-bit values), as a number.
- *
- * @param value the value
- * @returns the number (the values here are microseconds and sizes: far inside 2^53)
- */
-export const asNumber = (value: number | bigint): number => Number(value)
-
-/** The flight modes of ArduCopter, by number (ArduCopter/mode.h). */
-const COPTER_MODES: Readonly<Record<number, string>> = {
-  0: 'Stabilize',
-  1: 'Acro',
-  2: 'AltHold',
-  3: 'Auto',
-  4: 'Guided',
-  5: 'Loiter',
-  6: 'RTL',
-  7: 'Circle',
-  9: 'Land',
-  11: 'Drift',
-  13: 'Sport',
-  14: 'Flip',
-  15: 'AutoTune',
-  16: 'PosHold',
-  17: 'Brake',
-  18: 'Throw',
-  19: 'Avoid_ADSB',
-  20: 'Guided_NoGPS',
-  21: 'Smart_RTL',
-  22: 'FlowHold',
-  23: 'Follow',
-  24: 'ZigZag',
-  25: 'SystemID',
-  26: 'Autorotate',
-  27: 'Auto_RTL',
-}
 
 /**
  * The name of a flight mode, when the firmware is one whose modes are known (ArduCopter): what a mode number means depends on the
@@ -54,7 +19,7 @@ export function modeName(firmware: string | undefined, mode: number): string | n
     return null
   }
 
-  return COPTER_MODES[mode] ?? null
+  return copterLogName(mode)
 }
 
 /** A stretch of the log in one flight mode, in seconds from the start of the log. */

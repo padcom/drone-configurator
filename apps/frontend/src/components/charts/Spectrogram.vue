@@ -28,7 +28,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SpectrumRow } from '@/generated/app'
 import { useFormat } from '@/i18n/useFormat'
-import { asNumber, clockOf } from '@/lib/logs/localLogs'
+import { clockOf } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 import { shadeOf } from '@/lib/logs/spectrum'
 
 const props = defineProps<{

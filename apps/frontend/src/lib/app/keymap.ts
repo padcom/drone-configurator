@@ -11,7 +11,7 @@
 // (paneFocus.ts), and Ctrl+/ and Ctrl+Enter of the Parameters screen (paramShortcuts.ts). Those two are matched by their place
 // and, while they are the defaults, by the character they type too (`typed`): `/` is Shift+7 on a German keyboard. `listens`
 // says who listens for a key.
-import { type Chord, chordLabel, sameChord } from './chords'
+import { type Chord, chordLabel, ctrlOf, sameChord, strayOf } from './chords'
 import { type Binding, type Overrides, GLOBAL, applyOverrides } from './bindings'
 
 /** One key of the table (`listens` says whether the keymap listens for it, or a module does). */
@@ -104,28 +104,6 @@ export function keyOf(actionId: string): Key | undefined {
 }
 
 /**
- * Whether Ctrl is held (Cmd as well on a Mac).
- *
- * @param event the key press
- * @param mac whether it is a Mac
- * @returns true when it is
- */
-function ctrlHeld(event: KeyboardEvent, mac: boolean): boolean {
-  return event.ctrlKey || (mac && event.metaKey)
-}
-
-/**
- * Whether a modifier that no key of the table uses is held (Alt; Meta off a Mac).
- *
- * @param event the key press
- * @param mac whether it is a Mac
- * @returns true when one is
- */
-function strayHeld(event: KeyboardEvent, mac: boolean): boolean {
-  return event.altKey || (!mac && event.metaKey)
-}
-
-/**
  * Whether a key press is exactly a chord: the physical key and its modifiers (Shift and Alt versions of Ctrl+P are not Ctrl+P;
  * Ctrl+Shift+P stays free).
  *
@@ -135,9 +113,9 @@ function strayHeld(event: KeyboardEvent, mac: boolean): boolean {
  * @returns true when it is
  */
 function isChord(event: KeyboardEvent, chord: Chord, mac: boolean): boolean {
-  const held: Chord = { code: event.code, ctrl: ctrlHeld(event, mac), shift: event.shiftKey }
+  const held: Chord = { code: event.code, ctrl: ctrlOf(event, mac), shift: event.shiftKey }
 
-  return !strayHeld(event, mac) && sameChord(held, chord)
+  return !strayOf(event, mac) && sameChord(held, chord)
 }
 
 /**
@@ -149,7 +127,7 @@ function isChord(event: KeyboardEvent, chord: Chord, mac: boolean): boolean {
  * @returns true when it is
  */
 function onlyCtrl(event: KeyboardEvent, mac: boolean, shiftAllowed: boolean): boolean {
-  return ctrlHeld(event, mac) && !strayHeld(event, mac) && (shiftAllowed || !event.shiftKey)
+  return ctrlOf(event, mac) && !strayOf(event, mac) && (shiftAllowed || !event.shiftKey)
 }
 
 /**

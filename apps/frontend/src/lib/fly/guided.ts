@@ -6,6 +6,7 @@
 // before it
 // asks, in words. A thing the vehicle does not report is not ready: nothing is assumed good.
 import type { FailsafePolicy, GuidedLimits, Telemetry } from '@/generated/app'
+import { ESCAPE_MODE_NAMES } from '@/lib/app/modes'
 import { isFresh } from './telemetryCards'
 
 /** How a Go here is confirmed: not at all, with a plain confirmation, or with a hold. */
@@ -172,7 +173,7 @@ function isInTheAir(telemetry: Telemetry | null | undefined): boolean {
 }
 
 /** The modes of a vehicle that is coming home or landing: the user changes the mode on purpose, a Go here does not. */
-const LANDING_MODES = ['RTL', 'SMART_RTL', 'LAND']
+const LANDING_MODES = ESCAPE_MODE_NAMES
 
 /**
  * Whether the vehicle is returning home or landing.

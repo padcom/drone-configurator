@@ -17,7 +17,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ReviewFinding } from '@/generated/app'
 import { useFormat } from '@/i18n/useFormat'
-import { asNumber, clockOf, glyphOf, toneOf } from '@/lib/logs/localLogs'
+import { clockOf, glyphOf, toneOf } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 
 const props = defineProps<{
   /** The findings. */

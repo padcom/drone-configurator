@@ -143,7 +143,7 @@ export function chordLabel(chord: Chord, mac: boolean): string {
  * @param mac whether it is a Mac
  * @returns true when it is
  */
-function ctrlOf(event: KeyboardEvent, mac: boolean): boolean {
+export function ctrlOf(event: KeyboardEvent, mac: boolean): boolean {
   return event.ctrlKey || (mac && event.metaKey)
 }
 
@@ -154,7 +154,7 @@ function ctrlOf(event: KeyboardEvent, mac: boolean): boolean {
  * @param mac whether it is a Mac
  * @returns true when one is
  */
-function strayOf(event: KeyboardEvent, mac: boolean): boolean {
+export function strayOf(event: KeyboardEvent, mac: boolean): boolean {
   return event.altKey || (!mac && event.metaKey)
 }
 

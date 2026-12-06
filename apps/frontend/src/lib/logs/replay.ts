@@ -4,7 +4,7 @@
 // is never a place, and a log with no position has no track.
 import type { LocalLogTrack, ModeChange, TrackPoint } from '@/generated/app'
 import type { ChartPoint } from '@/lib/charts/chart'
-import { asNumber } from '@/lib/logs/localLogs'
+import { asNumber } from '@/lib/app/wire'
 import { type LatLon, STALE_MS, type VehicleMark, metresBetween } from '@/lib/map/track'
 
 /** A fix with its time in seconds from the start of the log. */
