@@ -11,8 +11,8 @@ import type {
 import type { ChartPoint } from '@/lib/charts/chart'
 import { pageLanguage, say } from '@/i18n/say'
 import { pointsOf } from '@/lib/logs/localLogs'
+import { formatFor } from '@/i18n/useFormat'
 import { asNumber } from '@/lib/app/wire'
-import { sizeText } from '@/lib/logs/vehicleLogs'
 
 /** What the Flights model needs. */
 export interface FlightsDeps {
@@ -256,8 +256,7 @@ class Flights implements FlightsModel {
    * @returns what the backend answered when it went on, or the answer of a cancel
    */
   private async goOnWithLarge(offered: LogsImported): Promise<LogsImported> {
-    const write = (value: number, digits: number) => value.toLocaleString(pageLanguage(), { maximumFractionDigits: digits })
-    const size = sizeText(asNumber(offered.size ?? 0), write)
+    const size = formatFor(pageLanguage()).size(asNumber(offered.size ?? 0))
     if (!await this.deps.confirm(say('question.importLarge', { name: offered.name ?? '', size }))) {
       return { cancelled: true, duplicate: false }
     }

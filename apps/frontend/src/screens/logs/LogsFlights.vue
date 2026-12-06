@@ -163,7 +163,6 @@ import type { LocalLog, LocalLogSummary } from '@/generated/app'
 import { clockOf, lengthOf, modeSpans } from '@/lib/logs/localLogs'
 import { asNumber } from '@/lib/app/wire'
 import { originOf, recordedStateKey, startedText } from '@/lib/recording/recordedLog'
-import { sizeText } from '@/lib/logs/vehicleLogs'
 import FlightModeStrip from './FlightModeStrip.vue'
 import FlightReview from './FlightReview.vue'
 import LogBrowser from './LogBrowser.vue'
@@ -175,7 +174,7 @@ defineProps<{
 
 const { t, locale } = useI18n()
 const uid = useId()
-const { number } = useFormat()
+const { number, size } = useFormat()
 const { flights, browser } = useConfigurator()
 
 /**
@@ -346,7 +345,7 @@ const rows = computed(() => flights.logs.value.map(log => ({
   openLabel: log.source === 'tlog' ? nameOf(log) : t('logs.flights.openLabel', { id: log.id }),
   open: log.key === flights.open.value,
   date: dateText(log),
-  size: sizeText(asNumber(log.size), number),
+  size: size(asNumber(log.size)),
   duration: durationText(log),
   state: stateText(log),
 })))

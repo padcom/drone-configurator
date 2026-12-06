@@ -114,7 +114,6 @@ import { useGroupsSetting } from '@/composables/useGroupsSetting'
 import { useMetadataSetting } from '@/composables/useMetadataSetting'
 import { MODE_CONFIRMATION_LEVELS, parseModeConfirmation, useModeConfirmation } from '@/composables/useModeConfirmation'
 import { RETENTION_DAYS, SIZE_CAPS_MB, useLogsSettings } from '@/composables/useLogsSettings'
-import { sizeText } from '@/lib/logs/vehicleLogs'
 import { useFormat } from '@/i18n/useFormat'
 
 // What the user chooses about the application: the language of the interface, what the Parameters screen shows, the parameter
@@ -170,7 +169,7 @@ const takeoffOptions = computed(() => TAKEOFF_CEILINGS.map(metres => (
   { value: String(metres), label: t('settings.flight.metres', { n: metres }) }
 )))
 // The preferences about logs (kept; nothing acts on them until the backend downloads and removes logs).
-const { number } = useFormat()
+const { size } = useFormat()
 const logsSettings = useLogsSettings()
 const autoDownload = computed({
   get: () => logsSettings.autoDownload.value,
@@ -190,7 +189,7 @@ const retentionOptions = computed(() => RETENTION_DAYS.map(value => ({
 })))
 const capOptions = computed(() => SIZE_CAPS_MB.map(value => ({
   value,
-  label: value === '0' ? t('settings.logs.noLimit') : sizeText(Number(value) * 1_000_000, number),
+  label: value === '0' ? t('settings.logs.noLimit') : size(Number(value) * 1_000_000),
 })))
 // Each language is named in itself (Deutsch, not German): a person who cannot read the current language can still find theirs.
 const options = LANGUAGES.map(code => ({ value: code, label: LANGUAGE_NAMES[code] }))

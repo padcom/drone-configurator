@@ -106,7 +106,7 @@ it('says how much the cache holds and clears it, saying what went', async () => 
   await flushPromises()
 
   expect(wrapper.get('#map-cleared').text()).toContain('40 tiles removed')
-  expect(wrapper.get('#map-cache-used').text()).toContain('0 B')
+  expect(wrapper.get('#map-cache-used').text()).toContain('0\u00A0B')
 })
 
 it('says which folder the tiles are kept in, in full, so that it can be found and deleted', async () => {

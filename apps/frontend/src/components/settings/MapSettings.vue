@@ -58,7 +58,6 @@ import TextInput from '@/components/ui/TextInput.vue'
 import Toggle from '@/components/ui/Toggle.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useFormat } from '@/i18n/useFormat'
-import { sizeText } from '@/lib/logs/vehicleLogs'
 import {
   MAP_CACHE_KEY,
   MAP_CACHE_SIZES_MB,
@@ -70,7 +69,7 @@ import {
 } from '@/lib/map/mapPrefs'
 
 const { t } = useI18n()
-const { number } = useFormat()
+const { size } = useFormat()
 const { map } = useConfigurator()
 const uid = useId()
 
@@ -105,7 +104,7 @@ const sourceOptions = computed(() => (map.info.value?.sources ?? [
   { id: 'osm', name: 'OpenStreetMap' },
   { id: 'custom', name: t('settings.map.custom') },
 ]).map(one => ({ value: one.id, label: one.id === 'custom' ? t('settings.map.custom') : one.name })))
-const cacheOptions = MAP_CACHE_SIZES_MB.map(value => ({ value, label: sizeText(Number(value) * 1_000_000, number) }))
+const cacheOptions = MAP_CACHE_SIZES_MB.map(value => ({ value, label: size(Number(value) * 1_000_000) }))
 
 /** What the source in use must be credited with. */
 const attributionText = computed(() => {
@@ -127,14 +126,14 @@ const usedText = computed(() => {
   if (info === null) {
     return ''
   }
-  const bytes = sizeText(Number(info.cacheBytes), number)
+  const bytes = size(Number(info.cacheBytes))
 
   return info.counted ? t('settings.map.used', { size: bytes }) : t('settings.map.counting', { size: bytes })
 })
 const clearedText = computed(() => {
   const done = map.cleared.value ?? { files: 0, bytes: 0 }
 
-  return t('settings.map.cleared', { count: done.files, size: sizeText(done.bytes, number) })
+  return t('settings.map.cleared', { count: done.files, size: size(done.bytes) })
 })
 /**
  * What the settings come to: tiles off, offline, or online.

@@ -121,7 +121,7 @@ import { useToasts } from '@/composables/toasts'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useFormat } from '@/i18n/useFormat'
 import type { VehicleLog } from '@/generated/app'
-import { madeAt, notChecked, percentOf, sizeText, stateOf, undownloadedIds, usedBytes } from '@/lib/logs/vehicleLogs'
+import { madeAt, notChecked, percentOf, stateOf, undownloadedIds, usedBytes } from '@/lib/logs/vehicleLogs'
 
 defineProps<{
   /** The part of the Logs screen (the router gives it). */
@@ -129,17 +129,8 @@ defineProps<{
 }>()
 
 const { t, locale } = useI18n()
-const { number } = useFormat()
+const { size } = useFormat()
 
-/**
- * A size in the language of the interface.
- *
- * @param bytes the size
- * @returns the text
- */
-function size(bytes: number): string {
-  return sizeText(bytes, number)
-}
 const uid = useId()
 const { logs, fields, housekeeping } = useConfigurator()
 

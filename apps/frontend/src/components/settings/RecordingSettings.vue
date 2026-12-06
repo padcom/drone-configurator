@@ -45,7 +45,6 @@ import Toggle from '@/components/ui/Toggle.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import type { RecordingState } from '@/generated/app'
 import { useFormat } from '@/i18n/useFormat'
-import { sizeText } from '@/lib/logs/vehicleLogs'
 import {
   RECORDING_ENABLED_KEY,
   RECORDING_FOLDER_KEY,
@@ -56,7 +55,7 @@ import {
 } from '@/lib/recording/recordingPrefs'
 
 const { t } = useI18n()
-const { number } = useFormat()
+const { size } = useFormat()
 const { recording } = useConfigurator()
 const uid = useId()
 
@@ -81,7 +80,7 @@ function keepFolder(): void {
 
 const limitOptions = computed(() => RECORDING_LIMITS_MB.map(value => ({
   value,
-  label: value === '0' ? t('settings.recording.noLimit') : sizeText(Number(value) * 1_000_000, number),
+  label: value === '0' ? t('settings.recording.noLimit') : size(Number(value) * 1_000_000),
 })))
 const folderHelp = computed(() => {
   const inUse = recording.state.value?.folder ?? ''
@@ -110,7 +109,7 @@ function statusOf(state: RecordingState): string {
     return t('recording.stopped', { reason: t(failureKey(state.failure)) })
   }
   if (state.path !== undefined) {
-    return t('settings.recording.now', { file: fileOf(state.path), size: sizeText(Number(state.bytes), number) })
+    return t('settings.recording.now', { file: fileOf(state.path), size: size(Number(state.bytes)) })
   }
 
   return t(`settings.recording.${recordingPhase(state)}`)
@@ -122,7 +121,7 @@ const removedText = computed(() => {
   const state = recording.state.value
 
   return state && state.removed > 0
-    ? t('settings.recording.removed', { count: state.removed, size: sizeText(Number(state.removedBytes), number) })
+    ? t('settings.recording.removed', { count: state.removed, size: size(Number(state.removedBytes)) })
     : ''
 })
 

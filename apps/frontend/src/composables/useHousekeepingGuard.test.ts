@@ -93,7 +93,7 @@ it('then asks ONE question about the value it stopped on, and removes only on a 
   // One look, at the value the user stopped on, one question that names the number, the size and the logs.
   expect(seen.previews).toEqual([{ retentionDays: 180, sizeCapMb: 0 }])
   expect(seen.questions).toHaveLength(1)
-  expect(seen.questions[0]).toContain('2 (10 MB; log 3, 1)')
+  expect(seen.questions[0]).toContain('2 (10\u00A0MB; log 3, 1)')
   expect(seen.runs).toBe(1)
   expect(seen.restored).toHaveLength(0)
 })
@@ -245,5 +245,5 @@ it('does nothing before the settings have been read, and when the choice did not
 })
 
 it('names the number, the size and the logs in the question', () => {
-  expect(questionOf(WOULD_GO)).toContain('2 (10 MB; log 3, 1)')
+  expect(questionOf(WOULD_GO)).toContain('2 (10\u00A0MB; log 3, 1)')
 })

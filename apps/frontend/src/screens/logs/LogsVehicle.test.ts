@@ -81,13 +81,13 @@ it('lists the logs in a table of number, date, size and state, and the sum of th
 
   expect(wrapper.findAll('thead th').map(th => th.text())).toEqual(['Select', 'Log', 'Last changed', 'Size', 'State'])
   expect(cells(wrapper).map(row => [row[1], row[3], row[4]])).toEqual([
-    ['1', '1.2 MB', 'Not downloaded'],
-    ['2', '48 kB', 'Not downloaded'],
-    ['3', '3.4 MB', 'Downloaded'],
-    ['4', '760 kB', 'Not downloaded'],
+    ['1', '1.2\u00A0MB', 'Not downloaded'],
+    ['2', '48\u00A0kB', 'Not downloaded'],
+    ['3', '3.4\u00A0MB', 'Downloaded'],
+    ['4', '760\u00A0kB', 'Not downloaded'],
   ])
   expect(cells(wrapper)[3]?.[2]).toBe('No date')
-  expect(wrapper.get('.logs-used').text()).toBe('Logs: 4. Together: 5.4 MB')
+  expect(wrapper.get('.logs-used').text()).toBe('Logs: 4. Together: 5.4\u00A0MB')
 })
 
 it('does not download on its own: every log is where it was until the button is pressed', async () => {
@@ -273,7 +273,7 @@ it('writes sizes with the decimal sign of the language', async () => {
   setLanguage('de')
   const { wrapper } = await screen()
 
-  expect(wrapper.get('.logs-used').text()).toBe('Logs: 4. Zusammen: 5,4 MB')
+  expect(wrapper.get('.logs-used').text()).toBe('Logs: 4. Zusammen: 5,4\u00A0MB')
 })
 
 it('reads the list again when the erase is armed, so that the counts it names are the vehicle\'s now', async () => {

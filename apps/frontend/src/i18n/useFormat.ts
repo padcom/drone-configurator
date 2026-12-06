@@ -19,6 +19,34 @@ export interface Format {
   time: (value: Date) => string
   /** A quantity: the number, a no-break space and the unit. */
   quantity: (value: number, unit: string, digits?: number) => string
+  /** A size for people, as a quantity: 1.2 MB, 48 kB, 12 B. */
+  size: (bytes: number) => string
+}
+
+const SIZE_UNITS = ['B', 'kB', 'MB', 'GB']
+
+/**
+ * How many decimals a size takes: one for a small number of a unit (1.2 MB), none for a whole one or a large one (48 kB, 3 MB).
+ *
+ * @param value the number of the unit
+ * @param unit the index of the unit (0 is bytes)
+ * @returns 0 or 1
+ */
+function sizeDecimals(value: number, unit: number): number {
+  return unit === 0 || value >= 100 || Number.isInteger(Math.round(value * 10) / 10) ? 0 : 1
+}
+
+/**
+ * A size in the largest unit it has at least one of.
+ *
+ * @param bytes the size
+ * @returns the number of the unit, the unit and its decimals
+ */
+function sizeOf(bytes: number): { value: number, unit: string, digits: number } {
+  const unit = Math.min(SIZE_UNITS.length - 1, Math.max(0, Math.floor(Math.log10(Math.max(1, bytes)) / 3)))
+  const value = bytes / 1000 ** unit
+
+  return { value, unit: SIZE_UNITS[unit] ?? 'B', digits: sizeDecimals(value, unit) }
 }
 
 const numberFormats = new Map<string, Intl.NumberFormat>()
@@ -106,15 +134,23 @@ export function formatFor(locale: Locale): Format {
   const current = () => typeof locale === 'function' ? locale() : locale
   const number = (value: number, digits = 0) => numberFormat(current(), digits).format(value)
 
+  const quantity = (value: number, unit: string, digits = 0): string => {
+    const shown = preferredUnit(value, unit)
+
+    return `${number(shown.value, digits)}${NO_BREAK_SPACE}${shown.unit}`
+  }
+  const size = (bytes: number): string => {
+    const { value, unit, digits } = sizeOf(bytes)
+
+    return `${number(value, digits)}${NO_BREAK_SPACE}${unit}`
+  }
+
   return {
     number,
     dateTime: value => dateFormat(current()).format(value),
     time: value => timeFormat(current()).format(value),
-    quantity: (value, unit, digits = 0) => {
-      const shown = preferredUnit(value, unit)
-
-      return `${number(shown.value, digits)}${NO_BREAK_SPACE}${shown.unit}`
-    },
+    quantity,
+    size,
   }
 }
 

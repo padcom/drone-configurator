@@ -5,9 +5,9 @@
 // kept. While a question is open further changes wait for the answer, and are looked at after it.
 import type { LogsHousekept } from '@/generated/app'
 import { pageLanguage, say } from '@/i18n/say'
-import { sizeText } from '@/lib/logs/vehicleLogs'
 import type { ToastInput } from './toasts'
 import type { HousekeepingModel } from './useHousekeeping'
+import { formatFor } from '@/i18n/useFormat'
 import { numberOf } from './useHousekeeping'
 
 /** The two preferences that remove something. */
@@ -62,10 +62,11 @@ function same(a: Removal, b: Removal): boolean {
  * @returns the question
  */
 export function questionOf(preview: LogsHousekept): string {
-  const write = (value: number, digits: number) => value.toLocaleString(pageLanguage(), { maximumFractionDigits: digits })
   const names = preview.removed.slice(0, 5).map(log => numberOf(log.name)).join(', ')
 
-  return say('housekeeping.ask', { count: preview.removedCount, size: sizeText(Number(preview.freed), write), names })
+  const size = formatFor(pageLanguage()).size(Number(preview.freed))
+
+  return say('housekeeping.ask', { count: preview.removedCount, size, names })
 }
 
 /** The guard of the changes of what to remove. */
