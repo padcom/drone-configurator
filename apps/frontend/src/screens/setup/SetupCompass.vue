@@ -58,7 +58,7 @@
       </div>
       <p v-if="reviewing" class="muted">{{ t('setup.compass.acceptHelp') }}</p>
       <p v-if="kept" id="setup-compass-kept" class="muted">{{ t('setup.compass.kept') }}</p>
-      <h4 class="setup-label">{{ t('setup.compass.order') }}</h4>
+      <h4 class="kit-section-label setup-label">{{ t('setup.compass.order') }}</h4>
       <p class="muted">{{ t('setup.compass.orderHelp') }}</p>
       <ol class="setup-order">
         <li v-for="(id, place) in COMPASS_ORDER_PARAMS" :key="id" class="setup-order-row" :data-place="place + 1">

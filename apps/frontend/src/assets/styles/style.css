@@ -1,10 +1,5 @@
-/* The names the rest of this file uses, from the design tokens (tokens.css), the one dark theme. */
+/* The one dark theme: the design tokens (tokens.css). */
 :root {
-  --accent: var(--color-accent);
-  --ok: var(--color-ok);
-  --warn: var(--color-warn);
-  --error: var(--color-error);
-  --line: color-mix(in srgb, currentColor 18%, transparent);
   font-family: var(--font-body);
 }
 
@@ -25,23 +20,24 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); }
 .inline { display: contents; }
 .toolbar button, label.button { white-space: nowrap; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid color-mix(in srgb, currentcolor 18%, transparent); }
 td.num { font-variant-numeric: tabular-nums; }
 tbody tr { cursor: pointer; }
-tbody tr.selected { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+tbody tr.selected { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
 .detail h3 { margin-top: 0; }
-.muted { opacity: 0.7; }
-.ok { color: var(--ok); }
-.warn { color: var(--warn); }
-.error { color: var(--error); }
+/* Secondary text: the muted colour of the design (it was a fade of whatever colour the text had). */
+.muted { color: var(--color-text-muted); }
+.ok { color: var(--color-ok); }
+.warn { color: var(--color-warn); }
+.error { color: var(--color-error); }
 /* File pickers look like the buttons next to them. */
 label.button {
   font: 13.33px system-ui, sans-serif;
   padding: 1px 6px;
-  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border: 1px solid color-mix(in srgb, currentcolor 45%, transparent);
   border-radius: 3px;
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  background: color-mix(in srgb, currentcolor 6%, transparent);
   cursor: pointer;
 }
-#import-panel { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+#import-panel { border: 1px solid color-mix(in srgb, currentcolor 18%, transparent); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 ul.changes { list-style: none; padding: 0; }

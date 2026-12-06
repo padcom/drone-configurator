@@ -13,7 +13,7 @@
     <!-- At the bottom, fixed: exactly what this writes, and the buttons (a long list scrolls in a box of its own). -->
     <template #bottom>
       <div>
-        <h2 class="setup-label">{{ t('setup.writes') }}</h2>
+        <h2 class="kit-section-label setup-label">{{ t('setup.writes') }}</h2>
         <ul class="setup-writes">
           <li v-for="id in shown" :key="id" :class="{ missing: panel.missing.value.includes(id) }">
             {{ id }}<span v-if="panel.missing.value.includes(id)"> · {{ t('setup.notOnVehicle') }}</span>

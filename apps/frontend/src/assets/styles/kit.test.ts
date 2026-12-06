@@ -3,7 +3,7 @@
 // `color-mix()` of them, or a keyword that is no colour of its own (`transparent`, `currentcolor`, `none`); every token
 // it uses exists in tokens.css (a misspelt `var(--color-acent)` would silently draw nothing); and an invalid field is
 // still red under the pointer.
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -41,7 +41,8 @@ const COLOUR_PROPERTIES = new Set([
 ])
 
 /** What may stand in a colour property besides `var()` and `color-mix()`: no colour of its own, or a width or a style. */
-const NEUTRAL = /\b(?:transparent|currentcolor|none|inherit|initial|solid|dashed|dotted|in|srgb)\b|-?[\d.]+(?:px|%|rem|em)?/gu
+const NEUTRAL_WORDS = 'transparent|currentcolor|none|inherit|initial|solid|dashed|dotted|in|srgb|inset|underline|line-through'
+const NEUTRAL = new RegExp(String.raw`\b(?:${NEUTRAL_WORDS})\b|-?[\d.]+(?:px|%|rem|em)?`, 'giu')
 
 /**
  * What is left of a colour property's value once the tokens and the neutral words are taken out: a colour that was
@@ -108,8 +109,9 @@ describe('the guard on colours', () => {
   })
 })
 
-/** The stylesheets of the kit's controls: every one is made of tokens. */
-const STYLESHEETS = ['kit.css', 'panels.css', 'dialog.css', 'surfaces.css', 'forms.css', 'feedback.css', 'gallery.css'] as const
+/** Every stylesheet but the tokens and the font faces: each is made of tokens (CLAUDE.md, "Values live in one place"). */
+const STYLESHEETS = readdirSync(fileURLToPath(new URL('.', import.meta.url)))
+  .filter(name => name.endsWith('.css') && !['tokens.css', 'fonts.css'].includes(name))
 
 /** Custom properties that a component sets itself, not tokens: SplitPane.vue puts the first pane's size in `--split`. */
 const LOCAL = new Set(['--split', '--hold-ms'])
@@ -124,7 +126,6 @@ describe.each(STYLESHEETS)('%s', name => {
   it('uses only tokens that tokens.css defines', () => {
     const used = [...css.matchAll(/var\((?<name>--[\w-]+)/gu)].map(match => match.groups?.name)
 
-    expect(used.length).toBeGreaterThan(10)
     expect(used.filter(token => !defined.has(token) && !LOCAL.has(token ?? ''))).toEqual([])
   })
 })
@@ -137,6 +138,10 @@ describe('kit.css, the select', () => {
 })
 
 describe('kit.css', () => {
+  it('is made of tokens (the check above finds them)', () => {
+    expect([...kit.matchAll(/var\(--/gu)].length).toBeGreaterThan(10)
+  })
+
   it('keeps an invalid field red under the pointer (the hover rule is more specific than `.invalid` alone)', () => {
     const rule = /(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/gu
     const red = [...kit.matchAll(rule)].filter(m => m.groups?.body?.includes('border-color: var(--color-error)'))

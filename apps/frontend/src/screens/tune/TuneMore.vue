@@ -2,7 +2,7 @@
   <TunePage :tune="tune" :title="t('tune.section.more')" id-prefix="tune-more">
     <p class="muted">{{ t('tune.more.summary') }}</p>
     <section v-for="group in groups" :key="group" class="tune-block" :aria-labelledby="`${uid}-${group}`">
-      <h4 :id="`${uid}-${group}`" class="setup-label">{{ t(`tune.group.${group}`) }}</h4>
+      <h4 :id="`${uid}-${group}`" class="kit-section-label setup-label">{{ t(`tune.group.${group}`) }}</h4>
       <template v-for="param in present(group)" :key="param.id">
         <TuneChoice
           v-if="param.kind === 'choice'"

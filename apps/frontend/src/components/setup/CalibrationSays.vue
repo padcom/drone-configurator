@@ -1,6 +1,6 @@
 <template>
   <div v-if="texts.length > 0" id="calibration-texts" class="setup-vehicle-says">
-    <h3 class="setup-label">{{ t('setup.calibration.vehicleSays') }}</h3>
+    <h3 class="kit-section-label setup-label">{{ t('setup.calibration.vehicleSays') }}</h3>
     <ul>
       <li v-for="(text, i) in texts" :key="i">{{ text }}</li>
     </ul>

@@ -16,7 +16,7 @@
     <!-- Linking makes pitch take roll's value, so values that differ are not linked for the user: they may link them. -->
     <p v-if="!linked && differ" id="tune-rate-differ" class="muted">{{ t('tune.differ') }}</p>
     <section v-for="block in blocks" :key="block.key" class="tune-block" :aria-labelledby="`${uid}-${block.key}`">
-      <h4 :id="`${uid}-${block.key}`" class="setup-label">{{ block.title }}</h4>
+      <h4 :id="`${uid}-${block.key}`" class="kit-section-label setup-label">{{ block.title }}</h4>
       <TuneSlider
         v-for="row in block.rows"
         :key="row.ids.join('+')"

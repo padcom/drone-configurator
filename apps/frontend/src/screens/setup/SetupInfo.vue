@@ -12,7 +12,7 @@
             <dd>{{ row.valueKey ? t(row.valueKey) : row.value }}</dd>
           </template>
         </dl>
-        <h4 class="setup-label">{{ t('setup.info.sensors') }}</h4>
+        <h4 class="kit-section-label setup-label">{{ t('setup.info.sensors') }}</h4>
         <p v-if="!details.sensors" id="setup-info-nosensors" class="muted">{{ t('setup.info.noSensors') }}</p>
         <table v-else class="setup-sensors">
           <thead>
@@ -34,7 +34,7 @@
         </table>
       </template>
       <section class="setup-info-ids" :aria-labelledby="`${uid}-ids`">
-        <h4 :id="`${uid}-ids`" class="setup-label">{{ t('setup.info.ids.title') }}</h4>
+        <h4 :id="`${uid}-ids`" class="kit-section-label setup-label">{{ t('setup.info.ids.title') }}</h4>
         <p class="muted">{{ t('setup.info.ids.summary') }}</p>
         <p v-if="ids.length === 0" id="setup-devices-none" class="muted">{{ t('setup.info.ids.none') }}</p>
         <table v-else id="setup-sensor-ids" class="setup-sensors">

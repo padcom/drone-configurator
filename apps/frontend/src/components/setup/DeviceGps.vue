@@ -7,7 +7,7 @@
       :data-gps="unit.n"
       :aria-labelledby="`${uid}-gps${unit.n}`"
     >
-      <h5 :id="`${uid}-gps${unit.n}`" class="setup-label">{{ t('setup.devices.gps.unit', { n: unit.n }) }}</h5>
+      <h5 :id="`${uid}-gps${unit.n}`" class="kit-section-label setup-label">{{ t('setup.devices.gps.unit', { n: unit.n }) }}</h5>
       <div v-if="unit.on" class="setup-gps-live">
         <StatCell :label="t('setup.devices.gps.fix')">{{ unit.fix }}</StatCell>
         <StatCell :label="t('setup.devices.gps.satellites')">{{ unit.satellites }}</StatCell>
@@ -46,7 +46,7 @@
       </div>
     </section>
     <section v-if="units[1]?.on" class="setup-gps-two" :aria-labelledby="`${uid}-two`">
-      <h5 :id="`${uid}-two`" class="setup-label">{{ t('setup.devices.gps.two') }}</h5>
+      <h5 :id="`${uid}-two`" class="kit-section-label setup-label">{{ t('setup.devices.gps.two') }}</h5>
       <div class="setup-fields">
         <label :for="`${uid}-switch`">{{ t('setup.devices.gps.autoSwitch') }}</label>
         <PanelField :panel="panel" :id="names.autoSwitch" kind="enum" :input-id="`${uid}-switch`" :options="autoSwitch" />

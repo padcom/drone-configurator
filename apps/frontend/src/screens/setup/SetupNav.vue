@@ -4,7 +4,7 @@
       {{ t('setup.section.home') }}
     </RouterLink>
     <section v-for="group in GROUPS" :key="group.id" class="setup-nav-group">
-      <h3 class="setup-label">{{ t(`setup.group.${group.id}`) }}</h3>
+      <h3 class="kit-section-label setup-label">{{ t(`setup.group.${group.id}`) }}</h3>
       <RouterLink v-for="id in group.sections" :key="id" class="setup-nav-link" :to="{ name: sectionRouteName('setup', id) }">
         <span>{{ t(`setup.section.${id}`) }}</span>
         <!-- The mark is a glyph and, for a screen reader, words: the colour only adds to them. -->

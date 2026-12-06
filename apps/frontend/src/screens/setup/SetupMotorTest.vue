@@ -1,6 +1,6 @@
 <template>
   <section id="setup-motor-test" class="motor-test" :aria-labelledby="`${uid}-title`">
-    <h4 :id="`${uid}-title`" class="setup-label">{{ t('setup.motors.test.title') }}</h4>
+    <h4 :id="`${uid}-title`" class="kit-section-label setup-label">{{ t('setup.motors.test.title') }}</h4>
     <Banner id="setup-motor-test-warning" tone="warn">{{ t('setup.motors.test.warning') }}</Banner>
     <p v-if="block !== null" id="setup-motor-test-block" class="muted" role="status">{{ t(`setup.motors.test.${block}`) }}</p>
     <TickUnlock v-model="unlocked" class="motor-test-unlock">

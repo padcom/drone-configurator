@@ -1,6 +1,6 @@
 <template>
   <section class="tune-writes" :aria-labelledby="`${uid}-heading`">
-    <h2 :id="`${uid}-heading`" class="setup-label">{{ t('setup.writes') }}</h2>
+    <h2 :id="`${uid}-heading`" class="kit-section-label setup-label">{{ t('setup.writes') }}</h2>
     <!-- The values that will be written, as the Parameters page lists its changes: the name, what the vehicle has now and what
          it will have. A value that is refused is not part of the write: it is shown as refused, and the write is held until
          fixed. -->

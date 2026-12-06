@@ -6,7 +6,7 @@
       {{ t('tune.filters.misses', { log: openId, peaks: peaksText, bands: bandsText }) }}
     </Banner>
     <section v-for="group in GROUPS" :key="group" class="tune-block" :aria-labelledby="`${uid}-${group}`">
-      <h4 :id="`${uid}-${group}`" class="setup-label">{{ t(`tune.group.${group}`) }}</h4>
+      <h4 :id="`${uid}-${group}`" class="kit-section-label setup-label">{{ t(`tune.group.${group}`) }}</h4>
       <template v-for="param in present(group)" :key="param.id">
         <TuneSlider
           v-if="param.kind === 'slider'"

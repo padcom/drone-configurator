@@ -1,6 +1,6 @@
 <template>
   <section class="tune-response" :aria-labelledby="`${uid}-title`">
-    <h4 :id="`${uid}-title`" class="setup-label">{{ t('tune.chart.title') }}</h4>
+    <h4 :id="`${uid}-title`" class="kit-section-label setup-label">{{ t('tune.chart.title') }}</h4>
     <StepChart
       :actual="actual"
       :desired="desired"

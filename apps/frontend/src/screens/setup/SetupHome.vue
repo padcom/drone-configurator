@@ -32,14 +32,14 @@
       </template>
     </div>
     <aside class="setup-facts" :aria-label="t('setup.home.facts')">
-      <h3 class="setup-label">{{ t('setup.home.thisVehicle') }}</h3>
+      <h3 class="kit-section-label setup-label">{{ t('setup.home.thisVehicle') }}</h3>
       <dl>
         <template v-for="row in facts" :key="row.label">
           <dt>{{ row.label }}</dt>
           <dd>{{ row.value }}</dd>
         </template>
       </dl>
-      <h3 class="setup-label">{{ t('setup.home.also') }}</h3>
+      <h3 class="kit-section-label setup-label">{{ t('setup.home.also') }}</h3>
       <RouterLink v-for="id in ALSO" :key="id" class="setup-also" :to="{ name: sectionRouteName('setup', id) }">
         {{ t(`setup.section.${id}`) }}
       </RouterLink>

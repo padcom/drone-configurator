@@ -48,7 +48,7 @@
     </div>
     <PanelAside :panel="panel" id-prefix="setup-modes">
       <div>
-        <h2 class="setup-label">{{ t('setup.modes.goodTitle') }}</h2>
+        <h2 class="kit-section-label setup-label">{{ t('setup.modes.goodTitle') }}</h2>
         <ul>
           <li>{{ t('setup.modes.good1') }}</li>
           <li>{{ t('setup.modes.good2') }}</li>

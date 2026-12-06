@@ -26,13 +26,9 @@
   min-width: 0;
 }
 
+/* A section label of a Setup page: the kit's (`kit-section-label`, which every one also has), with room under it. */
 .setup-label {
   margin: 0 0 var(--space-2);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
 }
 
 .setup-nav-home,

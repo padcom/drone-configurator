@@ -17,7 +17,7 @@
       </div>
       <div v-if="tab === 0" class="setup-tiles">
         <div v-for="tile in tiles" :key="tile.id" class="setup-tile" :data-tile="tile.id">
-          <span class="setup-label">{{ tile.label }}</span>
+          <span class="kit-section-label setup-label">{{ tile.label }}</span>
           <strong>{{ tile.value }}</strong>
         </div>
       </div>

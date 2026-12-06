@@ -20,7 +20,9 @@
       </div>
       <Banner v-if="failure" id="signing-error" tone="error">{{ t(failure) }}</Banner>
       <form id="signing-form" class="signing-form" @submit.prevent="turnOn">
-        <h4 class="setup-label">{{ t(signed ? 'setup.signing.changeHeading' : 'setup.signing.newHeading') }}</h4>
+        <h4 class="kit-section-label setup-label">
+          {{ t(signed ? 'setup.signing.changeHeading' : 'setup.signing.newHeading') }}
+        </h4>
         <SegmentedControl v-model="source" :label="t('setup.signing.source')" :options="sources" :disabled="busy" />
         <template v-if="source === 'passphrase'">
           <label :for="`${uid}-phrase`">{{ t('setup.signing.passphrase') }}</label>

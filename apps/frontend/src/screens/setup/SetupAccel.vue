@@ -39,10 +39,10 @@
          after a success the same list has the values the vehicle holds now. -->
     <Pane tag="aside" class="setup-aside" :aria-label="t('setup.aside')">
       <div :id="trusted ? 'setup-accel-values' : 'setup-accel-writes'">
-        <h2 class="setup-label">{{ t('setup.accel.changes') }}</h2>
+        <h2 class="kit-section-label setup-label">{{ t('setup.accel.changes') }}</h2>
         <p class="muted">{{ t('setup.accel.changesNote') }}</p>
         <div v-for="imu in imus" :key="imu.n">
-          <h3 class="setup-label">{{ t('setup.accel.imu', { n: imu.n }) }}</h3>
+          <h3 class="kit-section-label setup-label">{{ t('setup.accel.imu', { n: imu.n }) }}</h3>
           <dl v-if="trusted" class="setup-facts-list">
             <template v-for="id in imu.ids" :key="id">
               <dt>{{ id }}</dt>
