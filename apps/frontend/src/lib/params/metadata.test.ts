@@ -77,6 +77,15 @@ describe('ArduPilot definition files (apm.pdef.json)', () => {
   })
 })
 
+describe('a flag of an ArduPilot definition', () => {
+  it('reads "True" with spaces around it as set, as the XML reader does', () => {
+    const pdef = { json: { version: 0 }, G: { A: { RebootRequired: 'True ' }, B: { RebootRequired: 'False' } } }
+    const m = parseMetadata(JSON.stringify(pdef)) as Map<string, { rebootRequired?: boolean }>
+
+    expect([m.get('A')?.rebootRequired, m.get('B')?.rebootRequired]).toEqual([true, false])
+  })
+})
+
 describe('who a parameter is for', () => {
   it('is kept as standard or advanced, whatever the case, from both kinds of file, and left out for anything else', () => {
     const pdef = { json: { version: 0 }, G: { A: { User: 'Advanced' }, B: { user: 'STANDARD' }, C: { User: 'Expert' }, D: {} } }

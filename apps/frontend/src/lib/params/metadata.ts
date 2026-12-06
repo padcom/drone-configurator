@@ -85,7 +85,7 @@ function textOf(value: unknown): string | undefined {
  * @param value anything
  * @returns the number, or undefined when it is not a finite one
  */
-function numberOf(value: unknown): number | undefined {
+export function numberOf(value: unknown): number | undefined {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
 
   return typeof number === 'number' && Number.isFinite(number) ? number : undefined
@@ -109,7 +109,7 @@ function namesOf(value: unknown): Record<string, string> | undefined {
  * @param value anything (ArduPilot writes "Standard" or "Advanced")
  * @returns `standard` or `advanced`, whatever the case, and undefined for anything else
  */
-function userOf(value: unknown): ParamMeta['user'] {
+export function userOf(value: unknown): ParamMeta['user'] {
   const text = typeof value === 'string' ? value.trim().toLowerCase() : ''
 
   return text === 'standard' || text === 'advanced' ? text : undefined
@@ -121,7 +121,7 @@ function userOf(value: unknown): ParamMeta['user'] {
  * @param meta the fields, some of them undefined
  * @returns the fields that have a value
  */
-function compact(meta: ParamMeta): ParamMeta {
+export function compact(meta: ParamMeta): ParamMeta {
   return Object.fromEntries(Object.entries(meta).filter(([, value]) => value !== undefined)) as ParamMeta
 }
 
@@ -181,13 +181,17 @@ function ardupilotParam(raw: Raw): ParamMeta {
 }
 
 /**
- * A flag of an ArduPilot definition: written as the text "True" (or "False").
+ * A flag of an ArduPilot definition: written as the text "True" (or "False"), around which a file may have spaces.
  *
  * @param value what the file has
  * @returns whether it is set, or undefined when the file does not say
  */
-function flagOf(value: unknown): boolean | undefined {
-  return value === undefined ? undefined : value === 'True' || value === true
+export function flagOf(value: unknown): boolean | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+
+  return value === true || (typeof value === 'string' && value.trim() === 'True')
 }
 
 /**

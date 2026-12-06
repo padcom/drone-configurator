@@ -13,19 +13,7 @@
 // A vehicle's own parameters are named with the vehicle in front (`ArduCopter:RTL_ALT`), a library's are not. What is kept is
 // what the JSON reader keeps (metadata.ts), with the same meaning: the human name is the short description, the documentation the
 // long one; when a name is in more than one group the first is kept.
-import { type Metadata, type ParamMeta, withGroup } from './metadata'
-
-/**
- * A number written as text.
- *
- * @param text the text, if any
- * @returns the number, or undefined when it is not a finite one
- */
-function numberOf(text: string | undefined): number | undefined {
-  const number = /\d/u.test(text ?? '') ? Number(text) : Number.NaN
-
-  return Number.isFinite(number) ? number : undefined
-}
+import { type Metadata, type ParamMeta, compact, flagOf, numberOf, userOf, withGroup } from './metadata'
 
 /**
  * The fields of a parameter (`<field name="…">text</field>`), by name.
@@ -58,28 +46,6 @@ function namesOf(param: Element, list: string): Record<string, string> | undefin
 }
 
 /**
- * A flag field: written as the text "True".
- *
- * @param text the field's text, if the parameter has it
- * @returns whether it is set, or undefined when the file does not say
- */
-function flagOf(text: string | undefined): boolean | undefined {
-  return text === undefined ? undefined : text.trim() === 'True'
-}
-
-/**
- * Who a parameter is for.
- *
- * @param text the `user` attribute
- * @returns `standard` or `advanced`, and undefined for anything else
- */
-function userOf(text: string | null): ParamMeta['user'] {
-  const lower = text?.trim().toLowerCase()
-
-  return lower === 'standard' || lower === 'advanced' ? lower : undefined
-}
-
-/**
  * A text attribute that says something.
  *
  * @param param the parameter's element
@@ -102,16 +68,6 @@ function rangeOf(text: string | undefined): { min?: number, max?: number } {
   const [low, high] = (text ?? '').trim().split(/\s+/u)
 
   return { min: numberOf(low), max: numberOf(high) }
-}
-
-/**
- * What of a parameter is known, without the fields that are not.
- *
- * @param meta the fields, some of them undefined
- * @returns the fields that have a value
- */
-function compact(meta: ParamMeta): ParamMeta {
-  return Object.fromEntries(Object.entries(meta).filter(([, value]) => value !== undefined)) as ParamMeta
 }
 
 /**
