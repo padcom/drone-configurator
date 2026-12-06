@@ -5,12 +5,12 @@
 // is empty or too long), and a test can reset the vehicle's signing (over USB), give it a key of another station, or make it
 // ignore SETUP_SIGNING.
 import type { Envelope } from '@pikoc-desktop/protocol'
+import { type Refusal, disarmedRefusal } from './refusals'
 import type { SigningProvision, SigningStatus } from '@/generated/app'
 
 type Outgoing = Omit<Envelope, 'v'>
 type Fail = (code: string, message: string) => void
 /** A refusal: its code and its words. */
-type Refusal = [string, string]
 
 /** The longest passphrase taken, as the backend. */
 const MAX_PASSPHRASE = 256
@@ -69,11 +69,8 @@ function refusal(host: MockSigningHost): Refusal | null {
   if (!host.connected()) {
     return ['NOT_CONNECTED', 'no vehicle is connected']
   }
-  if (typeof armed !== 'boolean') {
-    return ['STATE_UNKNOWN', 'the vehicle\'s state is unknown (no heartbeat for 3 s)']
-  }
 
-  return armed ? ['ARMED', 'the vehicle is armed: signing is changed only on the ground, disarmed'] : null
+  return disarmedRefusal(armed, 'signing is changed only on the ground, disarmed')
 }
 
 /**

@@ -4,11 +4,11 @@
 // accelerometer asks for its six positions; the compass has two compasses that advance by a quarter at a time and then wait
 // for the decision.
 import type { Envelope } from '@pikoc-desktop/protocol'
+import { type Refusal, disarmedRefusal } from './refusals'
 import type { CalibrationCompass, CalibrationKind, CalibrationResult, CalibrationStart, CalibrationState } from '@/generated/app'
 
 type Reply = (p: Envelope['p']) => void
 type Fail = (code: string, message: string) => void
-type Refusal = [code: string, message: string]
 type Report = NonNullable<CalibrationCompass['report']>
 
 /** How the mock calibrates. */
@@ -82,11 +82,7 @@ function reportOf(ok: boolean): Report {
  * @returns the code and the words, or null
  */
 function armedRefusal(armed: boolean | undefined | null): Refusal | null {
-  if (armed === undefined || armed === null) {
-    return ['STATE_UNKNOWN', 'the vehicle\'s state is unknown (no heartbeat for 3 s)']
-  }
-
-  return armed ? ['ARMED', 'the vehicle is armed: disarm it to calibrate'] : null
+  return disarmedRefusal(armed, 'disarm it to calibrate')
 }
 
 /**

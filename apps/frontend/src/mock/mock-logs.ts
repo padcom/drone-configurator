@@ -4,6 +4,7 @@
 // armed (or not known to be disarmed) and while a download runs. A vehicle that `source`s 'mavlink' has no file transfer: its
 // logs come over the log protocol, a copy has no checksum (`noChecksum`, never "downloaded"), and nothing can be erased.
 import type { Envelope } from '@pikoc-desktop/protocol'
+import { disarmedRefusal } from './refusals'
 import type { LogsProgress, VehicleLog } from '@/generated/app'
 
 type Reply = (p: Envelope['p']) => void
@@ -60,11 +61,9 @@ interface Run {
  * @returns the code and the message, or null
  */
 function refusal(armed: unknown, running: boolean): [string, string] | null {
-  if (typeof armed !== 'boolean') {
-    return ['STATE_UNKNOWN', 'the vehicle\'s state is unknown (no heartbeat for 3 s)']
-  }
-  if (armed) {
-    return ['ARMED', 'the vehicle is armed']
+  const stateRefusal = disarmedRefusal(armed)
+  if (stateRefusal !== null) {
+    return stateRefusal
   }
 
   return running ? ['BUSY', 'a log download is under way'] : null

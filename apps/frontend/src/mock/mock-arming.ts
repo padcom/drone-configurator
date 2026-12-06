@@ -5,6 +5,7 @@
 // was accepted makes the vehicle armed (its next sample says so), and so does one nothing answered (it may have been done).
 import type { Envelope } from '@pikoc-desktop/protocol'
 import type { ArmingResult, ChangeAltitudeAsk, RepositionAsk, SetModeAsk, SetSpeedAsk, TakeoffAsk } from '@/generated/app'
+import { type Refusal, STATE_UNKNOWN } from './refusals'
 import { COPTER_MODES } from './fixtures'
 
 type Ok = (p: Envelope['p']) => void
@@ -43,7 +44,6 @@ const FAILED = 4
 const ERROR = 3
 
 /** A refusal of the backend: its code and words. */
-type Refusal = [code: string, message: string]
 
 /** The answers of a vehicle that carried the command out (an answer that never came may be one of them). */
 const CARRIED_OUT: readonly ArmingResult['result'][] = ['accepted', 'no-answer']
@@ -75,7 +75,7 @@ function mismatch(armed: boolean, needsArmed: boolean | null): Refusal | null {
  */
 function stateRefusal(armed: boolean | null | undefined, needsArmed: boolean | null): Refusal | null {
   if (armed === undefined || armed === null) {
-    return ['STATE_UNKNOWN', 'the vehicle\'s state is unknown (no heartbeat for 3 s)']
+    return STATE_UNKNOWN
   }
 
   return mismatch(armed, needsArmed)

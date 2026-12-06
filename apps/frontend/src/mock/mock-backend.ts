@@ -35,6 +35,7 @@ import { MockSigning, type MockSigningControl } from './mock-signing'
 import { MockPresets, type MockPresetsOptions } from './mock-presets'
 import { MockSerialBridge, type MockSerialBridgeControl } from './mock-serial-bridge'
 import { type LinkStats, linkStatsAt } from './mock-link'
+import { STATE_UNKNOWN, disarmedRefusal } from './refusals'
 import { refusalOf, tuneParam } from '@/lib/tune/table'
 
 type Outgoing = Omit<Envelope, 'v'>
@@ -188,7 +189,7 @@ function tuningRefusal(w: ParamWrite, armed: boolean | null | undefined): { code
     return { code: 'OUT_OF_LIMITS', message: `${w.id} is out of its limits: ${w.value}` }
   }
 
-  return armed === undefined || armed === null ? { code: 'STATE_UNKNOWN', message: 'the vehicle\'s state is unknown (no heartbeat for 3 s)' } : null
+  return armed === undefined || armed === null ? { code: STATE_UNKNOWN[0], message: STATE_UNKNOWN[1] } : null
 }
 
 class MockVehicle {
@@ -681,8 +682,9 @@ class MockVehicle {
   write(w: ParamWrite, ok: (p: Envelope['p']) => void, fail: (code: string, message: string) => void) {
     const armed = this.armedState()
     // A write from a Setup page (`guarded`) is refused while the vehicle is armed or not known to be disarmed, as the backend does.
-    if (w.guarded === true && (armed === undefined || armed === null || armed)) {
-      return armed ? fail('ARMED', 'the vehicle is armed') : fail('STATE_UNKNOWN', 'the vehicle\'s state is unknown (no heartbeat for 3 s)')
+    const guarded = w.guarded === true ? disarmedRefusal(armed) : null
+    if (guarded !== null) {
+      return fail(...guarded)
     }
     // A write from the Tune screen (`tuning`) may go while armed, but only for its own list, within its limits, and not when the state is unknown.
     const refusal = w.tuning === true ? tuningRefusal(w, armed) : null
@@ -721,11 +723,9 @@ class MockVehicle {
       return undefined
     }
     const armed = this.armedState()
-    if (armed === undefined || armed === null) {
-      return fail('STATE_UNKNOWN', 'the vehicle\'s state is unknown (no heartbeat for 3 s)')
-    }
-    if (armed) {
-      return fail('ARMED', 'the vehicle is armed')
+    const unsafe = disarmedRefusal(armed)
+    if (unsafe !== null) {
+      return fail(...unsafe)
     }
     if (this.busy) {
       return fail('BUSY', 'parameters are being written or downloaded, or a reboot is already under way')
