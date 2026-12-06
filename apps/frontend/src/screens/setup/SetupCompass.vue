@@ -88,7 +88,7 @@
 // offsets (they stay in the parameter review's initial values, for a revert) and needs a reboot. A compass found turned is shown
 // before accepting: with COMPASS_AUTO_ROT 2 or more, accepting keeps the new orientation. The order of the compasses
 // (COMPASS_PRIO*_ID) is written like any Setup parameter, after the one question, and not while a calibration runs.
-import { computed, onBeforeUnmount, onDeactivated, onMounted, ref, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CalibrationNotice from '@/components/setup/CalibrationNotice.vue'
 import CalibrationSays from '@/components/setup/CalibrationSays.vue'
@@ -97,7 +97,7 @@ import RebootBanner from '@/components/setup/RebootBanner.vue'
 import Button from '@/components/ui/Button.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import Toggle from '@/components/ui/Toggle.vue'
-import { useCalibrationRefusal } from '@/composables/useCalibrationRefusal'
+import { useCalibrationPage } from '@/composables/useCalibrationPage'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useParamPanel } from '@/composables/useParamPanel'
 import {
@@ -123,14 +123,9 @@ const handle = useConfigurator()
 const { calibration } = handle
 const { state } = calibration
 const panel = useParamPanel(COMPASS_PARAMS, handle)
-const mine = computed(() => state.value.kind === 'compass')
-const running = computed(() => calibration.running.value && mine.value)
+const { mine, running, canStart, refuse } = useCalibrationPage(['compass'])
 const compasses = computed(() => (mine.value ? state.value.compasses ?? [] : []))
 const reviewing = computed(() => mine.value && state.value.state === 'review')
-const idle = computed(() => !calibration.running.value && !calibration.calling.value)
-/** Whether a calibration may be asked for: none runs. (What the vehicle's state stops is said when one is asked for.) */
-const canStart = idle
-const refuse = useCalibrationRefusal()
 const canAccept = computed(() => reviewing.value && !calibration.calling.value && anySucceeded(compasses.value))
 const kept = computed(() => mine.value && calibration.result.value?.outcome === 'success')
 /** The vehicle's own "autosave" is the user's choice: off unless turned on. */
@@ -232,14 +227,4 @@ async function start(): Promise<void> {
   await calibration.start('compass', { autosave: autosave.value })
 }
 
-/** Leaving the page cancels what runs (and drops results not accepted): nothing is left calibrating, or waiting, unseen. */
-function leave(): void {
-  if (calibration.running.value && mine.value) {
-    void calibration.cancel()
-  }
-}
-
-onMounted(() => void calibration.refresh())
-onDeactivated(leave)
-onBeforeUnmount(leave)
 </script>

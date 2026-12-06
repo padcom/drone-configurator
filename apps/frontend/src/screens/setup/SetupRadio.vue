@@ -64,7 +64,7 @@
 // one that did not end with Done. The function of each aux switch is a field bound to its parameter (PanelField): it says in
 // words whether it is the vehicle's value, a choice made here, written and read back, or rejected, and it is off while a
 // calibration runs.
-import { computed, onBeforeUnmount, onDeactivated, onMounted, ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PanelField from '@/components/fields/PanelField.vue'
 import CalibrationNotice from '@/components/setup/CalibrationNotice.vue'
@@ -73,7 +73,7 @@ import PanelAside from '@/components/setup/PanelAside.vue'
 import Button from '@/components/ui/Button.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
-import { useCalibrationRefusal } from '@/composables/useCalibrationRefusal'
+import { useCalibrationPage } from '@/composables/useCalibrationPage'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useParamPanel } from '@/composables/useParamPanel'
 import type { CalibrationRadio, CalibrationResult } from '@/generated/app'
@@ -95,12 +95,7 @@ const handle = useConfigurator()
 const { calibration } = handle
 const { state } = calibration
 const panel = useParamPanel(RADIO_PARAMS, handle)
-const mine = computed(() => state.value.kind === 'radio')
-const running = computed(() => calibration.running.value && mine.value)
-const idle = computed(() => !calibration.running.value && !calibration.calling.value)
-/** Whether a calibration may be asked for: none runs. (What the vehicle's state stops is said when one is asked for.) */
-const canStart = idle
-const refuse = useCalibrationRefusal()
+const { mine, running, canStart, refuse } = useCalibrationPage(['radio'])
 
 /** Starts the radio calibration, unless the vehicle's state stops it (then a toast says why). */
 function start(): void {
@@ -221,14 +216,4 @@ watch(() => calibration.result.value, result => {
   }
 })
 
-/** Leaving the page cancels what runs: the vehicle's RC calibration flag is cleared, and nothing is left calibrating unseen. */
-function leave(): void {
-  if (calibration.running.value && mine.value) {
-    void calibration.cancel()
-  }
-}
-
-onMounted(() => void calibration.refresh())
-onDeactivated(leave)
-onBeforeUnmount(leave)
 </script>

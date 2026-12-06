@@ -72,13 +72,13 @@
 // success is a success: the offsets are shown after it, never as a result of the last position; a failure is shown as a failure,
 // with the vehicle's own words. The calibration is cancelled when the page is left (nothing is left running on its own), and
 // refused while the vehicle is armed or not known to be disarmed (here and in the backend).
-import { computed, onBeforeUnmount, onDeactivated, onMounted, useId } from 'vue'
+import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CalibrationNotice from '@/components/setup/CalibrationNotice.vue'
 import CalibrationSays from '@/components/setup/CalibrationSays.vue'
 import Button from '@/components/ui/Button.vue'
 import Pane from '@/components/ui/Pane.vue'
-import { useCalibrationRefusal } from '@/composables/useCalibrationRefusal'
+import { useCalibrationPage } from '@/composables/useCalibrationPage'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { showNumber } from '@/lib/params/paramValue'
 import { ACCEL_POSITIONS, accelPhase, positionKey, positionMark } from '@/lib/setup/calibration'
@@ -105,16 +105,12 @@ const uid = useId()
 const handle = useConfigurator()
 const { calibration } = handle
 const { state } = calibration
-const mine = computed(() => ['accel', 'level'].includes(state.value.kind ?? ''))
+const { mine, canStart, refuse } = useCalibrationPage(['accel', 'level'])
 const accel = computed(() => (mine.value ? state.value.accel : undefined))
 const asked = computed(() => accel.value?.position ?? 0)
 const placed = computed(() => accel.value?.placed ?? [])
 const confirming = computed(() => accel.value?.confirming === true)
 const phase = computed(() => accelPhase(mine.value ? state.value.state : 'idle', asked.value, confirming.value))
-const idle = computed(() => !calibration.running.value && !calibration.calling.value)
-/** Whether a calibration may be asked for: none runs. (What the vehicle's state stops is said when one is asked for.) */
-const canStart = idle
-const refuse = useCalibrationRefusal()
 
 /**
  * Starts a calibration of the accelerometer, unless the vehicle's state stops it (then a toast says why).
@@ -163,14 +159,4 @@ function valueOf(id: string): string {
   return value === undefined ? '—' : showNumber(value)
 }
 
-/** Leaving the page cancels what runs: a calibration that nobody watches is not left going. */
-function leave(): void {
-  if (calibration.running.value && mine.value) {
-    void calibration.cancel()
-  }
-}
-
-onMounted(() => void calibration.refresh())
-onDeactivated(leave)
-onBeforeUnmount(leave)
 </script>
