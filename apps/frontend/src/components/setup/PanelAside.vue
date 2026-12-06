@@ -1,15 +1,6 @@
 <template>
-  <Pane tag="aside" class="setup-aside" :aria-label="t('setup.aside')">
-    <!-- At the top, what stops a write (only when something does). -->
-    <template v-if="reason" #top>
-      <Banner :id="`${idPrefix}-blocked`" tone="warn">{{ reason }}</Banner>
-    </template>
+  <WriteAside class="setup-aside" :write="panelWrite" :id-prefix="idPrefix">
     <slot />
-    <p :id="`${idPrefix}-status`" class="setup-status" role="status">{{ status }}</p>
-    <!-- A write that stopped says which parameters were read back, which were not confirmed, and which were not written. -->
-    <ul v-if="outcome.length > 0" :id="`${idPrefix}-outcome`" class="setup-outcome">
-      <li v-for="line in outcome" :key="line">{{ line }}</li>
-    </ul>
     <!-- At the bottom, fixed: exactly what this writes, and the buttons (a long list scrolls in a box of its own). -->
     <template #bottom>
       <div>
@@ -27,9 +18,11 @@
       >
         {{ t('setup.revert') }}
       </Button>
-      <Button :id="`${idPrefix}-write`" :disabled="!writable" @click="write">{{ label }}</Button>
+      <Button :id="`${idPrefix}-write`" :disabled="!panelWrite.writable.value" @click="panelWrite.write">
+        {{ panelWrite.label.value }}
+      </Button>
     </template>
-  </Pane>
+  </WriteAside>
 </template>
 
 <script setup lang="ts">
@@ -41,9 +34,8 @@
 // that names every parameter, each read back.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
-import Pane from '@/components/ui/Pane.vue'
+import WriteAside from './WriteAside.vue'
 import type { ParamPanel } from '@/composables/useParamPanel'
 import { usePanelWrite } from '@/composables/usePanelWrite'
 
@@ -71,7 +63,7 @@ function present(id: string): boolean {
 }
 
 const { t } = useI18n()
-const { reason, writable, label, status, outcome, write } = usePanelWrite(() => props.panel, () => props.hold)
+const panelWrite = usePanelWrite(() => props.panel, () => props.hold)
 const shown = computed(() => {
   if (props.onlyChanged) {
     return props.panel.dirty.value

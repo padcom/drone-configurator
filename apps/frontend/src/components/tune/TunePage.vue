@@ -21,16 +21,7 @@
       </Pane>
       <!-- The aside: why nothing can be written at the top, how the last write went in the body, and what it writes (the changed
            values, as the Parameters page lists them) with the Write button fixed at the bottom. -->
-      <Pane tag="aside" class="tune-aside" :aria-label="t('setup.aside')">
-        <template v-if="write.reason.value" #top>
-          <Banner :id="`${idPrefix}-blocked`" tone="warn">{{ write.reason.value }}</Banner>
-        </template>
-        <p :id="`${idPrefix}-status`" class="setup-status" role="status">{{ write.status.value }}</p>
-        <!-- A write that stopped says which parameters were read back, which were not confirmed, and which were not
-             written. -->
-        <ul v-if="write.outcome.value.length > 0" :id="`${idPrefix}-outcome`" class="setup-outcome">
-          <li v-for="line in write.outcome.value" :key="line">{{ line }}</li>
-        </ul>
+      <WriteAside class="tune-aside" :write="write" :id-prefix="idPrefix">
         <template #bottom>
           <TuneWrites
             :panel="tune.panel"
@@ -39,7 +30,7 @@
             :over-limit-ids="tune.overLimitIds.value"
           />
         </template>
-      </Pane>
+      </WriteAside>
     </PageSplit>
   </section>
 </template>
@@ -51,8 +42,8 @@
 // part gives its own content (the default slot) and its heading (the section's name for a screen reader).
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import WriteAside from '@/components/setup/WriteAside.vue'
 import TuneWrites from '@/components/tune/TuneWrites.vue'
-import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
 import PageSplit from '@/components/ui/PageSplit.vue'
 import Pane from '@/components/ui/Pane.vue'
