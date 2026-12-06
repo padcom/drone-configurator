@@ -35,7 +35,7 @@ import {
 } from "padcom/pikoc-mavlink"
 import { SigningProvision, SigningStatus, SigningStatusState, decodeSigningProvision, encodeSigningStatus } from "./generated/app"
 import { KeptKey, KeysError, addKey, fingerprintOf, forget, forgetVehicle, heldKeyFor, heldKeys, keepOnly, keptKeys, keysReady, loadKeys } from "./signingkeys"
-import { SessionPart, armedState, connectedLink, link, rebootExpected } from "./session"
+import { connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
 
 /// The longest passphrase taken (characters).
 export const MAX_PASSPHRASE: int = 256
@@ -56,8 +56,6 @@ export const waits = new Waits()
 class Signing {
   public status: SigningStatus = SigningStatus { state: SigningStatusState.Off }
   public watchers: Sink[] = []
-  /// Whether a provisioning or a disabling runs.
-  public busy: bool = false
   /// The last heartbeat of each sender (`system << 8 | component`), as it came: whether and how it is signed.
   public beats: Map<int, MavLinkPacket> = new Map<int, MavLinkPacket>()
   public conn: MavLinkConnection? = null
@@ -210,40 +208,14 @@ export function settle(): void {
   }
 }
 
-/// Why signing may not be changed now, as a code, or null when it may.
-export function refusal(): string? {
-  const armed = armedState()
-  if (armed == null) {
-    return "STATE_UNKNOWN"
-  }
-  if (armed!) {
-    return "ARMED"
-  }
-  if (signing.busy || link.listing || link.writes > 0 || link.logging || link.calibrating || link.motorTest || link.planning || rebootExpected()) {
-    return "BUSY"
-  }
-  if (link.identity == "") {
-    return "NO_VEHICLE_ID"
-  }
-  return null
-}
-
-/// The words for a refusal's code.
-function reasonOf(code: string): string {
-  match (code) {
-    "STATE_UNKNOWN" => "the vehicle's state is unknown (no heartbeat for 3 s): signing is changed only on a vehicle known to be disarmed",
-    "ARMED" => "the vehicle is armed: signing is changed only on the ground, disarmed",
-    "BUSY" => "a signing change, a parameter, plan, log, calibration, motor test or reboot is under way",
-    _ => "the vehicle is not identified yet",
-  }
-}
-
-/// Fails when signing may not be changed now.
+/// Fails when signing may not be changed now: armed or not known to be disarmed, an operation under way (a change of signing
+/// included), or a vehicle that is not identified yet (its key is kept by its identity).
 function check(): MavLinkConnection throws CommunicatorError {
   const conn = connectedLink()
-  const why = refusal()
-  if (why != null) {
-    throw new CommunicatorError(why!, reasonOf(why!))
+  requireDisarmed("signing is changed only on the ground, disarmed")
+  refuseBusy()
+  if (link.identity == "") {
+    throw new CommunicatorError("NO_VEHICLE_ID", "the vehicle is not identified yet")
   }
   return conn
 }
@@ -324,11 +296,11 @@ async function provision(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> t
   const ask = if (payload == null) SigningProvision {} else decodeSigningProvision(payload!, "$")
   const conn = check()
   const key = keyOfRequest(ask)
-  signing.busy = true
+  link.signing = true
   try {
     return await provisionWith(conn, key)
   } finally {
-    signing.busy = false
+    link.signing = false
   }
 }
 
@@ -365,11 +337,11 @@ async function provisionWith(conn: MavLinkConnection, key: SigningKey): Promise<
 
 async function disable(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const conn = check()
-  signing.busy = true
+  link.signing = true
   try {
     return await disableOn(conn)
   } finally {
-    signing.busy = false
+    link.signing = false
   }
 }
 

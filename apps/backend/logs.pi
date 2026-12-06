@@ -62,7 +62,7 @@ import {
   encodeVehicleLogs,
 } from "./generated/app"
 import { dataDirectory } from "./settings"
-import { SessionPart, armedState, connectedLink, link, rebootExpected } from "./session"
+import { armedState, connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
 
 /// Where ArduPilot keeps its logs on the vehicle.
 const LOG_DIRECTORY: string = "/logs"
@@ -470,9 +470,10 @@ async function toLog(client: FtpClient, e: FtpEntry, copies: Copy[], until: int,
 
 async function listLogs(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const conn = connectedLink()
-  if (running.download != null || running.listing || link.listing || link.calibrating || link.motorTest || link.planning) {
-    throw new CommunicatorError("BUSY", "a download, a listing, a calibration or a motor test is running")
+  if (running.download != null || running.listing) {
+    throw new CommunicatorError("BUSY", "a log listing or download is already under way")
   }
+  refuseBusy()
   // The listing begins with a reset of the FTP sessions (all of this system's and component's on the link), so it is marked as
   // under way at once, before anything is awaited: a parameter download, a reboot, a download or another listing that comes now
   // is refused (BUSY) instead of being cut by it or cutting it.
@@ -568,16 +569,11 @@ export function removalBlocked(): string {
 /// Why a log may not be downloaded now, as an error, or nothing: armed or not known to be disarmed, another download, a parameter
 /// operation.
 function refuse(): void throws CommunicatorError {
-  const armed = armedState()
-  if (armed == null) {
-    throw new CommunicatorError("STATE_UNKNOWN", "the vehicle's state is unknown (no heartbeat for 3 s)")
+  requireDisarmed("disarm it to download a log")
+  if (running.download != null || running.listing) {
+    throw new CommunicatorError("BUSY", "a log listing or download is already under way")
   }
-  if (armed!) {
-    throw new CommunicatorError("ARMED", "the vehicle is armed")
-  }
-  if (running.download != null || running.listing || link.listing || link.writes > 0 || link.calibrating || link.motorTest || link.planning || rebootExpected()) {
-    throw new CommunicatorError("BUSY", "a download, a parameter operation, a plan operation, a calibration, a motor test or a reboot is running")
-  }
+  refuseBusy()
 }
 
 /// Tells the interface how a log is doing.

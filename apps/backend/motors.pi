@@ -27,7 +27,7 @@ import {
   Target,
 } from "padcom/pikoc-mavlink"
 import { MotorTestState, MotorTestStateState, decodeMotorTestParams, encodeMotorTestState } from "./generated/app"
-import { SessionPart, armedState, connectedLink, link, rebootExpected } from "./session"
+import { connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
 
 /// The times of the test (ms). A test may shorten them.
 class Waits {
@@ -206,19 +206,11 @@ function refuse(motor: int, throttle: int): void throws CommunicatorError {
   if (link.autopilot != MavAutopilot.ARDUPILOTMEGA) {
     throw new CommunicatorError("UNSUPPORTED", "the motor test is made for an ArduPilot vehicle")
   }
-  const armed = armedState()
-  if (armed == null) {
-    throw new CommunicatorError("STATE_UNKNOWN", "the vehicle's state is unknown (no heartbeat for 3 s)")
-  }
-  if (armed!) {
-    throw new CommunicatorError("ARMED", "the vehicle is armed: disarm it to test a motor")
-  }
+  requireDisarmed("disarm it to test a motor")
   if (current.active) {
     throw new CommunicatorError("BUSY", "a motor test is already running")
   }
-  if (link.calibrating || link.listing || link.writes > 0 || link.logging || link.planning || rebootExpected()) {
-    throw new CommunicatorError("BUSY", "a calibration, a parameter or log operation or a reboot is under way")
-  }
+  refuseBusy()
 }
 
 /// The subscription: the test begins with it and ends with it. A test that may not begin ends the subscription at once, with the code of

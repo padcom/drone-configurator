@@ -43,7 +43,7 @@ import {
 } from "./generated/app"
 import { nextMessageId, textsSince } from "./messages"
 import { firstMismatch, unchecked } from "./planverify"
-import { armedState, connectedLink, link, rebootExpected } from "./session"
+import { armedState, connectedLink, link, refuseBusy, requireDisarmed } from "./session"
 
 /// The times of the operations (ms); a test may shorten them.
 class Waits {
@@ -121,20 +121,12 @@ function checkBusy(): void throws CommunicatorError {
   if (link.planning) {
     throw new CommunicatorError("BUSY", "the mission, fence or rally points are already being read or written")
   }
-  if (link.listing || link.writes > 0 || link.logging || link.calibrating || link.motorTest || rebootExpected()) {
-    throw new CommunicatorError("BUSY", "parameters or logs are being read or written, a calibration or a motor test runs, or a reboot is under way")
-  }
+  refuseBusy()
 }
 
 /// Refuses a write or a clear for a vehicle that is armed or whose state is not known: OUR rule (ArduPilot would take it).
 function checkMayChange(): void throws CommunicatorError {
-  const armed = armedState()
-  if (armed == null) {
-    throw new CommunicatorError("STATE_UNKNOWN", "the vehicle's state is unknown (no heartbeat for 3 s, or an arm is in flight)")
-  }
-  if (armed!) {
-    throw new CommunicatorError("ARMED", "the vehicle is armed: the mission, fence and rally points are changed only on the ground")
-  }
+  requireDisarmed("the mission, fence and rally points are changed only on the ground")
 }
 
 // --- the operation that runs -----------------------------------------------------------------------------------------------------------

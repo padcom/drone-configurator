@@ -25,7 +25,7 @@ import {
   decodeSerialBridgeStart,
   encodeSerialBridgeState,
 } from "./generated/app"
-import { SessionPart, armedState, connectedLink, link } from "./session"
+import { armedState, connectedLink, link, requireDisarmed, SessionPart } from "./session"
 
 /// How the bridge is paced (a test may change it).
 class Limits {
@@ -415,13 +415,7 @@ export const bridge = new Bridge()
 
 /// Refuses a vehicle that is armed or may be: unknown counts as armed.
 function checkDisarmed(): void throws CommunicatorError {
-  const armed = armedState()
-  if (armed == null) {
-    throw new CommunicatorError("STATE_UNKNOWN", "the vehicle's state is unknown (no heartbeat for 3 s, or an arm is in flight): no port is taken")
-  }
-  if (armed!) {
-    throw new CommunicatorError("ARMED", "the vehicle is armed: a port is taken only on the ground")
-  }
+  requireDisarmed("a port is taken only on the ground")
 }
 
 /// Refuses what may not begin now (nothing is sent to the vehicle); the connection when it may.

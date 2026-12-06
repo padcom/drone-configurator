@@ -1,0 +1,92 @@
+// The operations on the vehicle that must not meet (session.pi `refuseBusy`): every service looks at all of them, so that each
+// refuses what the others do, the ones added later included; and the armed state's refusal says why the state is not known.
+import { describe, it, expect } from "std/test"
+import { CommunicatorError } from "pikoc-desktop/communicator"
+import { ConnectRequest, ConnectRequestTransport, ParamListRequest, encodeConnectRequest, encodeParamListRequest } from "./generated/app"
+import {
+
+  OP_REBOOT,
+  OP_SIGNING,
+  OP_WRITE,
+  link,
+  operationsUnderWay,
+  refuseBusy,
+  requireDisarmed,
+} from "./session"
+import { start } from "./testing"
+
+/// The code and the words of a refusal, or "none".
+function refusalOf(f: () => void throws CommunicatorError): string {
+  try {
+    f()
+  } catch (e: CommunicatorError) {
+    return `${e.code}: ${e.message}`
+  }
+  return "none"
+}
+
+function namesWhatRunsButWhatIsLetGo(): void {
+  link.writes = 1
+  link.signing = true
+  link.rebootAsked = true
+  expect(operationsUnderWay().join(" | ")).toBe(`${OP_WRITE} | ${OP_SIGNING} | ${OP_REBOOT}`)
+  expect(operationsUnderWay([OP_WRITE, OP_SIGNING]).join(" | ")).toBe(OP_REBOOT)
+  expect(refusalOf(() => refuseBusy([OP_WRITE]))).toBe(`BUSY: ${OP_SIGNING}, ${OP_REBOOT} are under way`)
+  expect(refusalOf(() => refuseBusy([OP_WRITE, OP_SIGNING, OP_REBOOT]))).toBe("none")
+  link.writes = 0
+  link.signing = false
+  link.rebootAsked = false
+  expect(refusalOf(() => refuseBusy())).toBe("none")
+}
+
+function saysWhyTheArmedStateIsNotKnown(): void {
+  link.heartbeatAt = 0
+  link.armHoldUntil = 0
+  expect(refusalOf(() => requireDisarmed("disarm it"))).toBe("STATE_UNKNOWN: the vehicle's state is unknown (no heartbeat for 3 s)")
+  link.heartbeatAt = Date.now() as int
+  link.armed = false
+  link.armHoldUntil = (Date.now() as int) + 60000
+  expect(refusalOf(() => requireDisarmed("disarm it"))).toBe("STATE_UNKNOWN: the vehicle's state is unknown (an arm is in flight)")
+  link.armHoldUntil = 0
+  expect(refusalOf(() => requireDisarmed("disarm it"))).toBe("none")
+  link.armed = true
+  expect(refusalOf(() => requireDisarmed("disarm it to calibrate"))).toBe("ARMED: the vehicle is armed: disarm it to calibrate")
+  link.armed = false
+  link.heartbeatAt = 0
+}
+
+/// A parameter download and a log listing used to go on while a reboot was expected (each service had its own list): they are
+/// refused now, as every other operation is.
+async function refusesADownloadAndAListingWhileARebootIsExpected(): Promise<void> throws Error {
+  const f = await start()
+  await f.call("vehicle.connect", encodeConnectRequest(ConnectRequest { transport: ConnectRequestTransport.Simulator }))
+  link.rebootAt = Date.now() as int
+  link.rebootUnsure = false
+  const params = await f.call("params.list", encodeParamListRequest(ParamListRequest {}))
+  const logs = await f.call("logs.vehicle.list")
+  link.rebootAt = 0
+  expect(`${params.err?.code ?? "none"} ${logs.err?.code ?? "none"}`).toBe("BUSY BUSY")
+  expect(params.err?.message ?? "").toBe(`${OP_REBOOT} is under way`)
+  // A download once the reboot is over goes through.
+  const again = await f.call("params.list", encodeParamListRequest(ParamListRequest {}))
+  expect(again.err?.code ?? "none").toBe("none")
+  await f.call("vehicle.disconnect")
+}
+
+/// A change of signing is seen by the others (it used to be the signing service's own).
+async function refusesADownloadWhileSigningChanges(): Promise<void> throws Error {
+  const f = await start()
+  await f.call("vehicle.connect", encodeConnectRequest(ConnectRequest { transport: ConnectRequestTransport.Simulator }))
+  link.signing = true
+  const params = await f.call("params.list", encodeParamListRequest(ParamListRequest {}))
+  link.signing = false
+  expect(`${params.err?.code ?? "none"}: ${params.err?.message ?? ""}`).toBe(`BUSY: ${OP_SIGNING} is under way`)
+  await f.call("vehicle.disconnect")
+}
+
+describe("the operations on the vehicle that must not meet", () => {
+  it("names what runs, but what the asker lets go on beside it", namesWhatRunsButWhatIsLetGo)
+  it("says why the armed state is not known: no heartbeat, or an arm in flight", saysWhyTheArmedStateIsNotKnown)
+  it("refuses a parameter download and a log listing while a reboot is expected", refusesADownloadAndAListingWhileARebootIsExpected)
+  it("refuses a parameter download while signing is being changed", refusesADownloadWhileSigningChanges)
+})

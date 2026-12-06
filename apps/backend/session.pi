@@ -84,6 +84,10 @@ class Link {
   /// Whether a motor test is under way (motors.pi: from its start until the motor is stopped): the vehicle then reports itself ARMED, a
   /// reboot is refused (reboot.pi) and so are a calibration, a parameter download or write and the log operations.
   public motorTest: bool = false
+  /// Whether signing is being set up or turned off on the vehicle (signing.pi): its messages must not meet another operation's.
+  public signing: bool = false
+  /// Whether a reboot was asked for and its answer is awaited (reboot.pi): until then it may reboot at any moment.
+  public rebootAsked: bool = false
   /// Messages that must still go out as the session ends and are on their way: the rates the tuning stream gives back (tuningstream.pi).
   /// With the motor test's stop they are the things that must say goodbye: the connection stays open for `closeGraceMs` for them.
   public farewells: int = 0
@@ -269,6 +273,70 @@ export const REBOOT_UNSURE_MS: int = 10000
 export function rebootExpected(): bool {
   const window = if (link.rebootUnsure) REBOOT_UNSURE_MS else REBOOT_WINDOW_MS
   return link.rebootAt > 0 && (Date.now() as int) - link.rebootAt < window
+}
+
+// --- the operations on the vehicle that must not meet ------------------------------------------------------------------------------------
+// Each long operation keeps a flag of the link (above); every service asks `refuseBusy` before it starts one, which looks at ALL of
+// them, so that an operation added later is refused by every other one without a change there. A service that may go on beside
+// another says so with `except`, where it is seen.
+
+/// A parameter write in flight (`writes`).
+export const OP_WRITE = "a parameter write"
+/// The parameter download (`listing`).
+export const OP_PARAMS = "a parameter download"
+/// A log listing or download (`logging`).
+export const OP_LOGS = "a log listing or download"
+/// A calibration of the sensors (`calibrating`).
+export const OP_CALIBRATION = "a calibration"
+/// A motor test (`motorTest`).
+export const OP_MOTOR_TEST = "a motor test"
+/// A read, write or clear of the mission, fence or rally points (`planning`).
+export const OP_PLAN = "a plan transfer"
+/// A change of signing (`signing`).
+export const OP_SIGNING = "a change of signing"
+/// A reboot asked for and not answered yet (`rebootAsked`), or one that is expected (`rebootExpected()`).
+export const OP_REBOOT = "a reboot"
+
+/// The operations under way now, in words, but those in `except`.
+export function operationsUnderWay(except: string[] = []): string[] {
+  const running: string[] = []
+  const all: [bool, string][] = [
+    [link.writes > 0, OP_WRITE],
+    [link.listing, OP_PARAMS],
+    [link.logging, OP_LOGS],
+    [link.calibrating, OP_CALIBRATION],
+    [link.motorTest, OP_MOTOR_TEST],
+    [link.planning, OP_PLAN],
+    [link.signing, OP_SIGNING],
+    [link.rebootAsked || rebootExpected(), OP_REBOOT],
+  ]
+  for (const [on, name] of all) {
+    if (on && !except.includes(name)) {
+      running.push(name)
+    }
+  }
+  return running
+}
+
+/// Refuses (`BUSY`, naming what runs) while an operation is under way, but those in `except`.
+export function refuseBusy(except: string[] = []): void throws CommunicatorError {
+  const running = operationsUnderWay(except)
+  if (running.length > 0) {
+    throw new CommunicatorError("BUSY", `${running.join(", ")} ${if (running.length == 1) "is" else "are"} under way`)
+  }
+}
+
+/// Refuses an action while the vehicle is armed or not known to be disarmed (which counts as armed): `STATE_UNKNOWN` says which of
+/// the two it is (no recent heartbeat, or an arm in flight), `ARMED` ends with `toDo` (what to disarm for, "disarm it to calibrate").
+export function requireDisarmed(toDo: string): void throws CommunicatorError {
+  const armed = armedState()
+  if (armed == null) {
+    const why = if ((Date.now() as int) < link.armHoldUntil) "an arm is in flight" else "no heartbeat for 3 s"
+    throw new CommunicatorError("STATE_UNKNOWN", `the vehicle's state is unknown (${why})`)
+  }
+  if (armed!) {
+    throw new CommunicatorError("ARMED", `the vehicle is armed: ${toDo}`)
+  }
 }
 
 /// How old the last heartbeat may be for the armed state to count as known (ms).

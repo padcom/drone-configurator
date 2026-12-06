@@ -59,7 +59,7 @@ import {
   encodeCalibrationResult,
   encodeCalibrationState,
 } from "./generated/app"
-import { SessionPart, armedState, connectedLink, link, rebootExpected } from "./session"
+import { connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
 import { ratesNow } from "./telemetry"
 
 /// How long a calibration waits for the vehicle to say it is up (ms).
@@ -354,19 +354,11 @@ const running = new Running()
 
 /// Why a calibration may not begin now, as an error, or nothing.
 function refuse(): void throws CommunicatorError {
-  const armed = armedState()
-  if (armed == null) {
-    throw new CommunicatorError("STATE_UNKNOWN", "the vehicle's state is unknown (no heartbeat for 3 s)")
-  }
-  if (armed!) {
-    throw new CommunicatorError("ARMED", "the vehicle is armed: disarm it to calibrate")
-  }
+  requireDisarmed("disarm it to calibrate")
   if (running.active) {
     throw new CommunicatorError("BUSY", "a calibration is already running")
   }
-  if (link.listing || link.writes > 0 || link.logging || link.motorTest || link.planning || rebootExpected()) {
-    throw new CommunicatorError("BUSY", "parameters are being written or downloaded, a log is being downloaded, a plan is being read or written, or a reboot is under way")
-  }
+  refuseBusy()
 }
 
 async function startCalibration(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {

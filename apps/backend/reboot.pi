@@ -15,7 +15,7 @@ import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-des
 import { delay } from "std/timers"
 import { CommandAck, CommandLong, MavCmd, MavLinkConnection, MavLinkError, MavResult, Received } from "padcom/pikoc-mavlink"
 import { RebootResult, RebootResultResult, encodeRebootResult } from "./generated/app"
-import { armedState, connectedLink, link, rebootExpected } from "./session"
+import { connectedLink, link, refuseBusy, requireDisarmed } from "./session"
 
 /// How long the waits are (ms); the tests shorten them.
 class Waits {
@@ -61,37 +61,11 @@ export function register(c: Communicator): void {
   c.handle("vehicle.reboot", reboot)
 }
 
-/// Whether a reboot request is waiting for its acknowledgement: a second one is refused, never sent.
-class Asking {
-  public busy: bool = false
-}
-
-const asking = new Asking()
-
-/// Why the reboot may not be asked for now, as a code, or null when it may.
-export function refusal(): string? {
-  const armed = armedState()
-  if (armed == null) {
-    return "STATE_UNKNOWN"
-  }
-  if (armed!) {
-    return "ARMED"
-  }
-  if (link.listing || link.writes > 0 || link.logging || link.calibrating || link.motorTest || link.planning || asking.busy || rebootExpected()) {
-    return "BUSY"
-  }
-  return null
-}
-
-/// The words for a refusal's code.
-function reasonOf(code: string): string {
-  if (code == "STATE_UNKNOWN") {
-    return "the vehicle's state is unknown (no heartbeat for 3 s)"
-  }
-  if (code == "ARMED") {
-    return "the vehicle is armed"
-  }
-  return "parameters are being written or downloaded, a log is being downloaded, a calibration is running, or a reboot is already under way"
+/// Fails when the reboot may not be asked for now: armed or not known to be disarmed, or an operation under way (a reboot request
+/// that waits for its answer included: a second one is refused, never sent).
+function refuse(): void throws CommunicatorError {
+  requireDisarmed("disarm it to reboot")
+  refuseBusy()
 }
 
 /// The MAV_RESULT of an acknowledgement of the reboot command from the connected autopilot, or null for any other message.
@@ -169,11 +143,8 @@ async function waitForAnswer(acks: int[], signal: AbortSignal): Promise<int?> th
 
 async function reboot(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> throws Error {
   const conn = connectedLink()
-  const why = refusal()
-  if (why != null) {
-    throw new CommunicatorError(why!, reasonOf(why!))
-  }
-  asking.busy = true
+  refuse()
+  link.rebootAsked = true
   const signal = link.session.signal
   const generation = link.generation
   let got: int? = null
@@ -182,7 +153,7 @@ async function reboot(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> thr
   } catch (e: MavLinkError) {
     throw new CommunicatorError(e.code, e.message)
   } finally {
-    asking.busy = false
+    link.rebootAsked = false
   }
   const out = if (got == null) silence() else answerOf(got!)
   // A session that ended while waiting (the user disconnected or connected elsewhere: the generation moved on) has nothing to
