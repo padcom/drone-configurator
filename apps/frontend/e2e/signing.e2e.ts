@@ -48,7 +48,7 @@ async function connect(): Promise<void> {
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true)
+  vehicle = await TcpVehicle.start({ setup: true })
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')
   await connect()

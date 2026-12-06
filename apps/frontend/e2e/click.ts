@@ -269,6 +269,20 @@ export async function showScreen(app: E2eApp, id: string): Promise<void> {
 }
 
 /**
+ * Opens a page of Setup from its list, and waits until its link says it is the one shown. The list is there once the
+ * parameters are read (the overview has its step cards then, and the other pages their list): it is waited for first.
+ *
+ * @param app the running app
+ * @param page the page: `frame`, `accel` and so on (the last part of its address)
+ */
+export async function showSetupPage(app: E2eApp, page: string): Promise<void> {
+  const link = `a[href="#/setup/${page}"]`
+
+  await app.waitFor(`document.querySelector('${link}') !== null`, 120_000)
+  await clickLinkUntilShown(app, link, `document.querySelector('${link}')?.getAttribute('aria-current') === 'page'`, ATTEMPTS)
+}
+
+/**
  * Turns the setting "Show parameter groups" on through the Settings screen (it is off by default: the group list and the stars
  * are not there until it is), and goes back to the Parameters screen.
  *

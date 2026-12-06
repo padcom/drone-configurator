@@ -46,7 +46,7 @@ function theVehicle(): TcpVehicle {
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true)
+  vehicle = await TcpVehicle.start({ setup: true })
   localPort = await freePort()
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')

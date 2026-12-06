@@ -37,7 +37,7 @@ function strip(): Strip {
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true, TEXT)
+  vehicle = await TcpVehicle.start({ setup: true, prearm: TEXT })
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')
   await chooseConnection(app, { transport: 'tcp', host: '127.0.0.1', port: String(vehicle.port) })

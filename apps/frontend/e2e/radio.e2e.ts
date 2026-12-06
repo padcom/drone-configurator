@@ -6,7 +6,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { endOf, waitForEnd } from './calibration-end'
-import { chooseConnection, clickConnect, showScreen } from './click'
+import { chooseConnection, clickConnect, showScreen, showSetupPage } from './click'
 import { type E2eApp, launchApp } from './launch'
 import { TcpVehicle } from './tcp-vehicle'
 
@@ -28,25 +28,12 @@ function window(): E2eApp {
 }
 
 /**
- * Opens a page of Setup from its link, and waits until the page is the one shown (a press can land beside the link while the
- * layout moves: it is made again, a few times).
+ * Opens a page of Setup.
  *
- * @param page the page: `radio`, `modes`
- * @param left how many presses remain
+ * @param page the page
  */
-async function openPage(page: string, left = 4): Promise<void> {
-  const link = `document.querySelector('a[href="#/setup/${page}"]')`
-  await window().waitFor(`${link} !== null`, 120_000)
-
-  try {
-    await window().click(`a[href="#/setup/${page}"]`)
-    await window().waitFor(`${link}?.getAttribute('aria-current') === 'page'`, 5000)
-  } catch (error) {
-    if (left <= 1) {
-      throw error
-    }
-    await openPage(page, left - 1)
-  }
+async function openPage(page: string): Promise<void> {
+  await showSetupPage(window(), page)
 }
 
 /**
@@ -111,7 +98,7 @@ async function watchSticks(times: number, seen: Set<string> = new Set()): Promis
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true)
+  vehicle = await TcpVehicle.start({ setup: true })
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')
   await chooseConnection(app, { transport: 'tcp', host: '127.0.0.1', port: String(vehicle.port) })
@@ -119,6 +106,8 @@ beforeAll(async () => {
   await app.waitForText('#connection', 'connected · system', 60_000)
   await showScreen(app, 'setup')
   await app.waitFor(`document.querySelector('#setup-progress') !== null`, 120_000)
+  // A calibration is refused (with a toast) until the vehicle is known to be disarmed: the top bar offers to arm it then.
+  await app.waitFor(`document.querySelector('#state-arm') !== null`, 60_000)
 }, 180_000)
 
 afterAll(async () => {

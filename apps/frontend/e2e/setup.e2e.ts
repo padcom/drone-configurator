@@ -5,7 +5,7 @@
 // or unknown).
 // The checks go on from one another: one app, one connection.
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { chooseConnection, clickConnect, confirmWrite, showScreen } from './click'
+import { chooseConnection, clickConnect, confirmWrite, showScreen, showSetupPage } from './click'
 import { type E2eApp, launchApp } from './launch'
 import { TcpVehicle } from './tcp-vehicle'
 
@@ -27,25 +27,12 @@ function window(): E2eApp {
 }
 
 /**
- * Opens a page of Setup from its list, and waits until the page is the one shown. A press through DevTools at a place read a
- * moment before the layout moved can land beside the link and do nothing (the other specs press again for that), so the press
- * is made again while the page is not the one shown, a few times.
+ * Opens a page of Setup.
  *
- * @param page the page: `modes`, `failsafes`, `info`, `home`
- * @param left how many presses remain
+ * @param page the page
  */
-async function openPage(page: string, left = 4): Promise<void> {
-  const shown = `document.querySelector('a[href="#/setup/${page}"]')?.getAttribute('aria-current') === 'page'`
-  await window().click(`a[href="#/setup/${page}"]`)
-
-  try {
-    await window().waitFor(shown, 5000)
-  } catch (error) {
-    if (left <= 1) {
-      throw error
-    }
-    await openPage(page, left - 1)
-  }
+async function openPage(page: string): Promise<void> {
+  await showSetupPage(window(), page)
 }
 
 /**
@@ -73,7 +60,7 @@ async function chooseMode(slot: number, name: string): Promise<void> {
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true)
+  vehicle = await TcpVehicle.start({ setup: true })
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')
   await chooseConnection(app, { transport: 'tcp', host: '127.0.0.1', port: String(vehicle.port) })

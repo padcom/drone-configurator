@@ -56,7 +56,7 @@ async function metric(id: string): Promise<number> {
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true)
+  vehicle = await TcpVehicle.start({ setup: true })
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')
   await showScreen(app, 'tune')

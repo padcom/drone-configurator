@@ -4,7 +4,7 @@
 // a button of the motor test is HELD (with the propellers said to be off), and stops when it is let go or the page is left. The
 // checks go on from one another: one app, one connection.
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
-import { chooseConnection, clickConnect, showScreen } from './click'
+import { chooseConnection, clickConnect, showScreen, showSetupPage } from './click'
 import { type E2eApp, launchApp } from './launch'
 import { TcpVehicle } from './tcp-vehicle'
 
@@ -26,29 +26,16 @@ function window(): E2eApp {
 }
 
 /**
- * Opens a page of Setup from its link, and waits until the page is the one shown (a press can land beside the link while the
- * layout moves: it is made again, a few times).
+ * Opens a page of Setup.
  *
- * @param page the page: `motors`
- * @param left how many presses remain
+ * @param page the page
  */
-async function openPage(page: string, left = 4): Promise<void> {
-  const link = `document.querySelector('a[href="#/setup/${page}"]')`
-  await window().waitFor(`${link} !== null`, 120_000)
-
-  try {
-    await window().click(`a[href="#/setup/${page}"]`)
-    await window().waitFor(`${link}?.getAttribute('aria-current') === 'page'`, 5000)
-  } catch (error) {
-    if (left <= 1) {
-      throw error
-    }
-    await openPage(page, left - 1)
-  }
+async function openPage(page: string): Promise<void> {
+  await showSetupPage(window(), page)
 }
 
 beforeAll(async () => {
-  vehicle = await TcpVehicle.start(false, true)
+  vehicle = await TcpVehicle.start({ setup: true })
   app = await launchApp()
   await app.waitForText('#connection', 'disconnected')
   await chooseConnection(app, { transport: 'tcp', host: '127.0.0.1', port: String(vehicle.port) })

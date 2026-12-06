@@ -7,7 +7,7 @@
 // The checks go on from one another (one app, one connection): if the first fails, the rest fail for that reason.
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { endOf, waitForEnd } from './calibration-end'
-import { chooseConnection, clickConnect, showScreen } from './click'
+import { chooseConnection, clickConnect, showScreen, showSetupPage } from './click'
 import { type E2eApp, launchApp } from './launch'
 import { type Sitl, startSitl } from './sitl'
 import { describeSitl } from './sitl-suite'
@@ -113,25 +113,12 @@ async function pressWhenEnabled(id: string): Promise<void> {
 }
 
 /**
- * Opens a page of Setup from its link.
+ * Opens a page of Setup.
  *
- * @param page `accel` or `compass`
- * @param left how many presses remain
+ * @param page the page
  */
-async function openPage(page: string, left = 4): Promise<void> {
-  const shown = `document.querySelector('a[href="#/setup/${page}"]')?.getAttribute('aria-current') === 'page'`
-  // (The links are there once the parameters are in: the overview shows its cards then.)
-  await window().waitFor(`document.querySelector('a[href="#/setup/${page}"]') !== null`, 120_000)
-
-  try {
-    await window().click(`a[href="#/setup/${page}"]`)
-    await window().waitFor(shown, 5000)
-  } catch (error) {
-    if (left <= 1) {
-      throw error
-    }
-    await openPage(page, left - 1)
-  }
+async function openPage(page: string): Promise<void> {
+  await showSetupPage(window(), page)
 }
 
 /**
@@ -266,6 +253,8 @@ async function startAll(): Promise<void> {
   await clickConnect(app)
   await app.waitForText('#connection', 'connected · system', 60_000)
   await showScreen(app, 'setup')
+  // A calibration is refused (with a toast) until the vehicle is known to be disarmed: the top bar offers to arm it then.
+  await app.waitFor(`document.querySelector('#state-arm') !== null`, 60_000)
 }
 
 async function stopAll(): Promise<void> {

@@ -9,19 +9,28 @@ import { announcedPort } from './announced-port'
 const source = fileURLToPath(new URL('../../backend/e2e/tcp-vehicle.pi', import.meta.url))
 const binary = fileURLToPath(new URL('../../../.pikoc-desktop/e2e/tcp-vehicle', import.meta.url))
 
+/** What the simulated vehicle has, besides a Copter's usual parameters. */
+export interface VehicleOptions {
+  /** It holds three flight logs and never arms (for the checks of the logs page). */
+  logs?: boolean
+  /** It has the parameters of a Copter that was set up, and never arms (for the Setup pages). */
+  setup?: boolean
+  /** A pre-arm check that fails: an arm is refused with "PreArm: " and this text. */
+  prearm?: string
+  /** It sends its position, radio and outputs 50 times a second, and never arms. */
+  at50Hz?: boolean
+}
+
 /**
- * What the child is told by its environment: the flags that give it logs, or the parameters of a Copter that was set up.
+ * What the child is told by its environment.
  *
- * @param withLogs whether it holds three flight logs and never arms
- * @param withSetup whether it has the Setup pages' parameters and never arms
- * @param prearm a pre-arm check that fails: an arm is refused with "PreArm: " and this text ('' for none)
- * @param at50Hz whether it sends its position, radio and outputs 50 times a second, and never arms
+ * @param options what the vehicle has
  * @returns the environment
  */
-function environment(withLogs: boolean, withSetup: boolean, prearm: string, at50Hz: boolean): NodeJS.ProcessEnv {
-  const flags = Object.entries({ VEHICLE_LOGS: withLogs, VEHICLE_SETUP: withSetup, VEHICLE_50HZ: at50Hz })
-  const on = Object.fromEntries(flags.filter(([, set]) => set).map(([name]) => [name, '1']))
-  const failing = prearm === '' ? {} : { VEHICLE_PREARM: prearm }
+function environment(options: VehicleOptions = {}): NodeJS.ProcessEnv {
+  const flags = Object.entries({ VEHICLE_LOGS: options.logs, VEHICLE_SETUP: options.setup, VEHICLE_50HZ: options.at50Hz })
+  const on = Object.fromEntries(flags.filter(([, set]) => set === true).map(([name]) => [name, '1']))
+  const failing = (options.prearm ?? '') === '' ? {} : { VEHICLE_PREARM: options.prearm }
 
   return { ...process.env, ...on, ...failing }
 }
@@ -55,13 +64,11 @@ export class TcpVehicle {
   /**
    * Builds and starts it.
    *
-   * @param withLogs whether it holds three flight logs and never arms (for the checks of the logs page)
-   * @param withSetup whether it has the parameters of a Copter that was set up, and never arms (for the Setup pages)
-   * @param prearm a pre-arm check that fails: an arm is refused with "PreArm: " and this text ('' for none)
+   * @param options what it has (nothing but a Copter's usual parameters by default)
    * @returns the running vehicle, with its port known
    */
-  static start(withLogs = false, withSetup = false, prearm = ''): Promise<TcpVehicle> {
-    return TcpVehicle.#launch(environment(withLogs, withSetup, prearm, false))
+  static start(options: VehicleOptions = {}): Promise<TcpVehicle> {
+    return TcpVehicle.#launch(environment(options))
   }
 
   /**
@@ -71,7 +78,7 @@ export class TcpVehicle {
    * @returns the running vehicle, with its port known
    */
   static startAt50Hz(): Promise<TcpVehicle> {
-    return TcpVehicle.#launch(environment(false, false, '', true))
+    return TcpVehicle.#launch(environment({ at50Hz: true }))
   }
 
   /**
@@ -81,7 +88,7 @@ export class TcpVehicle {
    * @returns the running vehicle, with its port known
    */
   static startDisarmed(): Promise<TcpVehicle> {
-    return TcpVehicle.#launch({ ...environment(false, false, '', false), VEHICLE_DISARMED: '1' })
+    return TcpVehicle.#launch({ ...environment(), VEHICLE_DISARMED: '1' })
   }
 
   /**
@@ -91,7 +98,7 @@ export class TcpVehicle {
    * @returns the running vehicle, with its port known
    */
   static startRenamed(): Promise<TcpVehicle> {
-    return TcpVehicle.#launch({ ...environment(false, false, '', false), VEHICLE_RENAMED: '1' })
+    return TcpVehicle.#launch({ ...environment(), VEHICLE_RENAMED: '1' })
   }
 
   /**
@@ -100,7 +107,7 @@ export class TcpVehicle {
    * @returns the running vehicle, with its UDP port known
    */
   static startOverUdp(): Promise<TcpVehicle> {
-    return TcpVehicle.#launch({ ...environment(false, false, '', false), VEHICLE_UDP: '1' })
+    return TcpVehicle.#launch({ ...environment(), VEHICLE_UDP: '1' })
   }
 
   /**
@@ -111,7 +118,7 @@ export class TcpVehicle {
    * @returns the running vehicle (its `port` is that one)
    */
   static connectingTo(port: number): Promise<TcpVehicle> {
-    return TcpVehicle.#launch({ ...environment(false, false, '', false), VEHICLE_CONNECT_TO: String(port) })
+    return TcpVehicle.#launch({ ...environment(), VEHICLE_CONNECT_TO: String(port) })
   }
 
   /**
