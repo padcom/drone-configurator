@@ -5,10 +5,9 @@
       <p class="muted">{{ t('setup.battery.summary') }}</p>
       <SegmentedControl v-model="tab" :label="t('setup.battery.which')" :options="tabs" />
       <div v-if="tab === 0" class="setup-tiles">
-        <div v-for="tile in tiles" :key="tile.id" class="setup-tile" :data-tile="tile.id">
-          <span class="kit-section-label setup-label">{{ tile.label }}</span>
-          <strong>{{ tile.value }}</strong>
-        </div>
+        <StatCell v-for="tile in tiles" :key="tile.id" class="setup-tile" :data-tile="tile.id" :label="tile.label">
+          {{ tile.value }}
+        </StatCell>
       </div>
       <p v-else class="muted">{{ t('setup.battery.noLiveSecond') }}</p>
       <div class="setup-fields">
@@ -74,6 +73,7 @@ import { useI18n } from 'vue-i18n'
 import BatteryCalibration from '@/components/setup/BatteryCalibration.vue'
 import PanelAside from '@/components/setup/PanelAside.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import StatCell from '@/components/ui/StatCell.vue'
 import PanelField from '@/components/fields/PanelField.vue'
 import type { BatteryGroup } from '@/generated/app'
 import { useConfigurator } from '@/composables/useConfigurator'

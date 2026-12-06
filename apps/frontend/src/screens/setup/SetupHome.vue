@@ -31,7 +31,7 @@
         </div>
       </template>
     </div>
-    <aside class="setup-facts" :aria-label="t('setup.home.facts')">
+    <Panel tag="aside" compact class="setup-facts" :aria-label="t('setup.home.facts')">
       <h3 class="kit-section-label setup-label">{{ t('setup.home.thisVehicle') }}</h3>
       <dl>
         <template v-for="row in facts" :key="row.label">
@@ -43,7 +43,7 @@
       <RouterLink v-for="id in ALSO" :key="id" class="setup-also" :to="{ name: sectionRouteName('setup', id) }">
         {{ t(`setup.section.${id}`) }}
       </RouterLink>
-    </aside>
+    </Panel>
   </section>
 </template>
 
@@ -59,6 +59,7 @@ import { useSetupStatus } from '@/composables/useSetupStatus'
 import { sectionRouteName } from '@/screens/registry'
 import type { VehicleInfo } from '@/generated/app'
 import type { Fact, StepState } from '@/lib/setup/setupStatus'
+import Panel from '@/components/ui/Panel.vue'
 
 const { t } = useI18n()
 const uid = useId()

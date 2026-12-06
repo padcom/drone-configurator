@@ -76,12 +76,9 @@
   color: var(--color-text-muted);
 }
 
+/* What the Setup home says of the vehicle: a compact kit Panel (it draws the box), at the top of its column. */
 .setup-facts {
   align-self: start;
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
 }
 
 .setup-facts dl,
@@ -313,19 +310,13 @@
   align-items: center;
 }
 
+/* A live value of a Setup page: the kit's StatCell in a box of its own. */
 .setup-tile {
-  display: flex;
   flex: 1 1 150px;
-  flex-direction: column;
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-}
-
-.setup-tile strong {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-lg);
 }
 
 .setup-fields {
