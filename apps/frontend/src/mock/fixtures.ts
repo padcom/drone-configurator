@@ -151,6 +151,28 @@ export const SETUP_PARAMS: Param[] = [
   p('INS_ACC2_ID', 'int', 'INT32', 0),
   p('INS_GYR_ID', 'int', 'INT32', 590_338),
   p('BARO1_DEVID', 'int', 'INT32', 721_666),
+  // The GPS (#106): one, found by itself on SERIAL2 (a GPS port), the second off; the antenna at the centre.
+  p('GPS1_TYPE', 'int', 'INT8', 1),
+  p('GPS2_TYPE', 'int', 'INT8', 0),
+  p('GPS1_POS_X', 'real', 'REAL32', 0),
+  p('GPS1_POS_Y', 'real', 'REAL32', 0),
+  p('GPS1_POS_Z', 'real', 'REAL32', 0),
+  p('GPS2_POS_X', 'real', 'REAL32', 0),
+  p('GPS2_POS_Y', 'real', 'REAL32', 0),
+  p('GPS2_POS_Z', 'real', 'REAL32', 0),
+  p('GPS1_CAN_NODEID', 'int', 'INT32', 0),
+  p('GPS2_CAN_NODEID', 'int', 'INT32', 0),
+  p('GPS_AUTO_SWITCH', 'int', 'INT8', 1),
+  p('GPS_PRIMARY', 'int', 'INT8', 0),
+  p('GPS_AUTO_CONFIG', 'int', 'INT8', 1),
+  // The other devices of Setup › Devices: none set up.
+  p('RNGFND1_TYPE', 'int', 'INT8', 0),
+  p('FLOW_TYPE', 'int', 'INT8', 0),
+  p('MNT1_TYPE', 'int', 'INT8', 0),
+  p('CAM1_TYPE', 'int', 'INT8', 0),
+  p('ADSB_TYPE', 'int', 'INT8', 0),
+  p('LGR_ENABLE', 'int', 'INT8', 0),
+  p('RELAY1_FUNCTION', 'int', 'INT8', 0),
 ].map((param, index) => ({ ...param, index }))
 
 /** What the simulated vehicle says of itself (AUTOPILOT_VERSION and SYS_STATUS) when asked by `vehicle.info`. */
@@ -266,7 +288,7 @@ function groupsAt(
       ageMs,
     },
     home: { lat: 47.397742, lon: 8.545594, altitude: 488, ageMs },
-    gps: { fixType: 3, satellites: 12, hdop: 0.9, ageMs },
+    gps: { fixType: 3, satellites: 12, hdop: 0.9, accuracy: 1.2, ageMs },
     speed: { airspeed: 1.2, groundspeed: 1, climb: 0, throttle: 40, heading: flat.yaw, ageMs },
   }
 }

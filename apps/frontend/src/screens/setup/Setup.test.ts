@@ -525,7 +525,7 @@ it('shows the board and the sensors the vehicle reports, and the ones that are n
   expect(text).toContain('official release')
   expect(text).toContain('a1b2c3d4')
   expect(text).toContain('0xf4240')
-  expect(wrapper.findAll('.setup-sensors tbody tr')).toHaveLength(5)
+  expect(wrapper.findAll('[data-sensor]')).toHaveLength(5)
   expect(wrapper.get('[data-sensor="mag"] td.bad').text()).toBe('No')
   expect(wrapper.get('[data-sensor="gyro"]').text()).toContain('Gyroscope')
 })

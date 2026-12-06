@@ -177,13 +177,38 @@ it('lists the serial ports the vehicle has, and how many are in use', async () =
   expect(await window().text('#setup-serial-inuse')).toBe('Ports in use: 3')
 })
 
-it('warns about the frame and draws the quad, and decodes the device ids', async () => {
+it('warns about the frame and draws the quad, and decodes the sensor ids on Vehicle information', async () => {
   await openPage('frame')
   await window().waitFor(`document.querySelectorAll('[data-motor]').length === 4`, 30_000)
 
   expect(await window().text('#setup-frame-warning')).toContain('uncontrollable')
-  await openPage('devices')
-  await window().waitFor(`document.querySelector('[data-device="COMPASS_DEV_ID"]') !== null`, 30_000)
+  await openPage('info')
+  await window().waitFor(`document.querySelector('#setup-sensor-ids [data-device="COMPASS_DEV_ID"]') !== null`, 30_000)
 
-  expect(await window().text('[data-device="COMPASS_DEV_ID"]')).toContain('I2C')
+  expect(await window().text('#setup-sensor-ids [data-device="COMPASS_DEV_ID"]')).toContain('I2C')
+})
+
+it('lists the devices, shows the GPS on its serial port, and writes a second GPS after one question, read back', async () => {
+  await openPage('devices')
+  await window().waitFor(`document.querySelector('[data-gps="1"] .setup-gps-where') !== null`, 30_000)
+
+  expect(await window().evaluate<string[]>(`[...document.querySelectorAll('.setup-device-name')].map(n => n.textContent)`))
+    .toEqual(['GPS', 'Rangefinder', 'Optical flow', 'Gimbal', 'Camera', 'ADS-B receiver', 'Landing gear and relays'])
+  expect(await window().text('[data-gps="1"] .setup-gps-where')).toBe('Serial port 2')
+  const before = vehicle?.writes ?? 0
+  const second = '[data-gps="2"] input'
+  await window().click(second)
+  await window().waitFor(`document.querySelector('${second}').getAttribute('aria-expanded') === 'true'`, 10_000)
+  const rows = `[...document.querySelectorAll('[role="option"]')]`
+  const option = `${rows}.find(row => row.querySelector('.name')?.textContent === 'uBlox')`
+  await window().waitFor(`${option} !== undefined`, 10_000)
+  await window().evaluate(`${option}.click()`)
+  await window().waitFor(`document.querySelector('.setup-writes')?.textContent === 'GPS2_TYPE'`, 10_000)
+  await window().waitFor(`document.querySelector('#state-arm') !== null`, 60_000)
+  await window().click('#setup-devices-write')
+  await confirmWrite(window())
+  await window().waitFor(`document.querySelector('#setup-devices-status')?.textContent === 'Written and read back'`, 30_000)
+
+  expect(vehicle?.writes).toBe(before + 1)
+  expect(await window().evaluate<boolean>(`document.querySelector('.setup-gps-two') !== null`)).toBe(true)
 })

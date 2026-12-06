@@ -2208,6 +2208,34 @@
         "beta": "beta",
         "rc": "release candidate",
         "official": "official release"
+      },
+      "ids": {
+        "title": "Sensor ids",
+        "summary": "The sensors the vehicle has seen, with the id it keeps for each decoded into the bus, the address and the device type.",
+        "none": "The vehicle has none of the parameters that hold device ids.",
+        "sensor": "Sensor",
+        "bus": "Bus",
+        "address": "Address",
+        "type": "Device type",
+        "id": "Id",
+        "absent": "Not seen",
+        "typeHelp": "The device type is a number that only means something for that kind of sensor, so it is shown as the number.",
+        "kind": {
+          "compass": "Compass",
+          "accel": "Accelerometer",
+          "gyro": "Gyroscope",
+          "baro": "Barometer"
+        },
+        "buses": {
+          "unknown": "Unknown bus",
+          "i2c": "I2C",
+          "spi": "SPI",
+          "dronecan": "DroneCAN",
+          "sitl": "Simulator",
+          "msp": "MSP",
+          "serial": "Serial",
+          "wspi": "Wide SPI"
+        }
       }
     },
     "sensor": {
@@ -2360,30 +2388,80 @@
       "willCut": "After the reboot the connection over Serial {ports} will be lost if this app talks over it: it carried MAVLink, or may be the port a ground station uses."
     },
     "devices": {
-      "summary": "The sensors the vehicle has seen, with the id it keeps for each decoded into the bus, the address and the device type.",
-      "none": "The vehicle has none of the parameters that hold device ids.",
-      "sensor": "Sensor",
-      "bus": "Bus",
-      "address": "Address",
-      "type": "Device type",
-      "id": "Id",
-      "absent": "Not seen",
-      "typeHelp": "The device type is a number that only means something for that kind of sensor, so it is shown as the number.",
-      "kind": {
-        "compass": "Compass",
-        "accel": "Accelerometer",
-        "gyro": "Gyroscope",
-        "baro": "Barometer"
+      "summary": "What is attached to the vehicle besides its own sensors. Choose one to see how it is doing and to set it up.",
+      "list": "Devices",
+      "live": "{fix}, satellites: {count}",
+      "state": {
+        "on": "Set up",
+        "off": "Not set up",
+        "missing": "Not in this firmware"
       },
-      "buses": {
-        "unknown": "Unknown bus",
-        "i2c": "I2C",
-        "spi": "SPI",
-        "dronecan": "DroneCAN",
-        "sitl": "Simulator",
-        "msp": "MSP",
-        "serial": "Serial",
-        "wspi": "Wide SPI"
+      "offHelp": "Not set up on this vehicle. Plug it in first, then turn it on here.",
+      "serialLink": "Choose its serial port",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "elsewhere": "Its settings are on the Parameters page: {params}.",
+      "openParameters": "Open the Parameters page",
+      "device": {
+        "gps": {
+          "name": "GPS",
+          "about": "Position and time. A second GPS can blend in or take over."
+        },
+        "rangefinder": {
+          "name": "Rangefinder",
+          "about": "Measures the height above the ground, for low flight and landing."
+        },
+        "flow": {
+          "name": "Optical flow",
+          "about": "Holds position indoors, or where GPS is poor."
+        },
+        "gimbal": {
+          "name": "Gimbal",
+          "about": "Stabilizes and points the camera."
+        },
+        "camera": {
+          "name": "Camera",
+          "about": "Takes photos during surveys, and sets the shutter output."
+        },
+        "adsb": {
+          "name": "ADS-B receiver",
+          "about": "Shows nearby aircraft on the map."
+        },
+        "gear": {
+          "name": "Landing gear and relays",
+          "about": "Retracts the gear and switches outputs from the transmitter or a mission."
+        }
+      },
+      "gps": {
+        "unit": "GPS {n}",
+        "fix": "Fix",
+        "satellites": "Satellites",
+        "hdop": "HDOP",
+        "accuracy": "Accuracy",
+        "metres": "{value} m",
+        "where": "Connected to",
+        "type": "Type",
+        "typeOf": "Type of GPS {n}",
+        "positionOf": "Antenna position of GPS {n}",
+        "positionHelp": "Where the antenna is from the centre of the vehicle, in metres.",
+        "x": "Forward",
+        "y": "Right",
+        "z": "Down",
+        "axisOf": "{axis} of the antenna of GPS {n}",
+        "two": "With two GPS units",
+        "autoSwitch": "Which one is used",
+        "primary": "First choice",
+        "autoConfig": "Configured by the autopilot",
+        "reboot": "A change of type takes effect after the vehicle restarts.",
+        "noData": "No data from it yet",
+        "at": {
+          "dronecan": "DroneCAN node {node}",
+          "dronecanWaiting": "DroneCAN, no node found yet",
+          "serial": "Serial port {port}",
+          "noSerial": "No serial port is set to GPS",
+          "link": "A link of its own",
+          "off": "Off"
+        }
       }
     },
     "escs": {

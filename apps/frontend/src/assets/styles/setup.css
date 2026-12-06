@@ -936,6 +936,122 @@
   }
 }
 
+/* Devices: the list of devices beside the one chosen (one under the other in a narrow column). A device is a row of the list
+   with a dot and its state in words (the dot is never alone), the chosen one in the accent. */
+.setup-devices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.setup-device-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.setup-device {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.setup-device:hover {
+  border-color: var(--color-border-strong);
+}
+
+.setup-device.selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.setup-device-dot {
+  grid-row: span 2;
+  width: 8px;
+  height: 8px;
+  background: var(--color-text-dim);
+  border-radius: 50%;
+}
+
+.setup-device.on .setup-device-dot {
+  background: var(--color-ok);
+}
+
+.setup-device-name {
+  font-weight: 600;
+}
+
+.setup-device-status {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.setup-device-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.setup-device-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.setup-device-detail p {
+  margin: 0;
+}
+
+.setup-device-off {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.setup-device-gps,
+.setup-gps-unit,
+.setup-gps-two {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.setup-gps-unit h5,
+.setup-gps-two h5 {
+  margin: 0;
+}
+
+/* A unit's live state: label over value, in as many cells a row as fit. */
+.setup-gps-live {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.setup-gps-axes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
 /* The middle column is narrow beside the list and the side panel (about 330 px at 1000 px wide): what is laid out in columns
    wider than that is stacked, and nothing is cut off at its right edge. (Last, to win over the rules of the columns above.) */
 @container (width < 640px) {
@@ -992,6 +1108,12 @@
   .setup-initial-table td::before {
     color: var(--color-text-muted);
     content: attr(data-label) ": ";
+  }
+}
+
+@container (width >= 640px) {
+  .setup-devices {
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
   }
 }
 

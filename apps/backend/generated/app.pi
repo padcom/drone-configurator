@@ -4191,6 +4191,7 @@ export struct Telemetry {
   home?: HomeGroup
   prearm?: PrearmGroup
   gps?: GpsGroup
+  gps2?: GpsGroup
   speed?: SpeedGroup
   nav?: NavGroup
   wind?: WindGroup
@@ -4203,7 +4204,7 @@ export struct Telemetry {
 }
 
 export function decodeTelemetry(v: Cbor, path: string): Telemetry throws InvalidPayload {
-  const m = members(v, path, ["armed", "mode", "systemStatus", "batteryVoltage", "batteryRemaining", "roll", "pitch", "yaw", "heartbeatAgeMs", "position", "home", "prearm", "gps", "speed", "nav", "wind", "ekf", "vibration", "battery", "attitude", "servo", "rc"])
+  const m = members(v, path, ["armed", "mode", "systemStatus", "batteryVoltage", "batteryRemaining", "roll", "pitch", "yaw", "heartbeatAgeMs", "position", "home", "prearm", "gps", "gps2", "speed", "nav", "wind", "ekf", "vibration", "battery", "attitude", "servo", "rc"])
   const cbor2 = m.get("systemStatus")
   let opt2: u8? = null
   if (cbor2 != null) {
@@ -4254,50 +4255,55 @@ export function decodeTelemetry(v: Cbor, path: string): Telemetry throws Invalid
   if (cbor12 != null) {
     opt12 = decodeGpsGroup(cbor12, `${path}.gps`)
   }
-  const cbor13 = m.get("speed")
-  let opt13: SpeedGroup? = null
+  const cbor13 = m.get("gps2")
+  let opt13: GpsGroup? = null
   if (cbor13 != null) {
-    opt13 = decodeSpeedGroup(cbor13, `${path}.speed`)
+    opt13 = decodeGpsGroup(cbor13, `${path}.gps2`)
   }
-  const cbor14 = m.get("nav")
-  let opt14: NavGroup? = null
+  const cbor14 = m.get("speed")
+  let opt14: SpeedGroup? = null
   if (cbor14 != null) {
-    opt14 = decodeNavGroup(cbor14, `${path}.nav`)
+    opt14 = decodeSpeedGroup(cbor14, `${path}.speed`)
   }
-  const cbor15 = m.get("wind")
-  let opt15: WindGroup? = null
+  const cbor15 = m.get("nav")
+  let opt15: NavGroup? = null
   if (cbor15 != null) {
-    opt15 = decodeWindGroup(cbor15, `${path}.wind`)
+    opt15 = decodeNavGroup(cbor15, `${path}.nav`)
   }
-  const cbor16 = m.get("ekf")
-  let opt16: EkfGroup? = null
+  const cbor16 = m.get("wind")
+  let opt16: WindGroup? = null
   if (cbor16 != null) {
-    opt16 = decodeEkfGroup(cbor16, `${path}.ekf`)
+    opt16 = decodeWindGroup(cbor16, `${path}.wind`)
   }
-  const cbor17 = m.get("vibration")
-  let opt17: VibrationGroup? = null
+  const cbor17 = m.get("ekf")
+  let opt17: EkfGroup? = null
   if (cbor17 != null) {
-    opt17 = decodeVibrationGroup(cbor17, `${path}.vibration`)
+    opt17 = decodeEkfGroup(cbor17, `${path}.ekf`)
   }
-  const cbor18 = m.get("battery")
-  let opt18: BatteryGroup? = null
+  const cbor18 = m.get("vibration")
+  let opt18: VibrationGroup? = null
   if (cbor18 != null) {
-    opt18 = decodeBatteryGroup(cbor18, `${path}.battery`)
+    opt18 = decodeVibrationGroup(cbor18, `${path}.vibration`)
   }
-  const cbor19 = m.get("attitude")
-  let opt19: AttitudeGroup? = null
+  const cbor19 = m.get("battery")
+  let opt19: BatteryGroup? = null
   if (cbor19 != null) {
-    opt19 = decodeAttitudeGroup(cbor19, `${path}.attitude`)
+    opt19 = decodeBatteryGroup(cbor19, `${path}.battery`)
   }
-  const cbor20 = m.get("servo")
-  let opt20: ServoGroup? = null
+  const cbor20 = m.get("attitude")
+  let opt20: AttitudeGroup? = null
   if (cbor20 != null) {
-    opt20 = decodeServoGroup(cbor20, `${path}.servo`)
+    opt20 = decodeAttitudeGroup(cbor20, `${path}.attitude`)
   }
-  const cbor21 = m.get("rc")
-  let opt21: RcGroup? = null
+  const cbor21 = m.get("servo")
+  let opt21: ServoGroup? = null
   if (cbor21 != null) {
-    opt21 = decodeRcGroup(cbor21, `${path}.rc`)
+    opt21 = decodeServoGroup(cbor21, `${path}.servo`)
+  }
+  const cbor22 = m.get("rc")
+  let opt22: RcGroup? = null
+  if (cbor22 != null) {
+    opt22 = decodeRcGroup(cbor22, `${path}.rc`)
   }
   return Telemetry {
     armed: boolean(required(m, "armed", path), `${path}.armed`),
@@ -4313,15 +4319,16 @@ export function decodeTelemetry(v: Cbor, path: string): Telemetry throws Invalid
     home: opt10,
     prearm: opt11,
     gps: opt12,
-    speed: opt13,
-    nav: opt14,
-    wind: opt15,
-    ekf: opt16,
-    vibration: opt17,
-    battery: opt18,
-    attitude: opt19,
-    servo: opt20,
-    rc: opt21,
+    gps2: opt13,
+    speed: opt14,
+    nav: opt15,
+    wind: opt16,
+    ekf: opt17,
+    vibration: opt18,
+    battery: opt19,
+    attitude: opt20,
+    servo: opt21,
+    rc: opt22,
   }
 }
 
@@ -4370,41 +4377,45 @@ export function encodeTelemetry(v: Telemetry): Cbor {
   if (opt12 != null) {
     m.set("gps", encodeGpsGroup(opt12))
   }
-  const opt13 = v.speed
+  const opt13 = v.gps2
   if (opt13 != null) {
-    m.set("speed", encodeSpeedGroup(opt13))
+    m.set("gps2", encodeGpsGroup(opt13))
   }
-  const opt14 = v.nav
+  const opt14 = v.speed
   if (opt14 != null) {
-    m.set("nav", encodeNavGroup(opt14))
+    m.set("speed", encodeSpeedGroup(opt14))
   }
-  const opt15 = v.wind
+  const opt15 = v.nav
   if (opt15 != null) {
-    m.set("wind", encodeWindGroup(opt15))
+    m.set("nav", encodeNavGroup(opt15))
   }
-  const opt16 = v.ekf
+  const opt16 = v.wind
   if (opt16 != null) {
-    m.set("ekf", encodeEkfGroup(opt16))
+    m.set("wind", encodeWindGroup(opt16))
   }
-  const opt17 = v.vibration
+  const opt17 = v.ekf
   if (opt17 != null) {
-    m.set("vibration", encodeVibrationGroup(opt17))
+    m.set("ekf", encodeEkfGroup(opt17))
   }
-  const opt18 = v.battery
+  const opt18 = v.vibration
   if (opt18 != null) {
-    m.set("battery", encodeBatteryGroup(opt18))
+    m.set("vibration", encodeVibrationGroup(opt18))
   }
-  const opt19 = v.attitude
+  const opt19 = v.battery
   if (opt19 != null) {
-    m.set("attitude", encodeAttitudeGroup(opt19))
+    m.set("battery", encodeBatteryGroup(opt19))
   }
-  const opt20 = v.servo
+  const opt20 = v.attitude
   if (opt20 != null) {
-    m.set("servo", encodeServoGroup(opt20))
+    m.set("attitude", encodeAttitudeGroup(opt20))
   }
-  const opt21 = v.rc
+  const opt21 = v.servo
   if (opt21 != null) {
-    m.set("rc", encodeRcGroup(opt21))
+    m.set("servo", encodeServoGroup(opt21))
+  }
+  const opt22 = v.rc
+  if (opt22 != null) {
+    m.set("rc", encodeRcGroup(opt22))
   }
   return Cbor.Dict(m)
 }
@@ -4512,11 +4523,12 @@ export struct GpsGroup {
   satellites?: u8
   hdop?: f64
   vdop?: f64
+  accuracy?: f64
   ageMs: u32
 }
 
 export function decodeGpsGroup(v: Cbor, path: string): GpsGroup throws InvalidPayload {
-  const m = members(v, path, ["fixType", "satellites", "hdop", "vdop", "ageMs"])
+  const m = members(v, path, ["fixType", "satellites", "hdop", "vdop", "accuracy", "ageMs"])
   const cbor1 = m.get("satellites")
   let opt1: u8? = null
   if (cbor1 != null) {
@@ -4532,11 +4544,17 @@ export function decodeGpsGroup(v: Cbor, path: string): GpsGroup throws InvalidPa
   if (cbor3 != null) {
     opt3 = float(cbor3, `${path}.vdop`)
   }
+  const cbor4 = m.get("accuracy")
+  let opt4: f64? = null
+  if (cbor4 != null) {
+    opt4 = float(cbor4, `${path}.accuracy`)
+  }
   return GpsGroup {
     fixType: (uint(required(m, "fixType", path), `${path}.fixType`, 255) as u8),
     satellites: opt1,
     hdop: opt2,
     vdop: opt3,
+    accuracy: opt4,
     ageMs: (uint(required(m, "ageMs", path), `${path}.ageMs`, 4294967295) as u32),
   }
 }
@@ -4555,6 +4573,10 @@ export function encodeGpsGroup(v: GpsGroup): Cbor {
   const opt3 = v.vdop
   if (opt3 != null) {
     m.set("vdop", Cbor.Float(opt3))
+  }
+  const opt4 = v.accuracy
+  if (opt4 != null) {
+    m.set("accuracy", Cbor.Float(opt4))
   }
   m.set("ageMs", Cbor.Uint(v.ageMs as u64))
   return Cbor.Dict(m)

@@ -76,8 +76,8 @@ async function asksForTheRates(): Promise<void> throws Error {
     expect(ratesAsked()).toBe("1000 250")
     // Every message of the table is asked for and held, at its rate.
     const held = ratesHeldForTests()
-    expect(held.length).toBe(13)
-    expect(wishes().length).toBe(13)
+    expect(held.length).toBe(14)
+    expect(wishes().length).toBe(14)
     for (let i = 0; i < held.length; i++) {
       expect(held[i].messageId).toBe(wishes()[i].id)
       expect(held[i].intervalUs).toBe(Math.round(1000000.0 / wishes()[i].hz) as int)

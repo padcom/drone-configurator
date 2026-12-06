@@ -1,7 +1,7 @@
 // The second half of the Setup pages against the mock backend: Battery (the calibrations propose, the user writes), Serial ports
 // (named choices, "reboot needed", the warning for a port that may carry the link), Frame and orientation (the warning, the
-// drawing, the reboot prompt) and Devices (the ids decoded). Writes are guarded: refused while the vehicle is armed or not known
-// to be disarmed.
+// drawing, the reboot prompt) and Vehicle information's sensor ids (decoded). Writes are guarded: refused while the vehicle is
+// armed or not known to be disarmed.
 import { afterEach, expect, it, vi } from 'vitest'
 import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
@@ -15,8 +15,8 @@ import { createAppRouter } from '@/router'
 import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import SetupBattery from './SetupBattery.vue'
-import SetupDevices from './SetupDevices.vue'
 import SetupFrame from './SetupFrame.vue'
+import SetupInfo from './SetupInfo.vue'
 import SetupSerial from './SetupSerial.vue'
 
 let mounted: VueWrapper | undefined
@@ -486,9 +486,10 @@ it('says a frame type is modified, then verified once it is written, and names e
   await vi.waitFor(() => expect(type.attributes('data-status')).toBe('verified'))
 })
 
-it('decodes the device ids into the bus, the address and the type, and says a sensor never seen was not seen', async () => {
-  const { wrapper } = await page(SetupDevices)
-  const row = (param: string) => wrapper.findAll(`[data-device="${param}"] th, [data-device="${param}"] td`)
+it('decodes the sensor ids (Vehicle information) into bus, address and type, and says one never seen was not', async () => {
+  const { wrapper } = await page(SetupInfo)
+  const cells = (param: string) => `#setup-sensor-ids [data-device="${param}"] th, #setup-sensor-ids [data-device="${param}"] td`
+  const row = (param: string) => wrapper.findAll(cells(param))
     .map(cell => cell.text().replace(/\s+/gu, ' ')).join('|')
 
   expect(row('COMPASS_DEV_ID')).toBe('Compass 1|I2C 1|0x1e|7|466441')

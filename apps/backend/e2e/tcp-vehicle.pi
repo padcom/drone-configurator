@@ -320,6 +320,22 @@ function setupParams(): SimParam[] {
   for (const n of [5, 6, 7, 8]) {
     out.push(SimParam { id: `RC${n}_OPTION`, value: TypedParamValue.Int(if (n == 7) 4 else 0, MavParamType.INT16) })
   }
+  // The GPS (Setup › Devices, #106): one found by itself on SERIAL2 (a GPS port), the second off, the antennas at the centre; and
+  // the other devices of the page, none set up.
+  const gps = ["GPS1_TYPE", "GPS2_TYPE", "GPS_AUTO_SWITCH", "GPS_PRIMARY", "GPS_AUTO_CONFIG", "RNGFND1_TYPE", "FLOW_TYPE", "MNT1_TYPE",
+    "CAM1_TYPE", "ADSB_TYPE", "LGR_ENABLE", "RELAY1_FUNCTION"]
+  const gpsValues = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+  for (let i = 0; i < gps.length; i++) {
+    out.push(SimParam { id: gps[i], value: TypedParamValue.Int(gpsValues[i], MavParamType.INT8) })
+  }
+  for (const id of ["GPS1_CAN_NODEID", "GPS2_CAN_NODEID"]) {
+    out.push(SimParam { id: id, value: TypedParamValue.Int(0, MavParamType.INT32) })
+  }
+  for (const n of [1, 2]) {
+    for (const axis of ["X", "Y", "Z"]) {
+      out.push(SimParam { id: `GPS${n}_POS_${axis}`, value: TypedParamValue.Real(0.0, MavParamType.REAL32) })
+    }
+  }
   // The motors: the ESC protocol and the spin thresholds.
   out.push(SimParam { id: "MOT_PWM_TYPE", value: TypedParamValue.Int(0, MavParamType.INT8) })
   const spins = ["MOT_SPIN_ARM", "MOT_SPIN_MIN", "MOT_SPIN_MAX"]

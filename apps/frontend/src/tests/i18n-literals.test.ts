@@ -12,6 +12,7 @@ import { HOVER_LEARN } from '@/lib/tune/autotune'
 import { NOTCH_ENABLE, NOTCH_MODES, NOTCH_OPTIONS } from '@/lib/tune/filters'
 import { TUNE_FUNCTIONS } from '@/lib/tune/table'
 import { EVERYDAY_WORDS } from '@/lib/params/everydayWords'
+import { GPS_AUTO_CONFIG, GPS_AUTO_SWITCH } from '@/lib/setup/devices'
 
 const SRC = fileURLToPath(new URL('..', import.meta.url))
 const FOLDERS = ['composables', 'lib', 'state', 'backend']
@@ -47,6 +48,8 @@ const ALLOWED: [string, string][] = [
   ...NOTCH_OPTIONS.map((one): [string, string] => ['lib/tune/filters.ts', one.name]),
   // The names ArduPilot gives the values of the hover learning and the bits of AutoTune's axes (`@Values` and `@Bitmask`).
   ...HOVER_LEARN.map((one): [string, string] => ['lib/tune/autotune.ts', one.label]),
+  // The names ArduPilot gives the values of GPS_AUTO_SWITCH and GPS_AUTO_CONFIG (`@Values` of AP_GPS.cpp).
+  ...[...GPS_AUTO_SWITCH, ...GPS_AUTO_CONFIG].map((one): [string, string] => ['lib/setup/devices.ts', one.name]),
   ...[
     'Frsky SPort',
     'Alexmos Gimbal Serial',

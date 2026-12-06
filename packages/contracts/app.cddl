@@ -1110,6 +1110,7 @@ telemetry = {
   ? home: home-group,
   ? prearm: prearm-group,
   ? gps: gps-group,
+  ? gps2: gps-group,
   ? speed: speed-group,
   ? nav: nav-group,
   ? wind: wind-group,
@@ -1156,12 +1157,15 @@ prearm-group = {
   ageMs: uint .size 4,
 }
 
-; GPS_RAW_INT: `fixType` as MAVLink's GPS_FIX_TYPE (0 none, 2 2D, 3 3D, 4 DGPS, 5 RTK float, 6 RTK fixed).
+; GPS_RAW_INT (the first GPS; `gps2`: GPS2_RAW, the second): `fixType` as MAVLink's GPS_FIX_TYPE (0 none, 2 2D, 3 3D, 4 DGPS,
+; 5 RTK float, 6 RTK fixed). `accuracy`: the receiver's horizontal position uncertainty in metres (`h_acc`), absent when it does
+; not say (0).
 gps-group = {
   fixType: uint .size 1,
   ? satellites: uint .size 1,
   ? hdop: float,
   ? vdop: float,
+  ? accuracy: float,
   ageMs: uint .size 4,
 }
 

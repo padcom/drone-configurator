@@ -6,6 +6,7 @@ import {
   BatteryStatus,
   EkfStatusReport,
   GlobalPositionInt,
+  Gps2Raw,
   GpsRawInt,
   HomePosition,
   MAX_PULSE,
@@ -60,6 +61,7 @@ export function wishes(): Wish[] {
     new Wish(VfrHud.MSG_ID, 4.0),
     new Wish(Attitude.MSG_ID, 4.0),
     new Wish(GpsRawInt.MSG_ID, 2.0),
+    new Wish(Gps2Raw.MSG_ID, 2.0),
     new Wish(HomePosition.MSG_ID, 0.2),
     new Wish(NavControllerOutput.MSG_ID, 2.0),
     new Wish(EkfStatusReport.MSG_ID, 2.0),
@@ -102,18 +104,31 @@ function homeOf(m: HomePosition): HomeGroup {
   }
 }
 
-function gpsOf(m: GpsRawInt): GpsGroup {
-  const g = GpsGroup { fixType: m.fixType as u8, ageMs: 0 }
-  if (m.satellitesVisible as int != UNKNOWN_U8) {
-    g.satellites = m.satellitesVisible as u8
+/// A GPS group from what GPS_RAW_INT and GPS2_RAW share: the fix, the satellites, the dilutions and the horizontal accuracy
+/// (`h_acc` in mm; 0 is "not given").
+function gpsGroupOf(fixType: int, satellites: int, eph: int, epv: int, hAcc: int): GpsGroup {
+  const g = GpsGroup { fixType: fixType as u8, ageMs: 0 }
+  if (satellites != UNKNOWN_U8) {
+    g.satellites = satellites as u8
   }
-  if (m.eph as int != UNKNOWN_U16) {
-    g.hdop = (m.eph as f64) / 100.0
+  if (eph != UNKNOWN_U16) {
+    g.hdop = (eph as f64) / 100.0
   }
-  if (m.epv as int != UNKNOWN_U16) {
-    g.vdop = (m.epv as f64) / 100.0
+  if (epv != UNKNOWN_U16) {
+    g.vdop = (epv as f64) / 100.0
+  }
+  if (hAcc > 0) {
+    g.accuracy = (hAcc as f64) / 1000.0
   }
   return g
+}
+
+function gpsOf(m: GpsRawInt): GpsGroup {
+  return gpsGroupOf(m.fixType as int, m.satellitesVisible as int, m.eph as int, m.epv as int, m.hAcc as int)
+}
+
+function gps2Of(m: Gps2Raw): GpsGroup {
+  return gpsGroupOf(m.fixType as int, m.satellitesVisible as int, m.eph as int, m.epv as int, m.hAcc as int)
 }
 
 function speedOf(m: VfrHud): SpeedGroup {
@@ -289,6 +304,7 @@ export class Groups {
   public position: PositionGroup? = null
   public home: HomeGroup? = null
   public gps: GpsGroup? = null
+  public gps2: GpsGroup? = null
   public speed: SpeedGroup? = null
   public nav: NavGroup? = null
   public wind: WindGroup? = null
@@ -305,6 +321,7 @@ export class Groups {
     position = null
     home = null
     gps = null
+    gps2 = null
     speed = null
     nav = null
     wind = null
@@ -375,6 +392,9 @@ export class Groups {
     } else if (m instanceof GpsRawInt) {
       gps = gpsOf(m)
       stamp("gps", now)
+    } else if (m instanceof Gps2Raw) {
+      gps2 = gps2Of(m)
+      stamp("gps2", now)
     } else if (m instanceof VfrHud) {
       speed = speedOf(m)
       stamp("speed", now)
@@ -462,6 +482,11 @@ export class Groups {
   }
 
   fillRest(t: Telemetry, now: int): Telemetry {
+    const g2 = gps2
+    if (g2 != null) {
+      g2!.ageMs = age("gps2", now)
+      t.gps2 = g2
+    }
     const w = wind
     if (w != null) {
       w!.ageMs = age("wind", now)

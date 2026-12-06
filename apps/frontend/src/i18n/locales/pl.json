@@ -2208,6 +2208,34 @@
         "beta": "beta",
         "rc": "kandydat do wydania",
         "official": "wydanie oficjalne"
+      },
+      "ids": {
+        "title": "Identyfikatory czujników",
+        "summary": "Czujniki, które widział pojazd, z zapamiętanym id każdego rozkodowanym na magistralę, adres i typ urządzenia.",
+        "none": "Pojazd nie ma parametrów z id urządzeń.",
+        "sensor": "Czujnik",
+        "bus": "Magistrala",
+        "address": "Adres",
+        "type": "Typ urządzenia",
+        "id": "Id",
+        "absent": "Nie widziany",
+        "typeHelp": "Typ urządzenia to liczba, która ma sens tylko dla danego rodzaju czujnika, więc jest pokazana jako liczba.",
+        "kind": {
+          "compass": "Kompas",
+          "accel": "Akcelerometr",
+          "gyro": "Żyroskop",
+          "baro": "Barometr"
+        },
+        "buses": {
+          "unknown": "Nieznana magistrala",
+          "i2c": "I2C",
+          "spi": "SPI",
+          "dronecan": "DroneCAN",
+          "sitl": "Symulator",
+          "msp": "MSP",
+          "serial": "Szeregowa",
+          "wspi": "Szeroki SPI"
+        }
       }
     },
     "sensor": {
@@ -2360,30 +2388,80 @@
       "willCut": "Po restarcie połączenie przez Serial {ports} zostanie utracone, jeśli ta aplikacja rozmawia przez ten port: niósł MAVLink lub może być portem stacji naziemnej."
     },
     "devices": {
-      "summary": "Czujniki, które widział pojazd, z zapamiętanym id każdego rozkodowanym na magistralę, adres i typ urządzenia.",
-      "none": "Pojazd nie ma parametrów z id urządzeń.",
-      "sensor": "Czujnik",
-      "bus": "Magistrala",
-      "address": "Adres",
-      "type": "Typ urządzenia",
-      "id": "Id",
-      "absent": "Nie widziany",
-      "typeHelp": "Typ urządzenia to liczba, która ma sens tylko dla danego rodzaju czujnika, więc jest pokazana jako liczba.",
-      "kind": {
-        "compass": "Kompas",
-        "accel": "Akcelerometr",
-        "gyro": "Żyroskop",
-        "baro": "Barometr"
+      "summary": "Co jest podłączone do pojazdu poza jego własnymi czujnikami. Wybierz urządzenie, aby zobaczyć jego stan i je skonfigurować.",
+      "list": "Urządzenia",
+      "live": "{fix}, satelity: {count}",
+      "state": {
+        "on": "Skonfigurowane",
+        "off": "Nieskonfigurowane",
+        "missing": "Brak w tym firmware"
       },
-      "buses": {
-        "unknown": "Nieznana magistrala",
-        "i2c": "I2C",
-        "spi": "SPI",
-        "dronecan": "DroneCAN",
-        "sitl": "Symulator",
-        "msp": "MSP",
-        "serial": "Szeregowa",
-        "wspi": "Szeroki SPI"
+      "offHelp": "Nieskonfigurowane w tym pojeździe. Najpierw je podłącz, potem włącz je tutaj.",
+      "serialLink": "Wybierz jego port szeregowy",
+      "turnOn": "Włącz",
+      "turnOff": "Wyłącz",
+      "elsewhere": "Jego ustawienia są na stronie Parametry: {params}.",
+      "openParameters": "Otwórz stronę Parametry",
+      "device": {
+        "gps": {
+          "name": "GPS",
+          "about": "Pozycja i czas. Drugi GPS może być łączony z pierwszym lub go zastąpić."
+        },
+        "rangefinder": {
+          "name": "Dalmierz",
+          "about": "Mierzy wysokość nad ziemią, do niskiego lotu i lądowania."
+        },
+        "flow": {
+          "name": "Przepływ optyczny",
+          "about": "Utrzymuje pozycję w pomieszczeniach lub tam, gdzie GPS jest słaby."
+        },
+        "gimbal": {
+          "name": "Gimbal",
+          "about": "Stabilizuje i kieruje kamerę."
+        },
+        "camera": {
+          "name": "Aparat",
+          "about": "Robi zdjęcia podczas lotów pomiarowych i ustawia wyjście spustu."
+        },
+        "adsb": {
+          "name": "Odbiornik ADS-B",
+          "about": "Pokazuje pobliskie statki powietrzne na mapie."
+        },
+        "gear": {
+          "name": "Podwozie i przekaźniki",
+          "about": "Chowa podwozie i przełącza wyjścia z nadajnika lub z misji."
+        }
+      },
+      "gps": {
+        "unit": "GPS {n}",
+        "fix": "Fix",
+        "satellites": "Satelity",
+        "hdop": "HDOP",
+        "accuracy": "Dokładność",
+        "metres": "{value} m",
+        "where": "Podłączony do",
+        "type": "Typ",
+        "typeOf": "Typ GPS {n}",
+        "positionOf": "Położenie anteny GPS {n}",
+        "positionHelp": "Gdzie jest antena względem środka pojazdu, w metrach.",
+        "x": "Do przodu",
+        "y": "W prawo",
+        "z": "W dół",
+        "axisOf": "{axis}: antena GPS {n}",
+        "two": "Z dwoma GPS",
+        "autoSwitch": "Który jest używany",
+        "primary": "Pierwszy wybór",
+        "autoConfig": "Konfigurowany przez autopilota",
+        "reboot": "Zmiana typu zadziała po ponownym uruchomieniu pojazdu.",
+        "noData": "Jeszcze brak danych",
+        "at": {
+          "dronecan": "Węzeł DroneCAN {node}",
+          "dronecanWaiting": "DroneCAN, jeszcze nie znaleziono węzła",
+          "serial": "Port szeregowy {port}",
+          "noSerial": "Żaden port szeregowy nie jest ustawiony na GPS",
+          "link": "Własne łącze",
+          "off": "Wyłączony"
+        }
       }
     },
     "escs": {

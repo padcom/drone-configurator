@@ -6,6 +6,7 @@ import {
   BatteryStatus,
   EkfStatusReport,
   GlobalPositionInt,
+  Gps2Raw,
   GpsRawInt,
   HomePosition,
   NavControllerOutput,
@@ -118,9 +119,35 @@ function gpsLeavesOutWhatIsUnknown(): void {
   expect((g.satellites ?? 0) as int).toBe(12)
   expect(scaled(g.hdop ?? -1.0, 2)).toBe(121)
   expect(g.vdop == null).toBe(true)
+  expect(g.accuracy == null).toBe(true)
   m.satellitesVisible = 255
+  m.hAcc = 1250
   groups.take(m, 1000)
   expect(filled(groups, 0).gps!.satellites == null).toBe(true)
+  expect(scaled(filled(groups, 0).gps!.accuracy ?? -1.0, 3)).toBe(1250)
+}
+
+function secondGps(): void {
+  const groups = new Groups()
+  expect(filled(groups, 0).gps2 == null).toBe(true)
+  const m = new Gps2Raw()
+  m.fixType = 6
+  m.satellitesVisible = 21
+  m.eph = 70
+  m.epv = 65535
+  m.hAcc = 20
+  groups.take(m, 1000)
+  const g = filled(groups, 500).gps2!
+  expect(g.fixType as int).toBe(6)
+  expect((g.satellites ?? 0) as int).toBe(21)
+  expect(scaled(g.hdop ?? -1.0, 2)).toBe(70)
+  expect(g.vdop == null).toBe(true)
+  expect(scaled(g.accuracy ?? -1.0, 3)).toBe(20)
+  expect(g.ageMs as int).toBe(500)
+  // the first GPS is another group
+  expect(filled(groups, 500).gps == null).toBe(true)
+  groups.clear()
+  expect(filled(groups, 0).gps2 == null).toBe(true)
 }
 
 function flightAndEnvironmentMessages(): void {
@@ -345,6 +372,7 @@ describe("the telemetry groups", () => {
   it("make no position group while the vehicle has no position (latitude and longitude 0)", noPositionYetIsNoGroup)
   it("convert the home position, and make no group for one at latitude and longitude 0", homeInSiUnits)
   it("leave out what GPS marks unknown", gpsLeavesOutWhatIsUnknown)
+  it("keep the second GPS in a group of its own", secondGps)
   it("take speed, navigation, wind, EKF and vibration messages", flightAndEnvironmentMessages)
   it("convert attitude to degrees", attitudeInDegrees)
   it("join SYS_STATUS and BATTERY_STATUS into one battery group", batteryFromTwoMessages)
