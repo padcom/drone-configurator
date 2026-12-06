@@ -17,7 +17,6 @@
       :level="4"
     />
     <template v-else>
-      <Banner v-if="logs.error.value" id="logs-error" tone="error">{{ logs.error.value }}</Banner>
       <div class="logs-toolbar">
         <Button id="logs-refresh" :disabled="logs.loading.value || logs.running.value" @click="logs.refresh()">
           {{ t('logs.vehicle.refresh') }}
@@ -112,13 +111,13 @@
 // the vehicle holds is the sum of the sizes listed: the vehicle does not say how much room it has, so no total is shown.
 import { computed, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
 import Checkbox from '@/components/ui/Checkbox.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import SecondPress from '@/components/ui/SecondPress.vue'
 import { refused } from '@/composables/refusal'
+import { useToasts } from '@/composables/toasts'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useFormat } from '@/i18n/useFormat'
 import type { VehicleLog } from '@/generated/app'
@@ -191,6 +190,13 @@ const eraseOff = computed<'waiting' | 'blocked' | null>(() => {
 })
 const canDownload = computed(() => busy.value === null && chosen.value > 0)
 const eraseButton = useTemplateRef<InstanceType<typeof SecondPress>>('eraseButton')
+// What went wrong with a read, a download or an erase (the vehicle busy, a copy that does not match) is an error toast when it
+// happens, not a banner in the page: the toolbar never moves under the pointer for it (#562).
+watch(() => logs.error.value, said => {
+  if (said !== null) {
+    useToasts().push({ id: 'logs-error', severity: 'error', text: said, long: true })
+  }
+})
 // The vehicle arming between the two presses of the erase takes the first back: what was confirmed no longer holds, and the
 // next press starts again (a moment in which its state is not known does not: that passes, and a press then is refused).
 watch(() => logs.blocked.value === 'armed', armed => {

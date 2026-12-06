@@ -6,6 +6,7 @@ import { i18n, setLanguage } from '@/i18n/i18n'
 import { telemetryAt } from '@/mock/fixtures'
 import { type MockControl, type MockOptions, mockBackend } from '@/mock/mock-backend'
 import { createConfigurator } from '@/composables/useConfigurator'
+import { useToasts } from '@/composables/toasts'
 import { clearRefusals, refusals } from '@/testing/refusals'
 import { feed } from '@/testing/testing'
 import LogsVehicle from './LogsVehicle.vue'
@@ -263,7 +264,7 @@ it('says the logs are not available yet, with no controls, when the backend has 
   const { wrapper } = await screen(true, { withoutLogs: true })
 
   expect(wrapper.get('.kit-empty .title').text()).toBe('Logs on the vehicle are not available yet')
-  expect(wrapper.find('#logs-error').exists()).toBe(false)
+  expect(useToasts().visible.value.find(toast => toast.id === 'logs-error')).toBeUndefined()
   expect(wrapper.findAll('button')).toHaveLength(0)
   expect(wrapper.find('table').exists()).toBe(false)
 })
@@ -347,6 +348,9 @@ it('shows the reason a download stopped, and the progress of the log that failed
   await handle.logs.download()
   await flushPromises()
 
-  expect(wrapper.get('#logs-error').text()).toBe('log 2: the copy does not match the vehicle\'s file')
+  // an error toast, not a banner above the toolbar (#562)
+  expect(wrapper.find('#logs-error').exists()).toBe(false)
+  const toast = useToasts().visible.value.find(one => one.id === 'logs-error')
+  expect([toast?.severity, toast?.text]).toEqual(['error', 'log 2: the copy does not match the vehicle\'s file'])
   expect(cells(wrapper).map(row => row[4] ?? '')).toEqual(['Downloaded', 'Not downloaded', 'Downloaded', 'Not downloaded'])
 })
