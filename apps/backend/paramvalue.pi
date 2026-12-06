@@ -1,0 +1,11 @@
+// A parameter's value as one number, the same for every module that reads parameters: a REAL32 is what the vehicle holds, a
+// 32-bit float (the library keeps it as an f64; going through f32 drops what a float cannot hold), and an integer is itself.
+import { TypedParamValue } from "padcom/pikoc-mavlink"
+
+/// The number a parameter's value is.
+export function numberOf(v: TypedParamValue): f64 {
+  match (v) {
+    Int { value, type: _type } => value as f64,
+    Real { value, type: _type } => (value as f32) as f64,
+  }
+}

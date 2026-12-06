@@ -6,7 +6,7 @@ import {
   LOG_BITMASK,
   STREAM_BITS,
   batchBytesPerMinute,
-  bitsOf,
+  setBits,
   canSet,
   includesGuarded,
   includesLogging,
@@ -21,19 +21,19 @@ import {
 
 describe('bits of a mask', () => {
   it('lists the bits that are set, and none for what is not a mask', () => {
-    expect(bitsOf(0)).toEqual([])
-    expect(bitsOf(0b1000101)).toEqual([0, 2, 6])
-    expect(bitsOf(2 ** 19 + 1)).toEqual([0, 19])
-    expect(bitsOf(1.5)).toEqual([])
-    expect(bitsOf(Number.NaN)).toEqual([])
-    expect(bitsOf(2 ** 40)).toEqual([])
-    expect(bitsOf(2 ** 31)).toEqual([])
+    expect(setBits(0)).toEqual([])
+    expect(setBits(0b1000101)).toEqual([0, 2, 6])
+    expect(setBits(2 ** 19 + 1)).toEqual([0, 19])
+    expect(setBits(1.5)).toEqual([])
+    expect(setBits(Number.NaN)).toEqual([])
+    expect(setBits(2 ** 40)).toEqual([])
+    expect(setBits(2 ** 31)).toEqual([])
   })
 
   it('holds a mask as an int32: -1 is every bit, bit 31 is the sign', () => {
-    expect(bitsOf(-1)).toEqual(Array.from({ length: 32 }, (_, bit) => bit))
-    expect(bitsOf(-(2 ** 31))).toEqual([31])
-    expect(bitsOf(2 ** 31 - 1)).toEqual(Array.from({ length: 31 }, (_, bit) => bit))
+    expect(setBits(-1)).toEqual(Array.from({ length: 32 }, (_, bit) => bit))
+    expect(setBits(-(2 ** 31))).toEqual([31])
+    expect(setBits(2 ** 31 - 1)).toEqual(Array.from({ length: 31 }, (_, bit) => bit))
     expect(isMask(-1)).toBe(true)
     expect(isMask(2 ** 31)).toBe(false)
     expect(isMask(-(2 ** 31) - 1)).toBe(false)

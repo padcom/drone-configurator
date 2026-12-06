@@ -40,7 +40,7 @@
 //    with it: they are why an arm was refused.
 import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
 import { delay } from "std/timers"
-import { ControlResult, MavAutopilot, MavLinkError, MavResult, ParamRead, TypedParamValue, VehicleControl } from "padcom/pikoc-mavlink"
+import { ControlResult, MavAutopilot, MavLinkError, MavResult, ParamRead, VehicleControl } from "padcom/pikoc-mavlink"
 import {
   ArmingResult,
   ArmingResultResult,
@@ -55,6 +55,7 @@ import {
 } from "./generated/app"
 import { FenceFacts, checkChangeAltitude, checkFence, checkHomeHere, checkReposition, checkSetSpeed, distanceM } from "./guided"
 import { nextMessageId, textsSince } from "./messages"
+import { numberOf } from "./paramvalue"
 import { connectedLink, heartbeatArmedState, holdArmed, holdArmedFor, link, rebootExpected, releaseArmed } from "./session"
 import { flightNow, forgetHome } from "./telemetry"
 import { modesOfVehicle } from "./vehicleinfo"
@@ -188,14 +189,6 @@ function checkTakeoff(altitude: f64): void throws CommunicatorError {
   }
   if (!(altitude >= TAKEOFF_MIN_M) || altitude > TAKEOFF_MAX_M) {
     throw new CommunicatorError("INVALID_VALUE", `a takeoff altitude is ${TAKEOFF_MIN_M} to ${TAKEOFF_MAX_M} m above home, not ${altitude}`)
-  }
-}
-
-/// The number a parameter's value is.
-function numberOf(v: TypedParamValue): f64 {
-  match (v) {
-    Int { value } => value as f64,
-    Real { value } => value as f64,
   }
 }
 

@@ -175,7 +175,7 @@ function serve(inner: ByteStream): EndWatchingStream {
   held.clear()
   const setup = env.get("VEHICLE_SETUP") == "1"
   const renamed = env.get("VEHICLE_RENAMED") == "1"
-  const params = if (setup) setupParams() else if (renamed) renamedParams() else defaultSimParams()
+  const params = onceEach(if (setup) setupParams() else if (renamed) renamedParams() else defaultSimParams())
   sim = new SimulatedAutopilot(stream, withDefaults(params))
   // A Copter of 4.7 (#202): it has RTL_ALT_M and WP_SPD, and does not say its version (its names decide the renames).
   if (renamed) {
@@ -284,14 +284,28 @@ function renamedParams(): SimParam[] {
   })
 }
 
+/// The parameters, as they are: a name given twice is a mistake of this file (the vehicle's parameter file would name it twice,
+/// and a download by file transfer refuses that), so the vehicle does not start with one.
+function onceEach(params: SimParam[]): SimParam[] {
+  const seen = new Map<string, bool>()
+  for (const p of params) {
+    if (seen.has(p.id)) {
+      panic(`tcp-vehicle: the parameter ${p.id} is given twice`)
+    }
+    seen.set(p.id, true)
+  }
+  return params
+}
+
 /// The parameters of a Copter that was set up as far as the Setup pages can see, except its compass (its offsets are zero), so that
 /// the home has a next step; and the usual ones the simulator has.
 function setupParams(): SimParam[] {
   const out = defaultSimParams()
   const whole = ["FRAME_CLASS", "FRAME_TYPE", "FLTMODE1", "FLTMODE2", "FLTMODE3", "FLTMODE4", "FLTMODE5", "FLTMODE6", "FLTMODE_CH",
     "FS_GCS_ENABLE", "FS_EKF_ACTION", "BATT_MONITOR", "BATT_FS_LOW_ACT", "BATT_FS_CRT_ACT", "AHRS_ORIENTATION",
-    "SERIAL0_PROTOCOL", "SERIAL0_BAUD", "SERIAL1_PROTOCOL", "SERIAL1_BAUD", "SERIAL2_PROTOCOL", "SERIAL2_BAUD"]
-  const wholeValues = [1, 1, 0, 5, 6, 3, 9, 16, 5, 0, 1, 4, 2, 1, 0, 2, 115, 2, 57, 5, 115]
+    "SERIAL0_PROTOCOL", "SERIAL1_PROTOCOL", "SERIAL1_BAUD", "SERIAL2_PROTOCOL", "SERIAL2_BAUD"]
+  // (SERIAL0_BAUD is one of the simulator's own: defaultSimParams)
+  const wholeValues = [1, 1, 0, 5, 6, 3, 9, 16, 5, 0, 1, 4, 2, 1, 0, 2, 2, 57, 5, 115]
   for (let i = 0; i < whole.length; i++) {
     out.push(SimParam { id: whole[i], value: TypedParamValue.Int(wholeValues[i], MavParamType.INT8) })
   }

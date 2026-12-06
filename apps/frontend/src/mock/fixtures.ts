@@ -134,7 +134,7 @@ export const SETUP_PARAMS: Param[] = [
   p('BATT_AMP_PERVLT', 'real', 'REAL32', 17),
   p('AHRS_ORIENTATION', 'int', 'INT8', 0),
   p('SERIAL0_PROTOCOL', 'int', 'INT8', 2),
-  p('SERIAL0_BAUD', 'int', 'INT32', 115),
+  // (SERIAL0_BAUD is one of the usual parameters, PARAMS)
   p('SERIAL1_PROTOCOL', 'int', 'INT8', 2),
   p('SERIAL1_BAUD', 'int', 'INT32', 57),
   p('SERIAL1_OPTIONS', 'int', 'INT16', 0),

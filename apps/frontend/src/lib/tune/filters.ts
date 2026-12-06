@@ -49,29 +49,6 @@ export const NOTCH_OPTIONS: NamedBit[] = [
 export const NOTCH_HARMONICS = 16
 
 /**
- * Whether a bit of a mask is set.
- *
- * @param mask the mask
- * @param bit the bit (0 is the lowest)
- * @returns true if it is set
- */
-export function isBitSet(mask: number, bit: number): boolean {
-  return Math.floor(mask / 2 ** bit) % 2 === 1
-}
-
-/**
- * A mask with a bit set or cleared.
- *
- * @param mask the mask
- * @param bit the bit (0 is the lowest)
- * @param on whether it is to be set
- * @returns the new mask
- */
-export function withBit(mask: number, bit: number, on: boolean): number {
-  return isBitSet(mask, bit) === on ? mask : mask + (on ? 1 : -1) * 2 ** bit
-}
-
-/**
  * The frequencies of a peak that a log's spectrum showed: the peak and each of its harmonics.
  *
  * @param peak the peak

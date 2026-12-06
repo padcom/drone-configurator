@@ -157,6 +157,15 @@ it('writes a change of the notch and of its harmonics in ONE question that names
   expect(rig.asked[0]).not.toContain('Armed')
 })
 
+it('reads a signed harmonics mask of -1 (INT16) as every harmonic, as the parameter editor does', async () => {
+  const minusOne = (param: Param): Param => ({ ...param, kind: 'int', type: 'INT16', value: -1 })
+  const rig = await screen(WITH_FILTERS.map(param => (param.id === 'INS_HNTCH_HMNCS' ? minusOne(param) : param)))
+  const boxes = rig.wrapper.findAll('[data-tune="INS_HNTCH_HMNCS"] input[type="checkbox"]')
+
+  expect(boxes.length).toBeGreaterThan(0)
+  expect(boxes.every(box => (box.element as HTMLInputElement).checked)).toBe(true)
+})
+
 it('says that what is read at start-up takes effect only after a restart, and not of what takes effect in flight', async () => {
   const { wrapper } = await screen()
 

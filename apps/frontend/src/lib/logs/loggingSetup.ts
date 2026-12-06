@@ -13,6 +13,7 @@
 //     ISBD messages, default 20) and `INS_LOG_BAT_LGCT` (samples in a message, default 32).
 //   - BatchSampler.cpp:181-243: one batch is collected at a time (one IMU, accelerometer or gyro, then the next), and then
 //     pushed as BAT_CNT / 32 ISBD messages, no more often than one per LGIN ms.
+import { isSet, withBit as withMaskBit } from '@/lib/params/bitmask'
 import type { LocalLog, LocalLogSummary } from '@/generated/app'
 import { asNumber, lengthOf } from '@/lib/logs/localLogs'
 import { NOTCH } from '@/lib/logs/spectrum'
@@ -59,25 +60,8 @@ export function isExact(value: number): boolean {
   return Math.fround(value) === value
 }
 
-/**
- * The 32 bits of an int32 as a number from 0 to 2^32 - 1 (-1 is every bit).
- *
- * @param value an int32
- * @returns the bits as an unsigned number
- */
-function unsignedOf(value: number): number {
-  return value < 0 ? value + 2 ** 32 : value
-}
-
-/**
- * The int32 that has the 32 bits of an unsigned number.
- *
- * @param unsigned a number from 0 to 2^32 - 1
- * @returns the int32
- */
-function signedOf(unsigned: number): number {
-  return unsigned >= 2 ** 31 ? unsigned - 2 ** 32 : unsigned
-}
+/** LOG_BITMASK and INS_LOG_BAT_MASK are int32 parameters: their bits are read and set as params/bitmask does for that type. */
+const MASK_TYPE = 'INT32'
 
 /**
  * The bit positions that are set in a value.
@@ -85,10 +69,8 @@ function signedOf(unsigned: number): number {
  * @param value the parameter's value
  * @returns the positions, ascending: 32 bits of an int32 (-1 is every bit); none for a value that is not an int32
  */
-export function bitsOf(value: number): number[] {
-  const unsigned = unsignedOf(value)
-
-  return isMask(value) ? Array.from({ length: 32 }, (_, bit) => bit).filter(bit => Math.floor(unsigned / 2 ** bit) % 2 === 1) : []
+export function setBits(value: number): number[] {
+  return isMask(value) ? Array.from({ length: 32 }, (_, bit) => bit).filter(bit => isSet(value, bit, MASK_TYPE)) : []
 }
 
 /**
@@ -100,11 +82,7 @@ export function bitsOf(value: number): number[] {
  * @returns the new value as an int32 (bit 31 is the sign: -1 minus bit 2 is -5); the value itself when it is no mask
  */
 export function withBit(value: number, bit: number, on: boolean): number {
-  if (!isMask(value) || bitsOf(value).includes(bit) === on) {
-    return value
-  }
-
-  return signedOf(unsignedOf(value) + (on ? 2 ** bit : -(2 ** bit)))
+  return isMask(value) ? withMaskBit(value, bit, on, MASK_TYPE) : value
 }
 
 /**
@@ -137,7 +115,7 @@ export interface BitRow {
  */
 export function streamRows(meta: Metadata, value: number): BitRow[] {
   const named = meta.get(LOG_BITMASK)?.bits ?? {}
-  const positions = new Set<number>([...Object.keys(named).map(Number), ...bitsOf(value)])
+  const positions = new Set<number>([...Object.keys(named).map(Number), ...setBits(value)])
   if (Object.keys(named).length === 0) {
     STREAM_BITS.forEach(bit => positions.add(bit))
   }

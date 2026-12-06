@@ -1,18 +1,7 @@
 import { expect, it } from 'vitest'
-import { NOTCH_OPTIONS, isBitSet, notchMissesPeaks, peakFrequencies, withBit } from './filters'
+import { NOTCH_OPTIONS, notchMissesPeaks, peakFrequencies } from './filters'
 
 const NOTCH = { freq: 80, bandwidth: 40, attenuation: 40, harmonics: 1 }
-
-it('reads and sets the bits of a mask, and leaves a bit that is already as asked', () => {
-  expect(isBitSet(5, 0)).toBe(true)
-  expect(isBitSet(5, 1)).toBe(false)
-  expect(isBitSet(5, 2)).toBe(true)
-  expect(withBit(5, 1, true)).toBe(7)
-  expect(withBit(7, 0, false)).toBe(6)
-  expect(withBit(5, 0, true)).toBe(5)
-  expect(withBit(5, 1, false)).toBe(5)
-  expect(withBit(0, 15, true)).toBe(32768)
-})
 
 it('names the seven bits of the options as ArduPilot does', () => {
   expect(NOTCH_OPTIONS.map(option => option.name)).toEqual([

@@ -42,6 +42,7 @@ import {
   encodeParamWriteResult,
 } from "./generated/app"
 import { paramCache } from "./paramcache"
+import { numberOf } from "./paramvalue"
 import { keepForVehicle } from "./paramstore"
 import { SessionPart, armedState, changesVehicleType, connectedLink, link, rebootExpected } from "./session"
 import { refuseUntunable } from "./tuning"
@@ -211,14 +212,6 @@ function toParam(id: string, index: int, v: TypedParamValue): Param {
   match (v) {
     Int { value, type } => Param { id: id, index: index as u16, kind: ParamKind.Int, type: typeName(type), value: value as f64 },
     Real { value, type } => Param { id: id, index: index as u16, kind: ParamKind.Real, type: typeName(type), value: (value as f32) as f64 },
-  }
-}
-
-/// A value as the contract has it: what `toParam` makes of it.
-function numberOf(v: TypedParamValue): f64 {
-  match (v) {
-    Int { value, type: _type } => value as f64,
-    Real { value, type: _type } => (value as f32) as f64,
   }
 }
 

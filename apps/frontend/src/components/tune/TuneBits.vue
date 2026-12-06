@@ -7,7 +7,7 @@
     <label v-for="option in bits" :key="option.bit" class="tune-bit">
       <input
         type="checkbox"
-        :checked="isBitSet(value, option.bit)"
+        :checked="isSet(value, option.bit, type)"
         :aria-describedby="`${uid}-note ${uid}-status`"
         @change="toggle(option.bit, $event)"
       >
@@ -41,7 +41,8 @@ import { useConfigurator } from '@/composables/useConfigurator'
 import type { ParamPanel } from '@/composables/useParamPanel'
 import { statusOf } from '@/lib/params/fieldState'
 import { showNumber } from '@/lib/params/paramValue'
-import { type NamedBit, isBitSet, withBit } from '@/lib/tune/filters'
+import { isSet, withBit } from '@/lib/params/bitmask'
+import type { NamedBit } from '@/lib/tune/filters'
 import type { TuneParam } from '@/lib/tune/table'
 
 const props = defineProps<{
@@ -61,6 +62,8 @@ const { t } = useI18n()
 const uid = useId()
 const handle = useConfigurator()
 const value = computed(() => props.panel.value(props.param.id) ?? 0)
+/** The parameter's MAVLink type: its bits are read and set as that type holds them (a negative INT16 too). */
+const type = computed(() => handle.parameters.params.value.find(param => param.id === props.param.id)?.type ?? 'INT32')
 const status = computed(() => statusOf(props.panel.facts(props.param.id)))
 const locked = computed(() => props.panel.armed.value && !props.param.armedOk)
 const off = computed(() => (
@@ -86,6 +89,6 @@ const note = computed(() => {
  * @param event the change event
  */
 function toggle(bit: number, event: Event): void {
-  props.panel.set(props.param.id, withBit(value.value, bit, (event.target as HTMLInputElement).checked))
+  props.panel.set(props.param.id, withBit(value.value, bit, (event.target as HTMLInputElement).checked, type.value))
 }
 </script>

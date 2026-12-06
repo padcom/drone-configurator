@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { telemetryAt } from './fixtures'
+import { PARAMS, SETUP_PARAMS, telemetryAt } from './fixtures'
 
 /** The groups the flight screens read (#26), each of which the mock's vehicle reports. */
 const GROUPS = [
   'position', 'home', 'gps', 'speed', 'nav', 'wind', 'ekf', 'vibration', 'battery', 'attitude', 'rc', 'servo',
 ] as const
+
+describe('the mock vehicle\'s parameters', () => {
+  it('name each parameter once, in the usual list and in the list of a vehicle that was set up', () => {
+    for (const list of [PARAMS, SETUP_PARAMS]) {
+      const ids = list.map(param => param.id)
+      expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([])
+    }
+  })
+})
 
 describe('the mock vehicle\'s telemetry', () => {
   it('has every group the flight screens read, each with its age', () => {

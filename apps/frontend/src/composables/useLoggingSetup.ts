@@ -13,7 +13,7 @@ import {
   LOG_BITMASK,
   type BitRow,
   batchBytesPerMinute,
-  bitsOf,
+  setBits,
   canSet,
   isMask,
   measuredBytesPerMinute,
@@ -159,7 +159,7 @@ class Logging implements LoggingModel {
    * @returns the state of the box
    */
   private stateOf(id: string, bit: number): { on: boolean, exact: boolean } {
-    const on = bitsOf(this.value(id)).includes(bit)
+    const on = setBits(this.value(id)).includes(bit)
 
     return { on, exact: canSet(this.value(id), bit, !on) }
   }
