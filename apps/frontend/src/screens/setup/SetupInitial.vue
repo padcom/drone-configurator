@@ -79,7 +79,8 @@ import { useConfigurator } from '@/composables/useConfigurator'
 import { useParamPanel } from '@/composables/useParamPanel'
 import { showNumber } from '@/lib/params/paramValue'
 import {
-  CENTI_DEGREE_IDS, CHEMISTRIES, DEGREE_IDS, INITIAL_TUNE_IDS, MAX_CELLS, MAX_SIZE, MIN_SIZE, type Chemistry, type Suggestion,
+  CENTI_DEGREE_IDS, CHEMISTRIES, DEGREE_IDS, INITIAL_TUNE_IDS, MAX_CELLS, MAX_SIZE, MIN_SIZE, type Chemistry,
+  type InitialTuneSuggestion,
   beyondRange, initialTune, parseCells, parseSize,
 } from '@/lib/setup/initialTune'
 
@@ -104,7 +105,7 @@ const centiDegrees = computed(() => !panel.missing.value.includes('ATC_ACCEL_P_M
  * @param missing whether the vehicle does not have the parameter
  * @returns the text
  */
-function suggestedOf(item: Suggestion, missing: boolean): string {
+function suggestedOf(item: InitialTuneSuggestion, missing: boolean): string {
   if (missing) {
     return t('setup.initial.notOnVehicle')
   }

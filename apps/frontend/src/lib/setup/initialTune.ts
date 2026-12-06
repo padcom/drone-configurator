@@ -39,7 +39,7 @@ export const CHEMISTRIES: readonly Chemistry[] = [
 export type NoValue = 'size' | 'cells' | 'range'
 
 /** One parameter of the initial tune. */
-export interface Suggestion {
+export interface InitialTuneSuggestion {
   /** The parameter's name (the current one: *_FLTD, *_FLTT, *_FLTE). */
   id: string
   /** The value, or null when there is none to offer. */
@@ -152,7 +152,7 @@ function outsideRange(id: string, value: number): boolean {
  * @param why why there is none (when `value` is null)
  * @returns the suggestion
  */
-function suggestion(id: string, value: number | null, why: NoValue): Suggestion {
+function suggestion(id: string, value: number | null, why: NoValue): InitialTuneSuggestion {
   if (value !== null && outsideRange(id, value)) {
     return { id, value: null, why: 'range' }
   }
@@ -195,10 +195,10 @@ function bySize(size: number): Record<string, number> {
  * @param size the propeller size, or null
  * @returns the suggestions
  */
-function sizeRows(size: number | null): Suggestion[] {
+function sizeRows(size: number | null): InitialTuneSuggestion[] {
   const v = size === null ? null : bySize(size)
   const of = (key: string, scale = 1): number | null => v === null ? null : rounded((v[key] ?? 0) / scale, 4)
-  const row = (id: string, value: number | null): Suggestion => suggestion(id, value, 'size')
+  const row = (id: string, value: number | null): InitialTuneSuggestion => suggestion(id, value, 'size')
 
   return [
     row('INS_ACCEL_FILTER', 10), // :111
@@ -234,9 +234,9 @@ function sizeRows(size: number | null): Suggestion[] {
  * @param chemistry the kind of battery
  * @returns the suggestions
  */
-function batteryRows(cells: number | null, chemistry: Chemistry): Suggestion[] {
+function batteryRows(cells: number | null, chemistry: Chemistry): InitialTuneSuggestion[] {
   const volts = (value: (n: number) => number): number | null => cells === null ? null : rounded(value(cells), 2)
-  const row = (id: string, value: number | null): Suggestion => suggestion(id, value, 'cells')
+  const row = (id: string, value: number | null): InitialTuneSuggestion => suggestion(id, value, 'cells')
 
   return [
     // :115, :116, :117
@@ -255,7 +255,7 @@ function batteryRows(cells: number | null, chemistry: Chemistry): Suggestion[] {
  * @param input the size, the cells and the kind of battery
  * @returns the parameters, each with its value or why it has none
  */
-export function initialTune(input: TuneInput): Suggestion[] {
+export function initialTune(input: TuneInput): InitialTuneSuggestion[] {
   return [...sizeRows(input.size), ...batteryRows(input.cells, input.chemistry)]
 }
 

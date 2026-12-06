@@ -29,9 +29,9 @@ export interface TuneParam {
   /** A slider or a named choice. */
   kind: TuneKind
   /** The least of ArduPilot's `@Range` (a value below it is warned). */
-  lo: number
+  min: number
   /** The greatest of ArduPilot's `@Range`: a value above it is refused here and in the backend. */
-  hi: number
+  max: number
   /** How far a key press moves its slider (the interface's own step). */
   step: number
   /** The unit of its value, when ArduPilot gives one. */
@@ -45,7 +45,7 @@ export interface TuneParam {
 }
 
 /** A row of a group's table: the name, the least and the greatest of ArduPilot's range, the step of the slider, and the unit. */
-type Row = readonly [id: string, lo: number, hi: number, step: number, units?: string]
+type Row = readonly [id: string, min: number, max: number, step: number, units?: string]
 
 /**
  * The sliders of a group.
@@ -55,15 +55,15 @@ type Row = readonly [id: string, lo: number, hi: number, step: number, units?: s
  * @returns the parameters
  */
 function sliders(group: TuneGroup, rows: readonly Row[]): TuneParam[] {
-  return rows.map(([id, lo, hi, step, units]) => (
+  return rows.map(([id, min, max, step, units]) => (
     units === undefined
-      ? { id, group, kind: 'slider', lo, hi, step, armedOk: true }
-      : { id, group, kind: 'slider', lo, hi, step, units, armedOk: true }
+      ? { id, group, kind: 'slider', min, max, step, armedOk: true }
+      : { id, group, kind: 'slider', min, max, step, units, armedOk: true }
   ))
 }
 
 /** A row of the filters' table: the name, its kind, its range, the step, whether armed is fine, and its unit. */
-type FilterRow = readonly [id: string, kind: TuneKind, lo: number, hi: number, step: number, armedOk: boolean, units?: string]
+type FilterRow = readonly [id: string, kind: TuneKind, min: number, max: number, step: number, armedOk: boolean, units?: string]
 
 /**
  * The parameters of a filters group.
@@ -73,8 +73,8 @@ type FilterRow = readonly [id: string, kind: TuneKind, lo: number, hi: number, s
  * @returns the parameters
  */
 function filters(group: TuneGroup, rows: readonly FilterRow[]): TuneParam[] {
-  return rows.map(([id, kind, lo, hi, step, armedOk, units]) => (
-    units === undefined ? { id, group, kind, lo, hi, step, armedOk } : { id, group, kind, lo, hi, step, units, armedOk }
+  return rows.map(([id, kind, min, max, step, armedOk, units]) => (
+    units === undefined ? { id, group, kind, min, max, step, armedOk } : { id, group, kind, min, max, step, units, armedOk }
   ))
 }
 
@@ -116,7 +116,7 @@ export const TUNE_PARAMS: readonly TuneParam[] = [
   ]),
   // The knob's function (ArduPilot's `@Values` of TUNE, 0 to 61): a named choice, not a slider. The knob's ends (TUNE_MIN and
   // TUNE_MAX, which ArduPilot gives no range) stay on the Parameters screen.
-  { id: 'TUNE', group: 'knob', kind: 'choice', lo: 0, hi: 61, step: 1, armedOk: true },
+  { id: 'TUNE', group: 'knob', kind: 'choice', min: 0, max: 61, step: 1, armedOk: true },
   // The hover throttle and AutoTune (AP_MotorsMulticopter.cpp, AC_AutoTune_Multi.cpp), written in flight because AutoTune needs
   // them there; none is `@RebootRequired`. THST_HOVER is 0.125 to 0.6875; HOVER_LEARN is a named choice (0 to 2); AXES a mask of
   // four bits (0 to 15), set before AutoTune is engaged.
@@ -190,7 +190,7 @@ function whileArmed(value: number, param: TuneParam, armed: boolean): TuneRefusa
     return null
   }
 
-  return value < param.lo ? 'below' : (param.armedOk ? null : 'reboot')
+  return value < param.min ? 'below' : (param.armedOk ? null : 'reboot')
 }
 
 /**
@@ -205,7 +205,7 @@ function beyond(value: number, param: TuneParam, armed: boolean): TuneRefusal {
   if (value < 0) {
     return 'negative'
   }
-  if (value > param.hi) {
+  if (value > param.max) {
     return 'above'
   }
 
@@ -234,7 +234,7 @@ export function refusalOf(id: string, value: number, armed = false): TuneRefusal
  * @returns its range and unit, in the shape the metadata has
  */
 export function tableMeta(param: TuneParam): { min: number, max: number, units?: string } {
-  return param.units === undefined ? { min: param.lo, max: param.hi } : { min: param.lo, max: param.hi, units: param.units }
+  return param.units === undefined ? { min: param.min, max: param.max } : { min: param.min, max: param.max, units: param.units }
 }
 
 /**

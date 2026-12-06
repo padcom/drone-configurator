@@ -238,7 +238,7 @@ function changeOf(id: string, from: number, to: number, how: Pick<StageOptions, 
 function limitMessage(id: string, value: number, armed: boolean): string | null {
   const refusal = refusalOf(id, value, armed)
 
-  return refusal === null ? null : say(`staged.tuning.${refusal}`, { id, value: showNumber(value), min: tuneParam(id)?.lo ?? 0 })
+  return refusal === null ? null : say(`staged.tuning.${refusal}`, { id, value: showNumber(value), min: tuneParam(id)?.min ?? 0 })
 }
 
 /** The staged changes. */

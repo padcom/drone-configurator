@@ -25,14 +25,14 @@ const STARTUP = ['INS_HNTCH_ENABLE', 'INS_HNTCH_MODE', 'INS_HNTCH_REF', 'INS_HNT
  * @returns its least
  */
 function least(id: string): number {
-  return tuneParam(id)?.lo ?? 0
+  return tuneParam(id)?.min ?? 0
 }
 
 it('has each name once, no wildcard, and a range that holds a value', () => {
   const ids = TUNE_PARAMS.map(param => param.id)
   expect(new Set(ids).size).toBe(ids.length)
   expect(ids.every(id => /^[A-Z0-9_]+$/.test(id))).toBe(true)
-  expect(TUNE_PARAMS.every(param => param.lo >= 0 && param.hi > param.lo && param.step > 0)).toBe(true)
+  expect(TUNE_PARAMS.every(param => param.min >= 0 && param.max > param.min && param.step > 0)).toBe(true)
 })
 
 it('agrees, name by name and limit by limit, with the list the backend holds every tuning write to', () => {
@@ -42,8 +42,8 @@ it('agrees, name by name and limit by limit, with the list the backend holds eve
   )].map(backendRow)
 
   expect(backend.map(([id]) => id)).toEqual(TUNE_PARAMS.map(param => param.id))
-  expect(backend.map(([, min]) => min)).toEqual(TUNE_PARAMS.map(param => param.lo))
-  expect(backend.map(([, , max]) => max)).toEqual(TUNE_PARAMS.map(param => param.hi))
+  expect(backend.map(([, min]) => min)).toEqual(TUNE_PARAMS.map(param => param.min))
+  expect(backend.map(([, , max]) => max)).toEqual(TUNE_PARAMS.map(param => param.max))
   expect(backend.map(([, , , armedOk]) => armedOk)).toEqual(TUNE_PARAMS.map(param => param.armedOk))
 })
 
@@ -78,14 +78,14 @@ it('refuses a negative value, a value above the most of the table, and what is n
 })
 
 it('refuses a value below the least of the range while armed, for each of the names that have a least above zero', () => {
-  const bounded = TUNE_PARAMS.filter(param => param.lo > 0)
+  const bounded = TUNE_PARAMS.filter(param => param.min > 0)
 
   expect(bounded.length).toBeGreaterThan(10)
 
   for (const param of bounded) {
     expect(refusalOf(param.id, 0, true)).toBe('below')
     expect(refusalOf(param.id, 0, false)).toBeNull()
-    expect(refusalOf(param.id, param.lo, true)).toBeNull()
+    expect(refusalOf(param.id, param.min, true)).toBeNull()
   }
 })
 

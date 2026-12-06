@@ -9,8 +9,8 @@
         :id="`${uid}-range`"
         class="tune-range"
         type="range"
-        :min="param.lo"
-        :max="param.hi"
+        :min="param.min"
+        :max="param.max"
         :step="param.step"
         :value="clamped"
         :disabled="off"
@@ -83,9 +83,9 @@ const handle = useConfigurator()
 /** What is typed in the field and is not (yet) the value. */
 const typed = ref<string | null>(null)
 const first = computed(() => props.ids[0] ?? '')
-const value = computed(() => props.panel.value(first.value) ?? props.param.lo)
+const value = computed(() => props.panel.value(first.value) ?? props.param.min)
 const text = computed(() => typed.value ?? showNumber(value.value))
-const clamped = computed(() => Math.min(props.param.hi, Math.max(props.param.lo, value.value)))
+const clamped = computed(() => Math.min(props.param.max, Math.max(props.param.min, value.value)))
 /** The vehicle is armed and the parameter is read only when it starts: it is not written now, and the note says why. */
 const locked = computed(() => props.panel.armed.value && !props.param.armedOk)
 const off = computed(() => (
@@ -188,7 +188,7 @@ const problem = computed((): string | null => {
 /** What to say about the value: the problem, else a warning when it is outside the range (the metadata's, else the table's). */
 const note = computed((): { text: string, problem: boolean } => {
   if (problem.value !== null) {
-    return { text: t(problem.value, { max: props.param.hi, min: props.param.lo }), problem: true }
+    return { text: t(problem.value, { max: props.param.max, min: props.param.min }), problem: true }
   }
   const meta = handle.metadata.metadata.value.get(first.value) ?? tableMeta(props.param)
 

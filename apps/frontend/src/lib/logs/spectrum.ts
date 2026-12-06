@@ -105,7 +105,7 @@ export function notchBands(setting: NotchSetting, limit: number): NotchBand[] {
 }
 
 /** A change the page suggests, with what it rests on. */
-export interface Suggestion {
+export interface NotchSuggestion {
   /** The parameter. */
   id: string
   /** The value suggested. */
@@ -147,7 +147,7 @@ function within(value: number, range: { min: number, max: number }): number {
  * @param peak the peak found in the log
  * @returns the suggestions, in the order they are written
  */
-export function suggestNotch(peak: SpectrumPeak): Suggestion[] {
+export function suggestNotch(peak: SpectrumPeak): NotchSuggestion[] {
   const freq = within(peak.hz, FREQ_RANGE)
 
   return [
