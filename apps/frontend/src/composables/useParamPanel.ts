@@ -8,6 +8,9 @@ import { armedNow } from './useArmGrace'
 import type { FieldFacts, WriteState } from '@/lib/params/fieldState'
 import { type ValueType, canonical } from '@/lib/params/paramValue'
 import type { ConfiguratorHandle } from './useConfigurator'
+
+/** What a panel of parameters needs of the app: the parameters, the queue of changes, and the connection and telemetry. */
+export type PanelHandle = Pick<ConfiguratorHandle, 'parameters' | 'staged' | 'fields'>
 import { vehicleBlock } from '@/lib/app/armed'
 
 /** Why the panel cannot be written now, or null. */
@@ -183,7 +186,7 @@ class Panel implements ParamPanel {
    * @param handle the parameters, the queue, the connection and the telemetry
    * @param tuning whether it is the Tune screen's panel (armed is no block there: its changes are written after a hold)
    */
-  constructor(readonly ids: readonly string[], private readonly handle: ConfiguratorHandle, private readonly tuning = false) {
+  constructor(readonly ids: readonly string[], private readonly handle: PanelHandle, private readonly tuning = false) {
     const { parameters, staged, fields } = handle
     this.byId = computed(() => new Map(parameters.params.value.map(param => [param.id, param.value])))
     this.typeById = computed(() => new Map(parameters.params.value.map(param => [param.id, param])))
@@ -340,7 +343,7 @@ class Panel implements ParamPanel {
    * @param staged the queue
    * @returns true if it did
    */
-  private refusedBy(staged: ConfiguratorHandle['staged']): boolean {
+  private refusedBy(staged: PanelHandle['staged']): boolean {
     if (staged.refused.value === null) {
       return false
     }
@@ -421,7 +424,7 @@ class Panel implements ParamPanel {
  */
 export function useParamPanel(
   ids: readonly string[],
-  handle: ConfiguratorHandle,
+  handle: PanelHandle,
   options: { tuning?: boolean } = {},
 ): ParamPanel {
   return new Panel(ids, handle, options.tuning === true)

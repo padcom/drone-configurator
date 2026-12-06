@@ -4,8 +4,7 @@
 // hold).
 import { type ComputedRef, computed } from 'vue'
 import { refusalOf } from '@/lib/tune/table'
-import type { ConfiguratorHandle } from './useConfigurator'
-import { type ParamPanel, useParamPanel } from './useParamPanel'
+import { type ParamPanel, type PanelHandle, useParamPanel } from './useParamPanel'
 
 /** A part of the Tune screen's parameters. */
 export interface TunePanel {
@@ -30,7 +29,7 @@ export interface TunePanel {
  * @param handle the parameters, the queue, the connection and the telemetry
  * @returns the panel and what the page adds to it
  */
-export function useTunePanel(ids: readonly string[], handle: ConfiguratorHandle): TunePanel {
+export function useTunePanel(ids: readonly string[], handle: PanelHandle): TunePanel {
   const panel = useParamPanel(ids, handle, { tuning: true })
   const initialOf = (id: string) => handle.parameters.initial.value?.values.get(id)
   const overLimitIds = computed(() => (

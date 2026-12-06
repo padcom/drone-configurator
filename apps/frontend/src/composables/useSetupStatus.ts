@@ -10,6 +10,6 @@ import type { ConfiguratorHandle } from './useConfigurator'
  * @param handle the parameters
  * @returns the status, which follows the parameters
  */
-export function useSetupStatus(handle: ConfiguratorHandle): ComputedRef<Status> {
+export function useSetupStatus(handle: Pick<ConfiguratorHandle, 'parameters'>): ComputedRef<Status> {
   return computed(() => setupStatus(new Map(handle.parameters.params.value.map(param => [param.id, param.value]))))
 }

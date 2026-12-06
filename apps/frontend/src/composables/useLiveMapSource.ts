@@ -7,6 +7,9 @@ import { type Ref, computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { type ConfiguratorHandle, useConfigurator } from '@/composables/useConfigurator'
 import type { Telemetry } from '@/generated/app'
 import type { MapSource } from '@/lib/map/mapSource'
+
+/** What the map source needs of the app: the vehicle and the settings' fields. */
+type MapHandle = Pick<ConfiguratorHandle, 'vehicle' | 'fields'>
 import { type LatLon, type VehicleMark, Trail, drawable, markOf } from '@/lib/map/track'
 
 /**
@@ -39,7 +42,7 @@ function anotherVehicle(sysid: number | undefined, known: number | undefined): b
  * @param handle the Configurator
  * @param restart what starts the path again (with whether the vehicle's place starts the new one)
  */
-function restartWhen(handle: ConfiguratorHandle, restart: (here: boolean) => void): void {
+function restartWhen(handle: MapHandle, restart: (here: boolean) => void): void {
   const { connection } = handle.fields
   const sysidNow = () => (connection.value.state === 'connected' ? connection.value.vehicle?.sysid : undefined)
   let known = sysidNow()
@@ -144,7 +147,7 @@ function keepPath(vehicle: Readonly<Ref<VehicleMark | null>>): Path {
  * @param handle the Configurator (the shared one when not given)
  * @returns the source
  */
-export function useLiveMapSource(handle: ConfiguratorHandle = useConfigurator()): MapSource {
+export function useLiveMapSource(handle: MapHandle = useConfigurator()): MapSource {
   const { telemetry } = handle.vehicle
   const heard = computed(() => markOf(telemetry.value?.position))
   const home = computed(() => homeOf(telemetry.value))
