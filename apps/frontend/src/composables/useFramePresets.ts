@@ -68,8 +68,10 @@ export interface FramePresetsModel {
   refresh: () => Promise<void>
   /** Selects a preset and fetches its text. */
   select: (path: string | null) => Promise<void>
-  /** Whether the selected preset can go to the review now: it is fetched, and the vehicle is connected and known disarmed. */
+  /** Whether there is a preset to review: one is selected and fetched (the vehicle's state is a refusal: `refusal`). */
   canReview: () => boolean
+  /** Why the vehicle's state stops a review now (no vehicle, armed or not known to be disarmed), as a message key, or null. */
+  refusal: () => string | null
   /** Puts what the selected preset would change under review, every change that can be made ticked, and closes the presets. */
   review: () => void
   /** Closes the presets. */
@@ -214,7 +216,15 @@ class FramePresets implements FramePresetsModel {
   }
 
   canReview(): boolean {
-    return this.preset.value !== null && this.deps.connection.value.state === 'connected' && !this.deps.mayBeArmed()
+    return this.preset.value !== null
+  }
+
+  refusal(): string | null {
+    if (this.deps.connection.value.state !== 'connected') {
+      return 'setup.blocked.offline'
+    }
+
+    return this.deps.mayBeArmed() ? 'presets.armed' : null
   }
 
   /**
@@ -234,7 +244,7 @@ class FramePresets implements FramePresetsModel {
 
   review(): void {
     const preset = this.preset.value
-    if (!preset || !this.canReview()) {
+    if (!preset || this.refusal() !== null) {
       return
     }
     const reviewed = reviewPreset(preset.text, { kind: 'preset', ref: preset.ref, path: preset.path }, this.against())

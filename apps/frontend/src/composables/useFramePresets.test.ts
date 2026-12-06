@@ -162,7 +162,8 @@ it('does not put a preset under review while the vehicle may be armed, and the r
   control.armed?.(true)
   await vi.waitFor(() => expect(armedOf(fields.telemetry.value)).toBe(true))
 
-  expect(presets.canReview()).toBe(false)
+  expect(presets.canReview()).toBe(true)
+  expect(presets.refusal()).toBe('presets.armed')
   presets.review()
   expect(fields.importReview.value).toBeNull()
   expect(presets.open.value).toBe(true)

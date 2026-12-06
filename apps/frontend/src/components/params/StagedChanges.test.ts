@@ -1,12 +1,15 @@
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { PARAMS, VEHICLE } from '@/mock/fixtures'
 import { mockBackend } from '@/mock/mock-backend'
 import StagedChanges from './StagedChanges.vue'
 import { feed, withI18n } from '@/testing/testing'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { useToasts } from '@/composables/toasts'
 import { createConfigurator } from '@/composables/useConfigurator'
+
+beforeEach(clearRefusals)
 
 /**
  * The list on a fresh Configurator with the parameters downloaded and a vehicle connected, saying yes to every question.
@@ -236,7 +239,7 @@ it('forgets the changes when the link is ended or another vehicle comes up, and 
   expect(handle.staged.changes.value).toEqual([])
 })
 
-it('has its polite and its assertive region from the start, and cannot write while the vehicle is not connected', async () => {
+it('has its polite and its assertive region from the start, and refuses a write while the vehicle is not connected', async () => {
   const { wrapper, handle } = await listWith()
   add(handle, 'RTL_ALT', '1600')
   feed(handle, { connection: { state: 'lost', vehicle: { ...VEHICLE } } })
@@ -244,5 +247,10 @@ it('has its polite and its assertive region from the start, and cannot write whi
 
   expect(wrapper.find('.staged-status[role="status"]').exists()).toBe(true)
   expect(wrapper.find('.staged-status[role="alert"]').exists()).toBe(true)
-  expect(wrapper.get('#write-staged').attributes('disabled')).toBeDefined()
+  // The button stays on (the vehicle's state never turns it off); pressing it says why, and writes nothing.
+  expect(wrapper.get('#write-staged').attributes('disabled')).toBeUndefined()
+  await wrapper.get('#write-staged').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual(['No vehicle is connected.'])
+  expect(handle.staged.pending()).toHaveLength(1)
 })

@@ -198,8 +198,12 @@ it('does not write a logging change that was queued before the vehicle armed, an
   feed(handle, { telemetry: telemetryAt(ARMED) })
   await flushPromises()
 
-  expect(wrapper.get('#write-staged').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('#staged-armed').text()).toContain('Disarm it first')
+  // The button stays where it is; pressing it is refused with a toast that says why, and nothing is written.
+  expect(wrapper.get('#write-staged').attributes('disabled')).toBeUndefined()
+  await wrapper.get('#write-staged').trigger('click')
+  await flushPromises()
+  expect(refusals().at(-1)).toContain('Disarm it first')
+  expect(handle.staged.pending()).toHaveLength(1)
 })
 
 it('shows -1 (every bit) as every box ticked, and unticking one queues -1 minus that bit, as an int32', async () => {
@@ -273,8 +277,10 @@ it('does not block the write of a change that is not a logging setting', async (
   handle.staged.stage([{ id: 'RTL_ALT', to: 2000 }])
   await flushPromises()
 
-  expect(wrapper.find('#staged-armed').exists()).toBe(false)
   expect(wrapper.get('#write-staged').attributes('disabled')).toBeUndefined()
+  await wrapper.get('#write-staged').trigger('click')
+  await flushPromises()
+  expect(refusals()).toEqual([])
 })
 
 it('labels the size as an estimate, says what it rests on, and counts batch sampling at most one ISBD an interval', async () => {

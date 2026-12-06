@@ -56,7 +56,7 @@
       <p class="review-status warn" role="alert" :class="{ quiet: assertive.text === '' }">{{ assertive.text }}</p>
       <Button id="backup" :hidden="fields.backup.value === null" @click="saveBackup">{{ t('import.backup') }}</Button>
       <Button id="close-import" @click="snapshots.close()">{{ t('import.close') }}</Button>
-      <Button id="apply" variant="primary" :disabled="!applicable" @click="snapshots.apply()">
+      <Button id="apply" variant="primary" :disabled="!applicable" @click="apply">
         {{ t('import.write', { count: fields.picked.value.length }) }}
       </Button>
     </div>
@@ -69,8 +69,12 @@ import { useI18n } from 'vue-i18n'
 import { saveText, snapshotFileName } from '@/lib/app/files'
 import Button from '@/components/ui/Button.vue'
 import { showNumber } from '@/lib/params/paramValue'
-import { canApply, panelShown, resultOf, sourceWords, statusOf, stoppedEarly } from '@/lib/params/snapshotImport'
+import {
+  applyRefusal,
+  canApply, panelShown, resultOf, sourceWords, statusOf, stoppedEarly,
+} from '@/lib/params/snapshotImport'
 import { renamedWords } from '@/lib/params/renameWords'
+import { refused } from '@/composables/refusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 
 // A snapshot or a parameter file under review, as the design's review has it: a table of what it would change (the value on
@@ -84,8 +88,8 @@ const { t } = useI18n()
 const { snapshots, fields, parameters } = useConfigurator()
 const review = computed(() => fields.importReview.value)
 const words = computed(() => review.value ? sourceWords(review.value.source, t) : null)
-// Nothing is written while the vehicle is armed or may be (as a Setup write): the line says so, and the button does nothing.
-const armed = computed(() => snapshots.mayBeArmed())
+// Nothing is written while the vehicle is armed or may be (as a Setup write), nor with no vehicle: a press is refused with a
+// toast that says why, and the button stays where it is (CLAUDE.md).
 const shown = computed(() => panelShown(fields.importReview.value, fields.importError.value))
 const stopped = computed(() => stoppedEarly(fields.applied.value, fields.applying.value))
 const rows = computed(() => (review.value?.changes ?? []).map(change => {
@@ -99,7 +103,6 @@ const status = computed(() => statusOf({
   picked: fields.picked.value,
   applied: fields.applied.value,
   applying: fields.applying.value,
-  armed: armed.value,
 }, t))
 const none = { tone: '', text: '' } as const
 const urgent = computed(() => status.value.tone === 'warn')
@@ -108,9 +111,15 @@ const assertive = computed(() => urgent.value ? status.value : none)
 const applicable = computed(() => !parameters.lock.busy.value && canApply({
   picked: fields.picked.value,
   applying: fields.applying.value,
-  connection: fields.connection.value,
-  armed: armed.value,
 }))
+
+/** Writes the ticked changes, unless the vehicle's state stops it (then a toast says why). */
+function apply(): void {
+  const key = applyRefusal({ connection: fields.connection.value, armed: snapshots.mayBeArmed() })
+  if (!refused(key === null ? null : t(key))) {
+    void snapshots.apply()
+  }
+}
 
 /** Saves the parameters as they were before the snapshot was applied. */
 function saveBackup() {

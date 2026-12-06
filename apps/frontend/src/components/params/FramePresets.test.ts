@@ -6,11 +6,13 @@ import { type MockControl, mockBackend } from '@/mock/mock-backend'
 import { withI18n } from '@/testing/testing'
 import { armedOf } from '@/lib/app/armed'
 import { createConfigurator } from '@/composables/useConfigurator'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import { askForFocus } from '@/composables/useFocusIntent'
 
 // The presets are the mock backend's (mock/mock-presets.ts), made up: ArduPilot's own are GPL and never part of the repository.
 
 afterEach(() => {
+  clearRefusals()
   delete window.pikocDesktop
   document.body.innerHTML = ''
 })
@@ -83,14 +85,16 @@ it('shows a preset\'s contents, and "Review and apply" puts every change under r
   expect(handle.presets.open.value).toBe(false)
 })
 
-it('says that a preset is applied only while the vehicle is disarmed, and does not offer it', async () => {
+it('refuses to review a preset while the vehicle is armed, and says so in a toast when it is tried', async () => {
   const { wrapper, handle } = await shown(true)
   await handle.presets.select('Mock-Quad-Racer.param')
   await flushPromises()
 
-  expect(wrapper.get('.review-status.warn').text()).toMatch(/applied only while the vehicle is disarmed/u)
-  expect(wrapper.get('.review-status.warn').attributes('role')).toBe('alert')
-  expect(wrapper.get('#preset-review').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('.review-status.warn').exists()).toBe(false)
+  expect(wrapper.get('#preset-review').attributes('disabled')).toBeUndefined()
+  await wrapper.get('#preset-review').trigger('click')
+  expect(refusals().at(-1)).toMatch(/applied only while the vehicle is disarmed/u)
+  expect(handle.presets.open.value).toBe(true)
 })
 
 it('takes the focus into the search when the palette asked for it', async () => {

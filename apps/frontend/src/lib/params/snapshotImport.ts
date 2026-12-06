@@ -105,27 +105,18 @@ export interface ReviewStatus {
 }
 
 /**
- * What the line says before anything was written: that nothing is written while the vehicle may be armed, how many are ticked,
- * or to tick some.
+ * What the line says before anything was written: how many are ticked, or to tick some.
  *
  * @param count how many changes are ticked
- * @param armed whether the vehicle is armed or may be
  * @param translate looks up a message
  * @returns the line
  */
-function beforeWriting(count: number, armed: boolean, translate: Translate): ReviewStatus {
-  if (armed) {
-    return { tone: 'warn', text: translate('import.armed') }
-  }
-
+function beforeWriting(count: number, translate: Translate): ReviewStatus {
   return { tone: '', text: count > 0 ? translate('import.ready', { count }) : translate('import.tick') }
 }
 
 /** What the line above the buttons depends on. */
-export type StatusState = Pick<State, 'picked' | 'applied' | 'applying'> & {
-  /** Whether the vehicle is armed or may be: nothing is written then. */
-  armed?: boolean
-}
+export type StatusState = Pick<State, 'picked' | 'applied' | 'applying'>
 
 /**
  * The line above the buttons.
@@ -139,7 +130,7 @@ export function statusOf(state: StatusState, translate: Translate): ReviewStatus
     return { tone: '', text: translate('import.writing') }
   }
   if (state.applied.length === 0) {
-    return beforeWriting(state.picked.length, state.armed === true, translate)
+    return beforeWriting(state.picked.length, translate)
   }
 
   return stoppedEarly(state.applied, false)
@@ -159,13 +150,31 @@ export function panelShown(review: State['importReview'], error: string | null):
 }
 
 /**
- * Whether the button that writes the ticked changes does anything now.
+ * Whether the button that writes the ticked changes is on: something is ticked and nothing is being written (the vehicle's
+ * state does not turn it off: `applyRefusal`).
  *
- * @param state what is ticked, whether a write is under way, the connection, and whether the vehicle may be armed
- * @returns true when something is ticked, nothing is being written, and the vehicle is connected and known to be disarmed
+ * @param state what is ticked, and whether a write is under way
+ * @returns true when it is
  */
-export function canApply(state: Pick<State, 'picked' | 'applying' | 'connection'> & { armed?: boolean }): boolean {
-  return state.picked.length > 0 && !state.applying && state.connection.state === 'connected' && state.armed !== true
+export function canApply(state: Pick<State, 'picked' | 'applying'>): boolean {
+  return state.picked.length > 0 && !state.applying
+}
+
+/**
+ * Why the vehicle's state stops a write of the ticked changes now, as a message key, or null (a press is then refused with a
+ * toast that says why).
+ *
+ * @param state the connection, and whether the vehicle is armed or may be
+ * @param state.connection the connection
+ * @param state.armed whether the vehicle is armed or may be (not known counts as armed)
+ * @returns the key, or null
+ */
+export function applyRefusal(state: { connection: State['connection'], armed: boolean }): string | null {
+  if (state.connection.state !== 'connected') {
+    return 'setup.blocked.offline'
+  }
+
+  return state.armed ? 'import.armed' : null
 }
 
 /** The words of the review that depend on where the values come from. */

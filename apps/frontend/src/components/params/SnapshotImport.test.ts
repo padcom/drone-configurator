@@ -5,6 +5,7 @@ import { mockBackend } from '@/mock/mock-backend'
 import { feed, withI18n } from '@/testing/testing'
 import { createConfigurator } from '@/composables/useConfigurator'
 import { VEHICLE, telemetryAt } from '@/mock/fixtures'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import type { Review } from '@/lib/params/snapshot'
 
 const review: Review = {
@@ -19,6 +20,7 @@ const review: Review = {
 }
 
 afterEach(() => {
+  clearRefusals()
   delete window.pikocDesktop
 })
 
@@ -210,14 +212,15 @@ it('heads a parameter file with its format, names its column, lists its notes, a
   expect(wrapper.get('input[data-pick="RTL_ALT"]').attributes('disabled')).toBeUndefined()
 })
 
-it('writes nothing while the vehicle is armed or may be, and says so at once', async () => {
+it('writes nothing while the vehicle is armed or may be, and says so when it is tried', async () => {
   const { wrapper, handle, applyImport } = await panelWithSpies()
   feed(handle, { picked: ['RTL_ALT'], telemetry: null })
   await wrapper.vm.$nextTick()
 
-  expect(wrapper.get('.review-status[role="alert"]').text())
-    .toBe('Nothing is written while the vehicle is armed, or may be. Disarm it first.')
-  expect(wrapper.get('#apply').attributes('disabled')).toBeDefined()
+  // Nothing in the page: the button stays, and a press is refused with a toast that says why.
+  expect(wrapper.get('.review-status[role="alert"]').text()).toBe('')
+  expect(wrapper.get('#apply').attributes('disabled')).toBeUndefined()
   await wrapper.get('#apply').trigger('click')
   expect(applyImport).not.toHaveBeenCalled()
+  expect(refusals()).toEqual(['Nothing is written while the vehicle is armed, or may be. Disarm it first.'])
 })

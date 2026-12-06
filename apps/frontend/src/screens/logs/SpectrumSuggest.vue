@@ -31,15 +31,15 @@
     <p id="spectrum-reboot-note" class="muted">{{ t('logs.spectrum.suggest.rebootNote') }}</p>
     <p v-if="trackingKnown" id="spectrum-mode-ref" class="muted">{{ t('logs.spectrum.suggest.modeRef', tracking) }}</p>
     <Banner v-if="tracking.ref > 0" id="spectrum-tracking" tone="warn">{{ t('logs.spectrum.suggest.tracking') }}</Banner>
-    <p v-if="!connected" id="spectrum-suggest-offline" class="muted">{{ t('logs.spectrum.suggest.offline') }}</p>
-    <!-- Not while the vehicle is armed, or may be: INS_HNTCH_FREQ and BW act on the running filter. -->
-    <p v-else-if="mayBeArmed" id="spectrum-suggest-armed" class="muted">{{ t('logs.spectrum.suggest.armed') }}</p>
+    <!-- Not with no vehicle, nor while it is armed or may be (INS_HNTCH_FREQ and BW act on the running filter): the button stays,
+         and a press says why in a toast (CLAUDE.md, "What the vehicle's state stops"). -->
     <!-- Values from a log of another kind of vehicle (or of one that cannot be told) need a second press that names both. -->
     <SecondPress
-      v-else-if="!kind.same"
+      v-if="!kind.same"
       id="spectrum-add"
       :label="t('logs.spectrum.suggest.add', { count: rows.length })"
       :confirm-label="t('logs.spectrum.suggest.addDifferent', { log: kind.log, vehicle: kind.vehicle })"
+      :refuse="refuse"
       @confirm="add()"
     />
     <Button v-else id="spectrum-add" @click="add()">{{ t('logs.spectrum.suggest.add', { count: rows.length }) }}</Button>
@@ -60,6 +60,7 @@ import { useI18n } from 'vue-i18n'
 import Banner from '@/components/ui/Banner.vue'
 import Button from '@/components/ui/Button.vue'
 import SecondPress from '@/components/ui/SecondPress.vue'
+import { refused } from '@/composables/refusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 import type { SpectrumPeak } from '@/generated/app'
 import { useFormat } from '@/i18n/useFormat'
@@ -87,6 +88,22 @@ const { parameters, staged, fields } = useConfigurator()
 
 const connected = computed(() => fields.connection.value.state === 'connected')
 const mayBeArmed = computed(() => armedNow(fields.telemetry.value) !== false)
+const refusal = computed(() => {
+  if (!connected.value) {
+    return t('logs.spectrum.suggest.offline')
+  }
+
+  return mayBeArmed.value ? t('logs.spectrum.suggest.armed') : null
+})
+
+/**
+ * Refuses an add the vehicle's state stops, with a toast that says why.
+ *
+ * @returns true when it is refused
+ */
+function refuse(): boolean {
+  return refused(refusal.value)
+}
 
 /**
  * Whether the vehicle has a parameter.
@@ -146,6 +163,8 @@ const addedText = computed(() => {
 
 /** Queues the values (nothing is written); a value the vehicle has already is not a change. */
 function add(): void {
-  added.value = staged.stage(suggestions.value.map(s => ({ id: s.id, to: s.to })))
+  if (!refuse()) {
+    added.value = staged.stage(suggestions.value.map(s => ({ id: s.id, to: s.to })))
+  }
 }
 </script>

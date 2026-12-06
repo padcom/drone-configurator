@@ -11,11 +11,13 @@ import { mockBackend } from '@/mock/mock-backend'
 import { VEHICLE, telemetryAt } from '@/mock/fixtures'
 import { createConfigurator } from '@/composables/useConfigurator'
 import { feed } from '@/testing/testing'
+import { clearRefusals, refusals } from '@/testing/refusals'
 import LogsSpectrum from './LogsSpectrum.vue'
 
 let mounted: VueWrapper | undefined
 
 afterEach(() => {
+  clearRefusals()
   setLanguage('en')
   mounted?.unmount()
   mounted = undefined
@@ -316,12 +318,13 @@ it('needs a second press that names both vehicles when the log is of another kin
   expect(handle.staged.pending().length).toBe(4)
 })
 
-it('cannot add the values without a vehicle, and says so', async () => {
+it('cannot add the values without a vehicle, and says so when it is tried', async () => {
   const { wrapper, handle } = await screen()
   await open(wrapper, WITH_BATCHES)
+  await wrapper.get('#spectrum-add').trigger('click')
+  await flushPromises()
 
-  expect(wrapper.get('#spectrum-suggest-offline').text()).toContain('Connect the vehicle')
-  expect(wrapper.find('#spectrum-add').exists()).toBe(false)
+  expect(refusals().at(-1)).toContain('Connect the vehicle')
   expect(handle.staged.pending()).toEqual([])
 })
 
@@ -334,8 +337,10 @@ async function suggestionsWith(tick: number | null): Promise<void> {
   const { wrapper, handle } = await screen({ type: 'QUADROTOR', tick })
   await open(wrapper, WITH_BATCHES)
 
-  expect(wrapper.get('#spectrum-suggest-armed').text()).toContain('armed')
-  expect(wrapper.find('#spectrum-add').exists()).toBe(false)
+  await wrapper.get('#spectrum-add').trigger('click')
+  await flushPromises()
+
+  expect(refusals().at(-1)).toContain('armed')
   expect(handle.staged.pending()).toEqual([])
 }
 

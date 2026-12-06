@@ -1,5 +1,14 @@
 import { expect, it } from 'vitest'
-import { type Progress, canApply, panelShown, resultOf, sourceWords, statusOf, stoppedEarly } from './snapshotImport'
+import {
+  type Progress,
+  applyRefusal,
+  canApply,
+  panelShown,
+  resultOf,
+  sourceWords,
+  statusOf,
+  stoppedEarly,
+} from './snapshotImport'
 import { translate } from '@/testing/testing'
 import { VEHICLE } from '@/mock/fixtures'
 
@@ -64,18 +73,17 @@ it('shows the panel for a snapshot under review or a failed load', () => {
   expect(panelShown(null, 'Can\'t load it')).toBe(true)
 })
 
-it('enables the write only with something ticked, idle, and connected', () => {
-  expect(canApply({ picked: ['A'], applying: false, connection: connected })).toBe(true)
-  expect(canApply({ picked: [], applying: false, connection: connected })).toBe(false)
-  expect(canApply({ picked: ['A'], applying: true, connection: connected })).toBe(false)
-  expect(canApply({ picked: ['A'], applying: false, connection: { state: 'lost' } })).toBe(false)
+it('enables the write with something ticked and nothing being written (the vehicle\'s state does not turn it off)', () => {
+  expect(canApply({ picked: ['A'], applying: false })).toBe(true)
+  expect(canApply({ picked: [], applying: false })).toBe(false)
+  expect(canApply({ picked: ['A'], applying: true })).toBe(false)
 })
 
-it('does not enable the write while the vehicle is armed or may be, and says so', () => {
-  expect(canApply({ picked: ['A'], applying: false, connection: connected, armed: true })).toBe(false)
-  expect(canApply({ picked: ['A'], applying: false, connection: connected, armed: false })).toBe(true)
-  expect(statusOf({ picked: ['A'], applied: [], applying: false, armed: true }, translate))
-    .toEqual({ tone: 'warn', text: 'Nothing is written while the vehicle is armed, or may be. Disarm it first.' })
+it('refuses a write with no vehicle, and while it is armed or may be, saying why', () => {
+  expect(applyRefusal({ connection: { state: 'lost' }, armed: false })).toBe('setup.blocked.offline')
+  expect(applyRefusal({ connection: connected, armed: true })).toBe('import.armed')
+  expect(applyRefusal({ connection: connected, armed: false })).toBeNull()
+  expect(translate('import.armed')).toBe('Nothing is written while the vehicle is armed, or may be. Disarm it first.')
 })
 
 it('shows what the metadata finds unusual about a value that can be written, and nothing over a problem', () => {

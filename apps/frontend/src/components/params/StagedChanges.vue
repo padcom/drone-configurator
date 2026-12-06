@@ -28,16 +28,13 @@
     <p class="staged-status" role="status" :class="{ quiet: !summary.polite }">{{ summary.polite }}</p>
     <p class="staged-status warn" role="alert" :class="{ quiet: !summary.urgent }">{{ summary.urgent }}</p>
     <p v-if="staged.refused.value" id="staged-refused" class="staged-status warn" role="alert">{{ staged.refused.value }}</p>
-    <p v-if="armedBlock" id="staged-armed" class="staged-status warn">
-      {{ t(setupBlock ? 'staged.armedSetup' : 'staged.armedGuarded') }}
-    </p>
     <Button
       id="write-staged"
       variant="primary"
       :disabled="!writable"
       aria-keyshortcuts="Control+Enter"
       :title="t('staged.writeKey')"
-      @click="staged.writeAll()"
+      @click="write"
     >
       {{ t('staged.write', { count: pending.length }) }}
     </Button>
@@ -53,6 +50,7 @@ import { armedNow } from '@/composables/useArmGrace'
 import { includesGuarded } from '@/lib/logs/loggingSetup'
 import { showNumber } from '@/lib/params/paramValue'
 import { linesFor, summaryOf } from '@/lib/params/stagedChanges'
+import { refused } from '@/composables/refusal'
 import { useToasts } from '@/composables/toasts'
 import { useConfigurator } from '@/composables/useConfigurator'
 
@@ -65,13 +63,32 @@ const pending = computed(() => staged.pending())
 const connected = computed(() => fields.connection.value.state === 'connected')
 // Not while a write holds the lock, or the list is being downloaded (the values in it would be half old and half new).
 const idle = computed(() => !parameters.lock.busy.value && parameters.list.value !== 'loading')
-// Logging settings (the Logging setup page queues them) are not written while the vehicle is armed or may be (unknown counts as
-// armed): more logging can fill its storage, and ArduPilot may refuse. The button says why instead of failing.
+// Setup changes, and logging settings (the Logging setup page queues them), are not written while the vehicle is armed or may be
+// (unknown counts as armed): more logging can fill its storage, and ArduPilot may refuse. What the vehicle's state stops leaves
+// the button on: pressing it is refused with a toast that says why (CLAUDE.md); the app's own work (a download) turns it off.
 const mayBeArmed = computed(() => armedNow(fields.telemetry.value) !== false)
 const setupBlock = computed(() => pending.value.some(change => change.guarded === true) && mayBeArmed.value)
 const loggingBlock = computed(() => includesGuarded(pending.value.map(change => change.id)) && mayBeArmed.value)
-const armedBlock = computed(() => loggingBlock.value || setupBlock.value)
-const writable = computed(() => connected.value && idle.value && pending.value.length > 0 && !armedBlock.value)
+const writable = computed(() => idle.value && pending.value.length > 0)
+const armedKey = computed(() => {
+  if (setupBlock.value) {
+    return 'staged.armedSetup'
+  }
+
+  return loggingBlock.value ? 'staged.armedGuarded' : null
+})
+const refusal = computed(() => {
+  const key = connected.value ? armedKey.value : 'setup.blocked.offline'
+
+  return key === null ? null : t(key)
+})
+
+/** Writes the changes, unless the vehicle's state stops it (then a toast says why). */
+function write(): void {
+  if (!refused(refusal.value)) {
+    void staged.writeAll()
+  }
+}
 const rows = computed(() => linesFor(staged.changes.value, staged.results.value, staged.writing.value, t))
 const summary = computed(() => summaryOf(staged.results.value, staged.writing.value, staged.readBack.value, t))
 const list = ref<HTMLElement | null>(null)

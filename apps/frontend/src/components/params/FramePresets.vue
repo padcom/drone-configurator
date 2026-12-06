@@ -56,8 +56,8 @@
         </template>
         <p v-else class="presets-pick">{{ t('presets.pick') }}</p>
         <div class="review-actions">
-          <p class="review-status" :class="{ warn: armed }" :role="armed ? 'alert' : 'status'">{{ applyText }}</p>
-          <Button id="preset-review" variant="primary" :disabled="!presets.canReview()" @click="presets.review()">
+          <p class="review-status" role="status">{{ t('presets.safety') }}</p>
+          <Button id="preset-review" variant="primary" :disabled="!presets.canReview()" @click="review">
             {{ t('presets.review') }}
           </Button>
         </div>
@@ -76,19 +76,20 @@ import TextInput from '@/components/ui/TextInput.vue'
 import { freshnessLine, presetFolder, presetName, presetShows, refLine } from '@/lib/params/framePresets'
 import type { Column } from '@/lib/ui/dataTable'
 import { focusAsked, takeFocus } from '@/composables/useFocusIntent'
+import { refused } from '@/composables/refusal'
 import { useConfigurator } from '@/composables/useConfigurator'
 
 // ArduPilot's frame presets (#41), in the list's place on the Parameters screen: where the list came from (the vehicle's firmware
 // tag, or master and why), a search, the presets in the kit's table (one tab stop; the arrows move the selection), the selected
 // one's contents as ArduPilot publishes them, and "Review and apply". A preset changes how the vehicle flies: it goes to the
-// review (every change shown, those that can be made ticked) only while the vehicle is known to be disarmed, and the review
+// review (every change shown, those that can be made ticked) only while the vehicle is known to be disarmed (else a press is
+// refused with a toast), and the review
 // writes it after a confirmation, one by one and read back. Nothing is written from here.
 const { t } = useI18n()
-const { presets, snapshots } = useConfigurator()
+const { presets } = useConfigurator()
 const list = computed(() => presets.list.value)
 const preset = computed(() => presets.preset.value)
 const freshness = computed(() => (list.value ? freshnessLine(list.value, t) : ''))
-const armed = computed(() => snapshots.mayBeArmed())
 const search = computed({ get: () => presets.search.value, set: (value: string) => void (presets.search.value = value) })
 const selected = computed({
   get: () => presets.selected.value,
@@ -104,7 +105,14 @@ const countText = computed(() => {
 
   return t('presets.count', { shown: all.filter(shows.value).length, all: all.length })
 })
-const applyText = computed(() => (armed.value ? t('presets.armed') : t('presets.safety')))
+
+/** Puts the preset under review, unless the vehicle's state stops it (a toast says why, CLAUDE.md). */
+function review(): void {
+  const key = presets.refusal()
+  if (!refused(key === null ? null : t(key))) {
+    presets.review()
+  }
+}
 
 const columns = computed<Column<PresetEntry>[]>(() => [
   {

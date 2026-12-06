@@ -105,7 +105,9 @@ it('selects a preset with the keys, shows its contents, and applies it through t
     '/raw/master/Tools/Frame_params/QuadPlanes/E2E-Plane.parm',
     '/raw/master/Tools/Frame_params/E2E-Quad-Long-Range.param',
   ])
-  // Once the vehicle is known to be disarmed (its heartbeat says so), the preset may go to the review.
+  // Once the vehicle is known to be disarmed (its heartbeat says so: the top bar offers to arm it), the preset may go to the
+  // review; before that a press is refused with a toast.
+  await app.waitFor(`document.querySelector('#state-arm') !== null`, WAIT_MS)
   await app.waitForText('#presets', 'Every change is shown for review; nothing is written until you confirm.', WAIT_MS)
 
   // "Review and apply", from the keyboard.
