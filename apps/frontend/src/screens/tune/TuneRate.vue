@@ -9,10 +9,9 @@
       :asked="tuning.asked.value"
       :problem="tuning.problem.value"
     />
-    <label class="tune-link">
-      <input v-model="linked" type="checkbox" :disabled="panel.writing.value">
-      {{ t('tune.link') }}
-    </label>
+    <span class="tune-link">
+      <Checkbox v-model="linked" :disabled="panel.writing.value">{{ t('tune.link') }}</Checkbox>
+    </span>
     <!-- Linking makes pitch take roll's value, so values that differ are not linked for the user: they may link them. -->
     <p v-if="!linked && differ" id="tune-rate-differ" class="muted">{{ t('tune.differ') }}</p>
     <section v-for="block in blocks" :key="block.key" class="tune-block" :aria-labelledby="`${uid}-${block.key}`">
@@ -43,6 +42,7 @@ import TunePage from '@/components/tune/TunePage.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import { useTunePanel } from '@/composables/useTunePanel'
 import { type Axis, RATE_TERMS, type TuneParam, rateId, tuneGroup, tuneParam } from '@/lib/tune/table'
+import Checkbox from '@/components/ui/Checkbox.vue'
 
 /** A slider of the page. */
 interface Row {

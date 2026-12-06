@@ -44,16 +44,16 @@
           >
             {{ button.letter }}
           </MotorTestButton>
-          <label class="motor-test-confirm" :data-confirm="button.letter">
-            <input
-              type="checkbox"
+          <span class="motor-test-confirm" :data-confirm="button.letter">
+            <Checkbox
               :aria-label="t('setup.motors.test.confirmMotor', { letter: button.letter })"
-              :checked="model.confirmed.value.includes(button.number)"
+              :model-value="model.confirmed.value.includes(button.number)"
               :disabled="!model.tested.value.includes(button.number)"
-              @change="model.confirm(button.number, ($event.target as HTMLInputElement).checked)"
+              @update:model-value="(on: boolean) => model.confirm(button.number, on)"
             >
-            {{ t('setup.motors.test.confirmed') }}
-          </label>
+              {{ t('setup.motors.test.confirmed') }}
+            </Checkbox>
+          </span>
         </div>
       </div>
     </template>
@@ -73,6 +73,7 @@ import { computed, onBeforeUnmount, onDeactivated, onMounted, ref, useId, watch 
 import { useI18n } from 'vue-i18n'
 import MotorTestButton from '@/components/setup/MotorTestButton.vue'
 import Banner from '@/components/ui/Banner.vue'
+import Checkbox from '@/components/ui/Checkbox.vue'
 import TickUnlock from '@/components/ui/TickUnlock.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
 import {

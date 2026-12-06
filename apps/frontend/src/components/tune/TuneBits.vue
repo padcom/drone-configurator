@@ -4,15 +4,15 @@
       <span class="tune-label">{{ label }}</span>
       <code class="tune-names">{{ param.id }}</code>
     </legend>
-    <label v-for="option in bits" :key="option.bit" class="tune-bit">
-      <input
-        type="checkbox"
-        :checked="isSet(value, option.bit, type)"
-        :aria-describedby="`${uid}-note ${uid}-status`"
-        @change="toggle(option.bit, $event)"
-      >
+    <Checkbox
+      v-for="option in bits"
+      :key="option.bit"
+      :model-value="isSet(value, option.bit, type)"
+      :aria-describedby="`${uid}-note ${uid}-status`"
+      @update:model-value="(on: boolean) => toggle(option.bit, on)"
+    >
       {{ option.name }}
-    </label>
+    </Checkbox>
     <FieldStatusLine
       :name="label"
       :facts="panel.facts(param.id)"
@@ -43,6 +43,7 @@ import { statusOf } from '@/lib/params/fieldState'
 import { showNumber } from '@/lib/params/paramValue'
 import { type BitOption, isSet, withBit } from '@/lib/params/bitmask'
 import type { TuneParam } from '@/lib/tune/table'
+import Checkbox from '@/components/ui/Checkbox.vue'
 
 const props = defineProps<{
   /** What the row is, in words. */
@@ -69,9 +70,9 @@ const { locked, off, was, note } = useTuneRow(props)
  * A box was ticked or cleared.
  *
  * @param bit the bit
- * @param event the change event
+ * @param on whether it is ticked now
  */
-function toggle(bit: number, event: Event): void {
-  props.panel.set(props.param.id, withBit(value.value, bit, (event.target as HTMLInputElement).checked, type.value))
+function toggle(bit: number, on: boolean): void {
+  props.panel.set(props.param.id, withBit(value.value, bit, on, type.value))
 }
 </script>
