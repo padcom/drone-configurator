@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { type ShallowRef, shallowRef } from 'vue'
+import { computed, type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from '@/backend/client'
 import type { Param, ParamWriteResult } from '@/generated/app'
 import type { ParamsModel } from './useParams'
@@ -44,6 +44,7 @@ function fakeParameters(params: ShallowRef<Param[]>) {
   const list = shallowRef('complete')
   const parameters = {
     params,
+    byId: computed(() => new Map(params.value.map(param => [param.id, param]))),
     list,
     draft,
     draftError,

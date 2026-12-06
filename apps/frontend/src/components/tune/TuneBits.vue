@@ -35,9 +35,9 @@
 // what a bound field says of its parameter (components/fields/FieldStatusLine.vue): the vehicle's value, a draft, a write under
 // way, verified or rejected, and a conflict with the choice to keep the draft or take the vehicle's value.
 import { computed, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
 import FieldStatusLine from '@/components/fields/FieldStatusLine.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
+import { useTuneRow } from '@/composables/useTuneRow'
 import type { ParamPanel } from '@/composables/useParamPanel'
 import { statusOf } from '@/lib/params/fieldState'
 import { showNumber } from '@/lib/params/paramValue'
@@ -57,29 +57,13 @@ const props = defineProps<{
   help?: string
 }>()
 
-const { t } = useI18n()
 const uid = useId()
 const handle = useConfigurator()
 const value = computed(() => props.panel.value(props.param.id) ?? 0)
 /** The parameter's MAVLink type: its bits are read and set as that type holds them (a negative INT16 too). */
-const type = computed(() => handle.parameters.params.value.find(param => param.id === props.param.id)?.type ?? 'INT32')
+const type = computed(() => handle.parameters.byId.value.get(props.param.id)?.type ?? 'INT32')
 const status = computed(() => statusOf(props.panel.facts(props.param.id)))
-const locked = computed(() => props.panel.armed.value && !props.param.armedOk)
-const off = computed(() => (
-  props.panel.blocked.value !== null || locked.value || props.panel.missing.value.includes(props.param.id)
-))
-const was = computed(() => {
-  const initial = handle.parameters.initial.value?.values.get(props.param.id)
-
-  return initial === undefined ? t('tune.wasNone') : t('tune.was', { value: showNumber(initial) })
-})
-const note = computed(() => {
-  if (locked.value) {
-    return t('tune.refused.reboot')
-  }
-
-  return props.param.armedOk ? '' : t('tune.filters.afterRestart')
-})
+const { locked, off, was, note } = useTuneRow(props)
 
 /**
  * A box was ticked or cleared.

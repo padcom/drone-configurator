@@ -136,7 +136,7 @@ const kept = computed(() => mine.value && calibration.result.value?.outcome === 
 /** The vehicle's own "autosave" is the user's choice: off unless turned on. */
 const autosave = ref(false)
 /** COMPASS_AUTO_ROT: 2 or more, and a calibration that finds a compass turned keeps its new orientation. */
-const autoRot = computed(() => handle.parameters.params.value.find(param => param.id === COMPASS_AUTO_ROT)?.value ?? 0)
+const autoRot = computed(() => handle.parameters.byId.value.get(COMPASS_AUTO_ROT)?.value ?? 0)
 /** The offsets the vehicle had when the calibration began: an accepted one replaces them (the initial values keep them). */
 const before = ref(new Map<number, number[]>())
 /** The ids in the places now (what is chosen here, else the vehicle's). */
@@ -223,7 +223,7 @@ async function start(): Promise<void> {
   }
   const old = new Map<number, number[]>()
   for (const index of [0, 1, 2]) {
-    const values = offsetParams(index).map(id => handle.parameters.params.value.find(param => param.id === id)?.value)
+    const values = offsetParams(index).map(id => handle.parameters.byId.value.get(id)?.value)
     if (values.every((value): value is number => value !== undefined)) {
       old.set(index, values)
     }

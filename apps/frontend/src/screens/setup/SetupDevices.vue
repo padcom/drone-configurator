@@ -79,7 +79,7 @@ const handle = useConfigurator()
 /** Both firmwares' names: the panel writes the ones the vehicle has (the others are missing, and never shown). */
 const ALL_GPS = [...new Set([...gpsWrites(gpsParams(() => false)), ...gpsWrites(gpsParams(id => id === 'GPS_TYPE'))])]
 const panel = useParamPanel(ALL_GPS, handle)
-const has = (id: string): boolean => handle.parameters.params.value.some(param => param.id === id)
+const has = (id: string): boolean => handle.parameters.byId.value.has(id)
 const names = computed(() => gpsParams(has))
 const selected = ref<DeviceId>('gps')
 

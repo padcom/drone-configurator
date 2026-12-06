@@ -115,7 +115,7 @@ const logging = useLoggingSetup({
   stage: targets => staged.stage(targets),
 })
 
-const hasBatch = computed(() => parameters.params.value.some(param => param.id === BATCH_MASK))
+const hasBatch = computed(() => parameters.byId.value.has(BATCH_MASK))
 const canRevert = computed(() => logging.changes.value.length > 0)
 /** Nothing is ticked or queued when a mask is not an int32. (Ticking while armed changes nothing: queueing is refused.) */
 const locked = computed(() => !logging.editable.value)

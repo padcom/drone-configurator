@@ -51,7 +51,7 @@ function parse(text: string, type: string): number | null {
 }
 
 const handle = useConfigurator()
-const param = computed(() => handle.parameters.params.value.find(candidate => candidate.id === props.id))
+const param = computed(() => handle.parameters.byId.value.get(props.id))
 const type = computed(() => param.value?.type ?? '')
 const options = computed(() => bitOptions(handle.fields.metadata.value.get(props.id)?.bits, type.value))
 const value = computed(() => props.panel.value(props.id) ?? 0)

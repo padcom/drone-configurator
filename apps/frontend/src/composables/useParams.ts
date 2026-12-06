@@ -69,6 +69,8 @@ export interface ParamsDeps {
 export interface ParamsModel {
   /** Every parameter, as downloaded. */
   readonly params: ShallowRef<Param[]>
+  /** The same, by name. */
+  readonly byId: ComputedRef<ReadonlyMap<string, Param>>
   /** How the list stands. */
   readonly list: ShallowRef<ListState>
   /** The indexes that never arrived. */
@@ -152,6 +154,7 @@ const requestFor = (resume: boolean): ParamListRequest => (resume ? { resume: tr
 /** The parameters. */
 class Parameters implements ParamsModel {
   readonly params = shallowRef<Param[]>([])
+  readonly byId = computed<ReadonlyMap<string, Param>>(() => new Map(this.params.value.map(param => [param.id, param])))
   readonly list = shallowRef<ListState>('none')
   readonly missing = shallowRef<number[]>([])
   readonly filter = shallowRef('')
@@ -391,7 +394,7 @@ class Parameters implements ParamsModel {
   }
 
   select(id: string): void {
-    const param = this.params.value.find(candidate => candidate.id === id)
+    const param = this.byId.value.get(id)
     // Pressing the parameter that is selected already keeps what was typed for it.
     if (param && id === this.selected.value) {
       return
@@ -450,7 +453,7 @@ class Parameters implements ParamsModel {
   }
 
   announced(param: Param): void {
-    const old = this.params.value.find(candidate => candidate.id === param.id)
+    const old = this.byId.value.get(param.id)
     const held = canonParam(param)
     if (this.untouched(held, old)) {
       this.draft.value = showNumber(held.value)
@@ -472,7 +475,7 @@ class Parameters implements ParamsModel {
   }
 
   selectedParam(): Param | null {
-    return this.params.value.find(candidate => candidate.id === this.selected.value) ?? null
+    return this.byId.value.get(this.selected.value ?? '') ?? null
   }
 }
 

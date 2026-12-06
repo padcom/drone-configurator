@@ -112,7 +112,7 @@ function refuse(): boolean {
  * @returns true if it is in the list
  */
 function has(id: string): boolean {
-  return parameters.params.value.some(param => param.id === id)
+  return parameters.byId.value.has(id)
 }
 
 /**
@@ -122,7 +122,7 @@ function has(id: string): boolean {
  * @returns the value
  */
 function valueOf(id: string): number {
-  return parameters.params.value.find(param => param.id === id)?.value ?? 0
+  return parameters.byId.value.get(id)?.value ?? 0
 }
 
 /** The tracking the vehicle's notch has, when it has the parameters: the mode and the reference (0 when it has none). */
@@ -139,7 +139,7 @@ const added = ref<number | null>(null)
  * @returns the value
  */
 function nowOf(id: string): string {
-  const value = parameters.params.value.find(param => param.id === id)?.value
+  const value = parameters.byId.value.get(id)?.value
 
   return value === undefined ? '—' : showNumber(value)
 }

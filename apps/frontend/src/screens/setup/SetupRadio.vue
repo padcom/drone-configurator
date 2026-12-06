@@ -133,7 +133,7 @@ const status = computed(() => {
  * @returns its value, or null when the vehicle has none
  */
 function vehicleValue(id: string): number | null {
-  return handle.parameters.params.value.find(param => param.id === id)?.value ?? null
+  return handle.parameters.byId.value.get(id)?.value ?? null
 }
 
 /** Which channel each stick is on (RCMAP_ROLL, _PITCH, _THROTTLE, _YAW): read here, never written from this page. */

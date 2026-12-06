@@ -1,7 +1,7 @@
 // A change from the Parameters screen while the vehicle is armed: nothing refuses it (the leader's decision: that screen is the
 // ultimate configuration panel), the ordinary question is asked, and it says that the changes take effect now.
 import { describe, expect, it, vi } from 'vitest'
-import { type ShallowRef, shallowRef } from 'vue'
+import { computed, type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from '@/backend/client'
 import type { Param, ParamWriteResult } from '@/generated/app'
 import type { ParamsModel } from './useParams'
@@ -31,6 +31,7 @@ function vehicleAnswering(params: ShallowRef<Param[]>) {
 function fakeParameters(params: ShallowRef<Param[]>): ParamsModel {
   return {
     params,
+    byId: computed(() => new Map(params.value.map(param => [param.id, param]))),
     list: shallowRef('complete'),
     draft: shallowRef(''),
     draftError: shallowRef<string | null>(null),

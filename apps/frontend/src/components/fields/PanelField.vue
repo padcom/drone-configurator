@@ -86,7 +86,7 @@ const props = withDefaults(defineProps<{
 
 const handle = useConfigurator()
 const meta = computed(() => handle.metadata.metadata.value.get(props.id))
-const type = computed(() => handle.parameters.params.value.find(param => param.id === props.id)?.type)
+const type = computed(() => handle.parameters.byId.value.get(props.id)?.type)
 const isInteger = computed(() => type.value !== undefined && type.value !== 'REAL32')
 const namedValues = computed<EnumOption[]>(() => Object.entries(meta.value?.values ?? {})
   .map(([value, label]) => ({ value: Number(value), label }))

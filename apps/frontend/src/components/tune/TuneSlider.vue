@@ -59,6 +59,7 @@ import { useI18n } from 'vue-i18n'
 import FieldStatusLine from '@/components/fields/FieldStatusLine.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import { useConfigurator } from '@/composables/useConfigurator'
+import { useTuneRow } from '@/composables/useTuneRow'
 import type { ParamPanel } from '@/composables/useParamPanel'
 import { statusOf } from '@/lib/params/fieldState'
 import { checkMeta } from '@/lib/params/metadata'
@@ -86,11 +87,7 @@ const first = computed(() => props.ids[0] ?? '')
 const value = computed(() => props.panel.value(first.value) ?? props.param.min)
 const text = computed(() => typed.value ?? showNumber(value.value))
 const clamped = computed(() => Math.min(props.param.max, Math.max(props.param.min, value.value)))
-/** The vehicle is armed and the parameter is read only when it starts: it is not written now, and the note says why. */
-const locked = computed(() => props.panel.armed.value && !props.param.armedOk)
-const off = computed(() => (
-  props.panel.blocked.value !== null || locked.value || props.ids.some(id => props.panel.missing.value.includes(id))
-))
+const { off, was, restartNote } = useTuneRow(props)
 
 /** The parameter whose status the row says, and what its field knows. */
 const saying = computed(() => sayingId(props.ids, props.panel.facts))
@@ -108,20 +105,6 @@ function shown(shownValue: number): string {
 
   return props.param.units === undefined ? number : `${number} ${props.param.units}`
 }
-
-/** A parameter that is read only when the vehicle starts says so, unless there is something else to say. */
-const restartNote = computed(() => (props.param.armedOk ? '' : t('tune.filters.afterRestart')))
-
-/** What the vehicle had for each of the row's parameters at the first complete download of the session. */
-const was = computed(() => {
-  const initial = handle.parameters.initial.value?.values
-  const values = props.ids.map(id => initial?.get(id)).filter((one): one is number => one !== undefined)
-  if (values.length === 0) {
-    return t('tune.wasNone')
-  }
-
-  return t('tune.was', { value: [...new Set(values.map(showNumber))].join(' / ') })
-})
 
 /**
  * What was typed as a number (a comma is a point).

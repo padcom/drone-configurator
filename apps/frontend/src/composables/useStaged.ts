@@ -401,7 +401,7 @@ class Staged implements StagedModel {
    * @returns true if a change is queued now
    */
   private resetOne(id: string, to: number): boolean {
-    const param = this.deps.parameters.params.value.find(candidate => candidate.id === id)
+    const param = this.deps.parameters.byId.value.get(id)
 
     return param ? this.putBack(param, to) : false
   }
@@ -526,7 +526,7 @@ class Staged implements StagedModel {
    * @returns true if a change is queued now
    */
   private stageOne(id: string, to: number, how: StageHow): boolean {
-    const param = this.deps.parameters.params.value.find(candidate => candidate.id === id)
+    const param = this.deps.parameters.byId.value.get(id)
     if (!param) {
       return false
     }
@@ -624,7 +624,7 @@ class Staged implements StagedModel {
    * @returns how it went
    */
   private async writeOne(change: StagedChange): Promise<StagedResult> {
-    const param: Param | undefined = this.deps.parameters.params.value.find(candidate => candidate.id === change.id)
+    const param: Param | undefined = this.deps.parameters.byId.value.get(change.id)
     if (!param) {
       return { id: change.id, outcome: 'failed', detail: say('problem.notOnVehicle') }
     }
