@@ -45,6 +45,29 @@ import { useAutoDownload } from './useAutoDownload'
 import { METADATA_PATH_KEY, readableAtStart } from '@/lib/params/metadataSettings'
 import { RETENTION_KEY, SIZE_CAP_KEY, logsPrefsOf } from '@/lib/logs/logsPrefs'
 import { type Guard, type Removal, useHousekeepingGuard } from './useHousekeepingGuard'
+import type { Connection } from '@/generated/app'
+
+/**
+ * Whether a connection is another vehicle than the one before: connected, and not the same vehicle coming back (`resumed`).
+ * What is the vehicle's own and outlives a lost link (a calibration's result) goes then.
+ *
+ * @param connection the connection now
+ * @returns true when it is
+ */
+function isAnotherVehicle(connection: Connection): boolean {
+  return connection.state === 'connected' && connection.resumed !== true
+}
+
+/**
+ * Whether the vehicle that was connected is gone for what is read of it: no vehicle now, or another one (what Setup and the
+ * logs read goes with the link, and comes again when the same vehicle comes back).
+ *
+ * @param connection the connection now
+ * @returns true when it is
+ */
+function isVehicleGone(connection: Connection): boolean {
+  return connection.state !== 'connected' || connection.resumed !== true
+}
 
 /** One ref per field of the state, each the very ref that the composable holding it changes. */
 export type Fields = { [K in keyof State]: ShallowRef<State[K]> }
@@ -294,7 +317,6 @@ function stagedFor(
     parameters,
     isConnected: () => vehicle.connection.value.state === 'connected',
     ...asks,
-    mayBeArmed: () => armedNow(vehicle.telemetry.value) !== false,
     armedState: () => armedNow(vehicle.telemetry.value),
   })
   followVehicle(staged, parameters, vehicle)
@@ -402,7 +424,7 @@ function startCalibration(client: BackendClient, vehicle: Vehicle): CalibrationM
   const calibration = useCalibration({ client, connection: vehicle.connection, telemetry: vehicle.telemetry })
   // (A link that is lost ends the calibration, and the model says so; what it says stays until another vehicle is connected.)
   watch(vehicle.connection, next => {
-    if (next.state === 'connected' && next.resumed !== true) {
+    if (isAnotherVehicle(next)) {
       calibration.reset()
     }
   })
@@ -421,7 +443,7 @@ function startCalibration(client: BackendClient, vehicle: Vehicle): CalibrationM
 function startSetup(client: BackendClient, vehicle: Vehicle): SetupModel {
   const setup = useSetup({ client })
   watch(vehicle.connection, next => {
-    if (next.state !== 'connected' || next.resumed !== true) {
+    if (isVehicleGone(next)) {
       setup.reset()
     }
     // The flight controls name the modes of the vehicle's kind: they are read as soon as there is a vehicle.
@@ -471,7 +493,7 @@ function startLogs(deps: LogsStart): Pick<ConfiguratorHandle, 'logs' | 'housekee
     parametersLoading: () => deps.parameters.list.value === 'loading',
   })
   watch(vehicle.connection, next => {
-    if (next.state !== 'connected' || next.resumed !== true) {
+    if (isVehicleGone(next)) {
       logs.reset()
     }
   })

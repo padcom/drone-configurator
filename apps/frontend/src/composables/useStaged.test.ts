@@ -82,7 +82,8 @@ function rig(answer: (id: string, value: number) => number | Error, options: { c
     parameters,
     isConnected: () => true,
     confirm: askedOnce,
-    mayBeArmed: () => options.mayBeArmed ?? false,
+    // (may be armed: its state not known, which counts as armed)
+    armedState: () => (options.mayBeArmed === true ? undefined : false),
   })
   const pick = (id: string, text: string) => {
     selected.value = id
@@ -785,7 +786,6 @@ function notchRig(arm: Arm) {
     isConnected: () => true,
     confirm: vi.fn(() => Promise.resolve(true)),
     confirmHold: hold,
-    mayBeArmed: () => arm.armed,
     armedState: () => arm.armed,
   })
 

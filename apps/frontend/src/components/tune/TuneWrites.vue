@@ -13,7 +13,7 @@
           <span class="to">{{ row.to }}</span>
         </span>
       </li>
-      <li v-for="id in refusedIds" :key="id" class="tune-write-row refused">
+      <li v-for="id in overLimitIds" :key="id" class="tune-write-row refused">
         <span class="name">{{ id }}</span>
         <span class="values">{{ t('setup.refusedValue') }}</span>
       </li>
@@ -41,13 +41,13 @@ const props = defineProps<{
   /** The page has a reason of its own not to write (a value beyond the hard limit). */
   hold?: boolean
   /** The changed parameters whose value is refused: they are shown as refused and are not part of the write. */
-  refusedIds?: readonly string[]
+  overLimitIds?: readonly string[]
 }>()
 
 const { t } = useI18n()
 const uid = useId()
 const { writable, label, write } = usePanelWrite(() => props.panel, () => props.hold)
-const refusedIds = computed(() => props.refusedIds ?? [])
+const overLimitIds = computed(() => props.overLimitIds ?? [])
 
 /**
  * A value as the page shows it: the shortest text that says it, or a dash for a value that is not known.
@@ -59,7 +59,7 @@ function shown(value: number | null): string {
   return value === null ? '–' : showNumber(value)
 }
 
-const rows = computed(() => props.panel.dirty.value.filter(id => !refusedIds.value.includes(id)).map(id => ({
+const rows = computed(() => props.panel.dirty.value.filter(id => !overLimitIds.value.includes(id)).map(id => ({
   id,
   from: shown(props.panel.vehicleValue(id)),
   to: shown(props.panel.value(id)),

@@ -3,7 +3,6 @@
 // the session can be put back (they are queued as choices: nothing is sent until the user writes, through the one question or the
 // hold).
 import { type ComputedRef, computed } from 'vue'
-import { canonical } from '@/lib/params/paramValue'
 import { refusalOf } from '@/lib/tune/table'
 import type { ConfiguratorHandle } from './useConfigurator'
 import { type ParamPanel, useParamPanel } from './useParamPanel'
@@ -13,9 +12,9 @@ export interface TunePanel {
   /** The parameters, as a panel that writes them. */
   readonly panel: ParamPanel
   /** Whether a chosen value is beyond the hard limit (negative, above the table's most): nothing is written until fixed. */
-  readonly refused: ComputedRef<boolean>
+  readonly overLimit: ComputedRef<boolean>
   /** The parameters whose chosen value is beyond the hard limit: they are not part of any write. */
-  readonly refusedIds: ComputedRef<string[]>
+  readonly overLimitIds: ComputedRef<string[]>
   /** Whether any of the parameters has an initial value to put back that the vehicle is not at. */
   readonly movable: ComputedRef<boolean>
   /** Chooses the initial value of each parameter that is not at it (what it had at the first complete download). */
@@ -34,16 +33,11 @@ export interface TunePanel {
 export function useTunePanel(ids: readonly string[], handle: ConfiguratorHandle): TunePanel {
   const panel = useParamPanel(ids, handle, { tuning: true })
   const initialOf = (id: string) => handle.parameters.initial.value?.values.get(id)
-  const refusedIds = computed(() => (
+  const overLimitIds = computed(() => (
     panel.dirty.value.filter(id => refusalOf(id, panel.value(id) ?? 0, panel.armed.value) !== null)
   ))
-  const refused = computed(() => refusedIds.value.length > 0)
-  // Whether two numbers are the same value of a parameter as the vehicle holds it (a float is compared as the float it is).
-  const same = (id: string, a: number | null, b: number): boolean => {
-    const param = handle.parameters.params.value.find(candidate => candidate.id === id)
-
-    return a !== null && (param ? canonical(param, a) === canonical(param, b) : a === b)
-  }
+  const overLimit = computed(() => overLimitIds.value.length > 0)
+  const same = panel.sameValue
   const movable = computed(() => ids.some(id => {
     const was = initialOf(id)
 
@@ -60,5 +54,5 @@ export function useTunePanel(ids: readonly string[], handle: ConfiguratorHandle)
     })
   }
 
-  return { panel, refused, refusedIds, movable, backToInitial, missing: panel.missing }
+  return { panel, overLimit, overLimitIds, movable, backToInitial, missing: panel.missing }
 }

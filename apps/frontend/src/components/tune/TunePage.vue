@@ -35,8 +35,8 @@
           <TuneWrites
             :panel="tune.panel"
             :id-prefix="idPrefix"
-            :hold="tune.refused.value"
-            :refused-ids="tune.refusedIds.value"
+            :hold="tune.overLimit.value"
+            :over-limit-ids="tune.overLimitIds.value"
           />
         </template>
       </Pane>
@@ -70,5 +70,5 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const uid = useId()
-const write = usePanelWrite(() => props.tune.panel, () => props.tune.refused.value)
+const write = usePanelWrite(() => props.tune.panel, () => props.tune.overLimit.value)
 </script>

@@ -66,7 +66,7 @@ export interface LoggingModel {
   /** Whether the vehicle has the logging parameters at all. */
   readonly available: ComputedRef<boolean>
   /** Whether the vehicle is armed or may be: nothing is queued then. */
-  readonly armed: ComputedRef<boolean>
+  readonly mayBeArmed: ComputedRef<boolean>
   /** Whether the masks are int32 (they are, unless the vehicle sent a number that cannot be a mask): else no bit is editable. */
   readonly editable: ComputedRef<boolean>
   /** The bits of the log bitmask listed, with whether each is ticked. */
@@ -93,7 +93,7 @@ export interface LoggingModel {
 class Logging implements LoggingModel {
   private readonly wanted: ShallowRef<Record<string, number>> = shallowRef({})
   readonly available: ComputedRef<boolean>
-  readonly armed: ComputedRef<boolean>
+  readonly mayBeArmed: ComputedRef<boolean>
   readonly editable: ComputedRef<boolean>
   readonly streams: LoggingModel['streams']
   readonly imus: LoggingModel['imus']
@@ -109,7 +109,7 @@ class Logging implements LoggingModel {
    */
   constructor(private readonly deps: LoggingDeps) {
     this.available = computed(() => this.has(LOG_BITMASK))
-    this.armed = computed(() => armedNow(deps.telemetry()) !== false)
+    this.mayBeArmed = computed(() => armedNow(deps.telemetry()) !== false)
     this.editable = computed(() => MASKS.every(id => !this.has(id) || isMask(this.vehicleValue(id))))
     this.named = computed(() => Object.keys(deps.metadata().get(LOG_BITMASK)?.bits ?? {}).length > 0)
     this.streams = computed(() => streamRows(deps.metadata(), this.vehicleValue(LOG_BITMASK))
@@ -218,7 +218,7 @@ class Logging implements LoggingModel {
   }
 
   queue(): number {
-    if (this.armed.value || !this.editable.value || this.changes.value.length === 0) {
+    if (this.mayBeArmed.value || !this.editable.value || this.changes.value.length === 0) {
       return 0
     }
     const queued = this.deps.stage(this.changes.value.map(({ id, to }) => ({ id, to })))

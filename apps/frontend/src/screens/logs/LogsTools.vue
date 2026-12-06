@@ -158,7 +158,7 @@ function tick(id: string, bit: number, on: boolean): void {
 
 /** Adds the changes to the queue; while the vehicle is armed (or may be) that is refused, with a toast that says why. */
 function queue(): void {
-  if (canQueue.value && !refused(logging.armed.value ? t('logs.setup.armed') : null)) {
+  if (canQueue.value && !refused(logging.mayBeArmed.value ? t('logs.setup.armed') : null)) {
     logging.queue()
   }
 }

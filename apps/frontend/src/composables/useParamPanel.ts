@@ -34,6 +34,8 @@ export interface ParamPanel {
   value: (id: string) => number | null
   /** The vehicle's value, or null when it is not on the vehicle. */
   vehicleValue: (id: string) => number | null
+  /** Whether two numbers are the same value of a parameter as the vehicle holds it (a REAL32 is compared as the float it is). */
+  sameValue: (id: string, a: number | null, b: number) => boolean
   /** Chooses a value for a parameter (nothing is sent). */
   set: (id: string, value: number) => void
   /** The parameters of the page that are not on this vehicle (they are left out of the write). */
@@ -232,6 +234,8 @@ class Panel implements ParamPanel {
   }
 
   vehicleValue = (id: string): number | null => this.byId.value.get(id) ?? null
+
+  sameValue = (id: string, a: number | null, b: number): boolean => a !== null && this.canon(id, a) === this.canon(id, b)
 
   value = (id: string): number | null => this.chosen.value[id] ?? this.vehicleValue(id)
 

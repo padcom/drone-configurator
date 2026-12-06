@@ -62,7 +62,6 @@ function hoverRig(armed: boolean | undefined) {
     isConnected: () => true,
     confirm,
     confirmHold: hold,
-    mayBeArmed: () => armed !== false,
     armedState: () => armed,
   })
 

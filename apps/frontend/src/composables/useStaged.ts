@@ -68,8 +68,6 @@ export interface StagedDeps {
   isConnected: () => boolean
   /** Asks the user to confirm `question`; the writes go ahead only on true. */
   confirm: (question: string) => Promise<boolean>
-  /** Whether the vehicle is armed or may be (unknown counts as armed): logging settings are neither queued nor written then. */
-  mayBeArmed?: () => boolean
   /** Whether the vehicle is armed (true), disarmed (false), or its state is not known (undefined): tuning needs it known. */
   armedState?: () => boolean | undefined
   /** Asks the user to confirm `question` with a HOLD (a tuning change while armed); the writes go ahead only on true. */
@@ -388,7 +386,10 @@ class Staged implements StagedModel {
    * @returns true if it may be
    */
   private mayBeArmed(): boolean {
-    return this.deps.mayBeArmed?.() ?? false
+    const { armedState } = this.deps
+
+    // (a queue that is not told the state, the tests', takes the vehicle for disarmed)
+    return armedState !== undefined && armedState() !== false
   }
 
   /**
