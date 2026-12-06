@@ -187,7 +187,7 @@ export class Bridge implements SessionPart {
     error = ""
     clientAddress = ""
     listener = l
-    const s = new SerialControlStream(c, { system: link.sysid, component: link.compid }, { device: deviceId(ask.device), baudrate: baudrate })
+    const s = new SerialControlStream(c, link.target(), { device: deviceId(ask.device), baudrate: baudrate })
     stream = s
     timer = setInterval(() => this.tick(mine), limits.tickMs)
     fromDevice(mine, s)

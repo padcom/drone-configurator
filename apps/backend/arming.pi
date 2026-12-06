@@ -191,7 +191,7 @@ function checkTakeoff(altitude: f64): void throws CommunicatorError {
 /// what it lacks, which takes `timeoutMs` and `retries`). A value of -1 is a value.
 async function readParam(id: string, timeoutMs: int = FAILSAFE_READ_MS, retries: int = 1): Promise<f64?> throws Error {
   try {
-    const read = new ParamRead(connectedLink(), { system: link.sysid, component: link.compid }, link.encoding, {
+    const read = new ParamRead(connectedLink(), link.target(), link.encoding, {
       timeoutMs: timeoutMs,
       retries: retries,
       signal: link.session.signal,
@@ -386,7 +386,7 @@ async function execute(what: int, mode: int, altitude: f64 = 0.0, plan: Plan = n
   }
   const conn = connectedLink()
   const signal = link.session.signal
-  const control = new VehicleControl(conn, { system: link.sysid, component: link.compid }, { timeoutMs: waits.ackMs, signal: signal })
+  const control = new VehicleControl(conn, link.target(), { timeoutMs: waits.ackMs, signal: signal })
   const from = nextMessageId()
   // The stop and a change to RTL or LAND are not held off by another command, and do not hold one off.
   const owns = what != STOP && !(what == MODE && isSafetyMode(mode))

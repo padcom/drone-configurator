@@ -114,7 +114,7 @@ class Heard implements SessionPart {
     }
     conn = c
     listener = c.on((r: Received) => seen(r))
-    const manager = new TelemetryRates(c, { system: link.sysid, component: link.compid }, { timeoutMs: 500, retries: 1 })
+    const manager = new TelemetryRates(c, link.target(), { timeoutMs: 500, retries: 1 })
     rates = manager
     askForRates(manager)
   }

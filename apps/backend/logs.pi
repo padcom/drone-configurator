@@ -276,7 +276,7 @@ async function folder(): Promise<string> throws CommunicatorError {
 
 /// The client for the vehicle's file transfer.
 function clientFor(conn: MavLinkConnection, signal: AbortSignal?): FtpClient {
-  const target: Target = { system: link.sysid, component: link.compid }
+  const target: Target = link.target()
   if (signal == null) {
     return new FtpClient(conn, target, { timeoutMs: 1000, retries: 3 })
   }
@@ -534,7 +534,7 @@ async function listWith(conn: MavLinkConnection, own: AbortController): Promise<
 /// The listing over the log protocol (the vehicle has no file transfer): no CRC can be had, so no log is "downloaded"; one that has a
 /// copy of its number and size that came this way is `noChecksum`. It can't be erased by the app (`canErase` false).
 async function listViaProtocol(conn: MavLinkConnection, dir: string, own: AbortController): Promise<Cbor?> throws Error {
-  const target: Target = { system: link.sysid, component: link.compid }
+  const target: Target = link.target()
   const infos = await listByProtocol(protocolClient(conn, target, own.signal))
   const copies = await uncheckedIn(dir)
   const logs: VehicleLog[] = []
@@ -805,7 +805,7 @@ async function readSizes(conn: MavLinkConnection, client: FtpClient, own: AbortC
 
 /// Puts the sizes of the logs the vehicle lists over the log protocol into `sizes`, by number. False when it was stopped meanwhile.
 async function sizesByProtocol(conn: MavLinkConnection, own: AbortController, sizes: Map<int, int>): Promise<bool> throws CommunicatorError {
-  const target: Target = { system: link.sysid, component: link.compid }
+  const target: Target = link.target()
   try {
     for (const info of await listByProtocol(protocolClient(conn, target, own.signal))) {
       sizes.set(info.id, info.size)
@@ -838,7 +838,7 @@ async function fetchViaProtocol(conn: MavLinkConnection, id: int, listed: int, d
     const file = await open(part, false, true, true, true)
     const sink = new PartFile(file, crc, if (held > 0) held else 0)
     const began = sink.total
-    const target: Target = { system: link.sysid, component: link.compid }
+    const target: Target = link.target()
     const client = protocolClient(conn, target, signal)
     let got = new ProtocolOutcome()
     try {
@@ -1043,7 +1043,7 @@ async function eraseChecked(conn: MavLinkConnection, own: AbortController): Prom
   if (listed.length == 0) {
     return encodeLogsErased(LogsErased { erased: [], kept: 0 })
   }
-  const target: Target = { system: link.sysid, component: link.compid }
+  const target: Target = link.target()
   const left = await eraseByProtocol(protocolClient(conn, target, own.signal), checked, () => removalBlocked() != "")
   if (left > 0) {
     throw new CommunicatorError("ERASE_FAILED", `the vehicle still has ${left} logs after the erase (it does not answer one)`)

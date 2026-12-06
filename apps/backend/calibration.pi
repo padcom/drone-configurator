@@ -40,7 +40,6 @@ import {
   RcReading,
   Received,
   StatusText,
-  Target,
   waitUntilUp,
 } from "padcom/pikoc-mavlink"
 import {
@@ -489,15 +488,9 @@ function wordsOf(code: string): string {
   return "cancelled"
 }
 
-/// The vehicle that is calibrated: the autopilot the session has.
-function target(): Target {
-  const t: Target = { system: link.sysid, component: link.compid }
-  return t
-}
-
 /// Waits until the vehicle says it is up. False when it did not (the calibration is ended, as `NOT_UP` or as stopped).
 async function waitUp(conn: MavLinkConnection): Promise<bool> throws Error {
-  const up = await waitUntilUp(conn, target(), waits.upMs, running.own.signal)
+  const up = await waitUntilUp(conn, link.target(), waits.upMs, running.own.signal)
   if (up) {
     return true
   }
@@ -515,7 +508,7 @@ async function runAccel(conn: MavLinkConnection, full: bool): Promise<void> {
     if (!await waitUp(conn)) {
       return
     }
-    const cal = new Calibration(conn, target(), { timeoutMs: 2000, signal: running.own.signal }, waits.ackMs)
+    const cal = new Calibration(conn, link.target(), { timeoutMs: 2000, signal: running.own.signal }, waits.ackMs)
     if (!full) {
       await runLevel(cal)
       return
@@ -600,8 +593,8 @@ async function runRadio(conn: MavLinkConnection): Promise<void> {
     if (!await waitUp(conn)) {
       return
     }
-    const cal = new Calibration(conn, target(), { timeoutMs: 2000, signal: running.own.signal }, waits.ackMs)
-    const monitor = new RcMonitor(conn, target())
+    const cal = new Calibration(conn, link.target(), { timeoutMs: 2000, signal: running.own.signal }, waits.ackMs)
+    const monitor = new RcMonitor(conn, link.target())
     try {
       await cal.rcCalibration(() => driveRadio(monitor))
       endRadio(false)
@@ -709,7 +702,7 @@ async function runCompass(conn: MavLinkConnection, mask: int, autosave: bool, re
       return
     }
     await askForMessages()
-    const cal = new CompassCalibration(conn, target(), { timeoutMs: 2000, signal: running.own.signal })
+    const cal = new CompassCalibration(conn, link.target(), { timeoutMs: 2000, signal: running.own.signal })
     const options: CompassOptions = { mask: mask, autosave: autosave, retry: retry }
     let failed = false
     try {

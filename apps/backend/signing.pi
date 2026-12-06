@@ -234,7 +234,7 @@ export function keyOfRequest(ask: SigningProvision): SigningKey throws Communica
 
 /// The setup of the connected autopilot's signing.
 function setupFor(conn: MavLinkConnection): SigningSetup {
-  return new SigningSetup(conn, { system: link.sysid, component: link.compid }, {
+  return new SigningSetup(conn, link.target(), {
     timeoutMs: waits.answerMs,
     retries: waits.retries,
     signal: link.session.signal,

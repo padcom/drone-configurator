@@ -24,7 +24,6 @@ import {
   MavAutopilot,
   MavLinkConnection,
   MotorTest,
-  Target,
 } from "padcom/pikoc-mavlink"
 import { MotorTestState, MotorTestStateState, decodeMotorTestParams, encodeMotorTestState } from "./generated/app"
 import { connectedLink, link, refuseBusy, requireDisarmed, SessionPart } from "./session"
@@ -120,7 +119,7 @@ class Test implements SessionPart {
     why = ""
     own = new AbortController()
     pingAt = Date.now() as int
-    test = new MotorTest(c, target(), { timeoutMs: waits.ackMs })
+    test = new MotorTest(c, link.target(), { timeoutMs: waits.ackMs })
     follow(link.session.signal)
     const mine = serial
     watchdog = setInterval(() => this.watch(mine), waits.watchMs)
@@ -177,12 +176,6 @@ function tell(s: Sink?, state: MotorTestState): void {
   if (s != null && s!.active) {
     s!.next(encodeMotorTestState(state))
   }
-}
-
-/// The vehicle that is tested: the autopilot the session has.
-function target(): Target {
-  const t: Target = { system: link.sysid, component: link.compid }
-  return t
 }
 
 /// Sends a stop and does not wait for the answer (what comes of it does not matter here: the helper's own stop follows, and the vehicle's

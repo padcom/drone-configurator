@@ -19,7 +19,7 @@
 //
 // The frame presets (#41, presets.pi) are downloaded and kept with the same parts: `downloadText`, `readCached`, `writeEntry`.
 import { Cbor, Communicator, CommunicatorError, RequestContext } from "pikoc-desktop/communicator"
-import { AutopilotVersionRead, MavAutopilot } from "padcom/pikoc-mavlink"
+import { MavAutopilot } from "padcom/pikoc-mavlink"
 import { exists, mkdir, readText, remove, rename, stat, writeText } from "std/fs"
 import { join } from "std/path"
 import { env, pid } from "std/process"
@@ -33,7 +33,7 @@ import {
   encodeMetadataProgress,
 } from "./generated/app"
 import { USER_AGENT } from "./maptiles"
-import { connectedLink, link } from "./session"
+import { connectedLink, link, vehicleVersion } from "./session"
 import { cacheDirectory } from "./settings"
 import { releaseOf, versionText } from "./vehicleinfo"
 
@@ -532,7 +532,7 @@ export async function connectedVehicle(): Promise<Wanted> throws Error {
   }
   const w = new Wanted()
   w.kind = kind!
-  const v = await new AutopilotVersionRead(conn, { system: link.sysid, component: link.compid }, { timeoutMs: 800, retries: 1 }).run()
+  const v = await vehicleVersion(conn)
   const sw = if (v == null) 0 else v!.flightSwVersion as int
   if (sw != 0 && releaseOf(sw) == "official") {
     w.version = versionText(sw)

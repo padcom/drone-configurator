@@ -19,7 +19,7 @@ import { AutopilotVersionRead, MavAutopilot, MavLinkRouter, MavType, SimulatedAu
 import { Connection, ConnectionState, ConnectRequest, ConnectRequestTransport } from "./generated/app"
 import { GuardedStream } from "./guarded"
 import { paramCache } from "./paramcache"
-import { boardOf, capabilitiesOf, encodingFor, identityOf, infoOf, link, rebootExpected } from "./session"
+import { adoptVehicle, boardOf, identityOf, infoOf, link, rebootExpected } from "./session"
 import { describe, open } from "./transports"
 import { keysRead, readKeys, settle, signForVehicle } from "./signing"
 
@@ -178,20 +178,14 @@ export async function takeUp(found: Vehicle, generation: int): Promise<void> thr
   if (identity == link.identity || (mayChange && board != "" && board == link.board)) {
     // What it says it is now (a changed frame is another type) is shown, and the session goes on.
     link.identity = identity
+    link.version = version
     settle()
     link.update(Connection { state: ConnectionState.Connected, vehicle: infoOf(found), resumed: true })
     return
   }
   // Never a silent reuse: the parts listen to the new vehicle, and the dashboard downloads its parameters again.
   paramCache.clear()
-  link.sysid = found.sysid
-  link.compid = found.compid
-  link.autopilot = found.autopilot
-  link.encoding = encodingFor(found, version)
-  link.capabilities = capabilitiesOf(version)
-  link.ftpMemo = ""
-  link.identity = identity
-  link.board = board
+  adoptVehicle(found, version)
   link.attach(conn!)
   settle()
   link.update(Connection {

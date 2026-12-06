@@ -166,7 +166,7 @@ async function cancel(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> thr
 
 /// A client with the operation's signal.
 function clientOf(conn: MavLinkConnection, own: AbortController): MissionClient {
-  return new MissionClient(conn, { system: link.sysid, component: link.compid }, {
+  return new MissionClient(conn, link.target(), {
     timeoutMs: waits.messageMs,
     retries: waits.retries,
     overallMs: waits.overallMs,

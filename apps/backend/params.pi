@@ -396,7 +396,7 @@ async function download(conn: MavLinkConnection, asked: ParamListRequestMethod?,
   announced.mode = if (plan.method != "list" && vehicleHasFtp()) "file" else "list"
   paramCache.begin()
   const options = optionsFor(plan, signal)
-  const target: Target = { system: link.sysid, component: link.compid }
+  const target: Target = link.target()
   const r = await new ParamDownload(conn, target, link.encoding, options).run((received: int, total: int, unit: string) => announced.progressed(received, total, unit))
   const out = listOf(r, plan)
   announced.applyPending(out.params)
@@ -588,7 +588,7 @@ async function writeParam(payload: Cbor?, _ctx: RequestContext): Promise<Cbor?> 
   link.writes += 1
   const generation = link.generation
   try {
-    const r = await new ParamWriteOp(conn, { system: link.sysid, component: link.compid }, link.encoding, { signal: link.session.signal }).run(w.id, value)
+    const r = await new ParamWriteOp(conn, link.target(), link.encoding, { signal: link.session.signal }).run(w.id, value)
     noteTypeChange(w.id, r.verified, generation)
     encodeParamWriteResult(ParamWriteResult { param: toParam(r.param.id, r.param.index, r.param.value), verified: r.verified })
   } catch (e: MavLinkError) {
@@ -637,7 +637,7 @@ async function listDefaults(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor
   link.listing = true
   try {
     const options: ParamDownloadOptions = { method: "ftp", withDefaults: true, signal: own.signal }
-    const target: Target = { system: link.sysid, component: link.compid }
+    const target: Target = link.target()
     const r = await new ParamDownload(conn, target, link.encoding, options).run()
     return encodeParamDefaults(ParamDefaults { defaults: defaultsOf(r), elapsedMs: r.elapsedMs as u32 })
   } catch (e: MavLinkError) {

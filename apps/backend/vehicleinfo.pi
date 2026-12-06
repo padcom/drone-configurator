@@ -5,7 +5,6 @@
 import { Cbor, Communicator, RequestContext } from "pikoc-desktop/communicator"
 import {
   AutopilotVersion,
-  AutopilotVersionRead,
   CopterMode,
   MavAutopilot,
   PlaneMode,
@@ -23,7 +22,7 @@ import {
   encodeVehicleDetails,
   encodeVehicleModes,
 } from "./generated/app"
-import { connectedLink, link, uniqueIdOf } from "./session"
+import { connectedLink, link, uniqueIdOf, vehicleVersion } from "./session"
 
 /// How long the sensors are waited for (ms): SYS_STATUS comes about once a second.
 const SENSOR_WAIT_MS: int = 2500
@@ -113,7 +112,7 @@ async function vehicleInfo(_payload: Cbor?, _ctx: RequestContext): Promise<Cbor?
     vehicle: if (shown == null) "" else shown!.type,
     autopilot: if (shown == null) "" else shown!.autopilot,
   }
-  const version = await new AutopilotVersionRead(conn, { system: link.sysid, component: link.compid }, { timeoutMs: 800, retries: 1 }).run()
+  const version = await vehicleVersion(conn)
   if (version != null) {
     fillFrom(details, version!)
   }
